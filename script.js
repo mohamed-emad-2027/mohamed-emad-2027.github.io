@@ -2613,7 +2613,8 @@ function renderRealQRCode() {
     const container = document.getElementById('qrcode');
     if (!container) return;
 
-    const summaryPdfUrl = 'https://mohamed-emad-2027.github.io/pro-2027/Summary.pdf';
+    const isEnQr = (window.__proActiveLang === 'en' || document.documentElement.lang === 'en');
+    const summaryPdfUrl = isEnQr ? 'https://mohamed-emad-2027.github.io/Summary-en.pdf' : 'https://mohamed-emad-2027.github.io/Summary.pdf';
     const qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=M&color=0f2942&bgcolor=ffffff&data=' + encodeURIComponent(summaryPdfUrl);
 
     const img = document.createElement('img');
@@ -10439,6 +10440,55 @@ document.addEventListener('keydown', (e) => {
         "احصل على وصول سريع وتجربة تطبيق متكاملة على جهازك": "Get fast access and a full app experience on your device",
         "تثبيت الآن": "Install Now",
         "لاحقاً": "Later",
+
+            "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي": "Hierarchical Evolution of AI Technologies",
+            "المقدمة والمنهجية": "Intro & Methodology",
+            "المستكشف ومختبر الكود": "Explorer & Code Lab",
+            "الأبحاث (5)": "Research (5)",
+            "بحث": "Search",
+            "سؤال البحث الرئيس": "Core Research Question",
+            "الدمج بين": "Combining",
+            "التحليل البنيوي للتسلسل الهيكلي (AI, ML, DL, GenAI)": "structural analysis of the AI hierarchy (AI, ML, DL, GenAI)",
+            "والمقارنة العملية لتصنيف البريد المزعج، مع": "with a practical spam classification comparison and",
+            "استطلاع الطلاب حول GenAI": "a 100-student GenAI survey",
+            "وفحص ظاهرة الهلوسة والتحقق من المخرجات.": "plus hallucination inspection and output verification.",
+            "الذكاء الاصطناعي (AI):": "Artificial Intelligence (AI):",
+            "المظلة الشاملة وتصنيف البريد المزعج بالقواعد الصريحة.": "The umbrella field & rule-based spam classification.",
+            "التعلم الآلي (ML):": "Machine Learning (ML):",
+            "التعلم بإشراف وبدون إشراف وجودة البيانات المسماة.": "Supervised vs. unsupervised learning & labeled data quality.",
+            "التعلم العميق (DL):": "Deep Learning (DL):",
+            "الشبكات العصبية متعددة الطبقات وحدود التشبيه بالدماغ.": "Multi-layer neural networks & limits of the human brain analogy.",
+            "الذكاء التوليدي (GenAI):": "Generative AI (GenAI):",
+            "تغير دور المبرمج ومواجهة الهلوسة والتحقق والخلاصة.": "Evolving developer role, hallucination, and verification.",
+            "🔬 إجمالي الأدوات:": "🔬 Total Tools:",
+            "35+ أداة حية": "83+ Live Tools",
+            "GenAI — الذكاء الاصطناعي التوليدي": "GenAI — Generative AI",
+            "اربح جائزة 50000 جنيه الآن! اضغط على الرابط السريع لتأكيد حسابك": "Win $50,000 prize now! Click the urgent link to verify your account",
+            "اضغط على": "Click",
+            "اسم أي باحث": "any researcher's name",
+            "أو على بطاقته لفتح محوره البحثي الكامل ضمن البحث": "or their card to open their full research paper",
+            "عنوان المحور:": "Axis Title:",
+            "مفهوم الذكاء الاصطناعي وحل تصنيف البريد المزعج بالبرمجة التقليدية": "AI Concept & Solving Spam Classification with Traditional Coding",
+            "الخلاصة البحثية:": "Research Summary:",
+            "التعلم الآلي وتدريب نموذج تصنيف البريد المزعج": "Machine Learning & Training a Spam Classifier",
+            "الشبكات العصبية الاصطناعية في التعلم العميق": "Artificial Neural Networks in Deep Learning",
+            "مقارنة دور المبرمج بين النهجين واستطلاع GenAI": "Comparing Programmer Roles & GenAI Adoption Survey",
+            "تغير دور المبرمج مع الذكاء الاصطناعي التوليدي والهلوسة والتحقق والخلاصة": "Programmer Role Shift with GenAI, Hallucination & Verification",
+            "التحليل الإحصائي التفاعلي (": "Interactive Statistical Analysis (",
+            "عينة 100 طالب": "100-Student Sample",
+            "5 ساعات": "5 hrs",
+            "الخلاصة الموجزة:": "Executive Summary:",
+            "للطلاب والمطورين:": "For Students & Developers:",
+            "للمؤسسات التعليمية:": "For Educators & Institutions:",
+            "المبرمج محمد عماد عباس": "Dev. Mohamed Emad Abbas",
+            "، قد استوفى كافة المعايير العلمية والبرمجية بتقدير عام:": ", has fulfilled all scientific and software engineering criteria with an overall grade of:",
+            "متصفحك لا يدعم تشغيل الفيديو المباشر.": "Your browser does not support direct HTML5 video playback.",
+            "واتساب: 01055212909": "WhatsApp: +20 1055212909",
+            "واتساب: 01206091390": "WhatsApp: +20 1206091390",
+            "واتساب: 01281399509": "WhatsApp: +20 1281399509",
+            "واتساب: 01096996501": "WhatsApp: +20 1096996501",
+            "واتساب: 01553819259": "WhatsApp: +20 1553819259",
+            "أعلن معنا": "Advertise with us",
         "برمجتهالك": "Barmajtaha",
         "💻 منصة + أدوات": "💻 Platform + Labs",
         "برمجتهالك • أدوات": "Barmajtaha • Tools",
@@ -12753,4 +12803,487 @@ window.startSmartVoiceTour = async function () {
         if (db) new MutationObserver(() => setTimeout(applyEnglishTranslationsV106, 60)).observe(db, { childList: true });
     })();
 
+})();
+
+
+// =========================================================================
+// 🌐 v110 COMPLETE ENGLISH DOM SWEEP (Zero Arabic Leakage in EN Mode)
+// =========================================================================
+(function () {
+    function runFullEnSweepV110() {
+        if (window.__proActiveLang !== "en" && document.documentElement.lang !== "en") return;
+
+        const EXACT_MAP = {
+            // Header & Top Nav
+            "منصة أبحاث البكالوريا": "Baccalaureate Research Portal",
+            "مدرسة الجعفرية الثانوية المشتركة • 2027": "El-Gaafaria Secondary School • 2027",
+            "المقدمة والخطة": "Overview & Plan",
+            "الأبحاث الفردية (5)": "Research Axes (5)",
+            "النتائج والمحاكي": "Analytics & Sim",
+            "الخلاصة والتقييم": "Conclusion",
+            "من نحن": "About",
+            "🎬 عرض": "🎬 Show",
+            "📄 استكشاف البحث وطباعته": "📄 Explore & Print PDF",
+
+            // Hero & Stats & Pills
+            "إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة | البكالوريا 2026 - 2027": "Abu Hammad Educational Directorate • El-Gaafaria Secondary School | Baccalaureate 2026–2027",
+            "استكشاف البحث وطباعته 📄": "Explore & Print Research 📄",
+            "تصفح الأبحاث الفردية (5) 📑": "Browse Individual Research (5) 📑",
+            "ابدأ العرض التقديمي 🎬": "Start Presentation 🎬",
+            "اسأل ✦": "Ask ✦",
+            "طالب في العينة الميدانية": "Students in Field Sample",
+            "محاور بحثية متكاملة": "Integrated Research Axes",
+            "0 مراحل": "4 Stages",
+            "0 كلمة": "1,800+ Words",
+            "نطاق كل محور بحثي": "Scope of Each Research Axis",
+            "✨ الكل": "✨ All",
+            "01 المقدمة والمنهجية": "01 Intro & Methodology",
+            "02 المستكشف ومختبر الكود": "02 Explorer & Code Lab",
+            "03 الأبحاث (5)": "03 Research (5)",
+            "04 النتائج والمحاكي": "04 Results & Simulator",
+            "🔍 بحث": "🔍 Search",
+
+            // Intro Cards
+            "مقدمة البحث وسؤال البحث الرئيس": "Research Introduction & Core Question",
+            "المنهجية العلمية": "Scientific Methodology",
+            "الأبعاد الأربعة للتسلسل الهيكلي": "The Four Dimensions of the AI Hierarchy",
+            "تكامل رحلة الفريق (المحاور الخمسة) — مدرسة الجعفرية الثانوية المشتركة": "Team Journey Integration (5 Axes) — El-Gaafaria Secondary School",
+
+            // Tools Center
+            "مركز الأدوات والمختبرات المنظم (35+ أداة)": "Organized Tools & Engineering Labs Hub (83+ Tools)",
+            "اضغط هنا لفتح كل أدوات المنصة المرتبة في 4 أقسام مترابطة": "Click here to open all platform tools organized into 4 interactive categories",
+            "🎙️ جولة ذكية": "🎙️ Smart Tour",
+            "🏛️ المختبر الفائق": "🏛️ Super Lab",
+            "▼ افتح": "▼ Open",
+            "▲ إغلاق": "▲ Close",
+            "🌐 الشبكة: متصل": "🌐 Network: Online",
+            "⚙️ محرك WebAssembly: جاهز": "⚙️ WebAssembly Engine: Ready",
+            "🔬 إجمالي الأدوات: 35+ أداة حية": "🔬 Total Tools: 83+ Live Tools",
+            "🤖 الذكاء والتفوق (6)": "🤖 AI & Excellence (6)",
+            "🔬 الهاردوير والتقنية (15)": "🔬 Hardware & Tech (15)",
+            "💻 لغات البرمجة (10)": "💻 Programming Languages (10)",
+            "🛠️ المعامل والمصادر (8)": "🛠️ Labs & Resources (8)",
+            "🤖 المساعد الذكي (Cloud AI)": "🤖 AI Assistant (Cloud AI)",
+            "🧬 تدريب الشبكة العصبية": "🧬 Train Neural Network",
+            "🛡️ معركة If-Else vs ML": "🛡️ If-Else vs ML Battle",
+            "🃏 بطاقات الاستذكار 3D": "🃏 3D Flashcards",
+            "🧠 مختبر هندسة الأوامر": "🧠 Prompt Engineering Lab",
+            "🎓 شهادة البحث PDF": "🎓 Research Certificate PDF",
+            "🖥️ الكيسة الحقيقية": "🖥️ Real PC Case",
+            "🌍 مجالات التقنية": "🌍 Tech Domains",
+            "⚛️ الحاسوب الكمي": "⚛️ Quantum Computer",
+            "🦾 الذراع الروبوتية": "🦾 Robotic Arm",
+            "🔋 ترانزستور 2nm": "🔋 2nm Transistor",
+            "🏭 تصنيع الشرائح": "🏭 Chip Fabrication",
+            "📡 الحوسبة الطرفية": "📡 Edge Computing",
+            "⚡ بوابات منطقية": "⚡ Logic Gates",
+            "🔌 لغة 0 و 1": "🔌 Binary 0 & 1",
+            "🧠 خلية عصبية": "🧠 Artificial Neuron",
+            "⚙️ معمارية CPU": "⚙️ CPU Architecture",
+            "👁️ الرؤية الحاسوبية": "👁️ Computer Vision",
+            "🌐 الإنترنت والفضاء": "🌐 Internet & Space",
+            "🔢 محول Binary": "🔢 Binary Converter",
+            "🚀 اختراعات عالمية": "🚀 Global Inventions",
+            "🧪 مدمج HTML/JS": "🧪 HTML/JS Sandbox",
+            "📦 فاحص JSON": "📦 JSON Validator",
+            "🔐 تشفير وباسورد": "🔐 Crypto & Passwords",
+            "🎨 ألوان HEX/RGB": "🎨 HEX/RGB Colors",
+            "🔍 مختبر Regex": "🔍 Regex Lab",
+            "⚡ خوارزميات": "⚡ Algorithms Lab",
+            "📄 ملف البحث PDF": "📄 Research Paper PDF",
+            "🎬 العرض 12 شريحة": "🎬 12-Slide Presentation",
+
+            // Explorer & Code Lab
+            "المستكشف التفاعلي للتسلسل الهيكلي (AI ← ML ← DL ← GenAI)": "Interactive AI Hierarchy Explorer (AI → ML → DL → GenAI)",
+            "اضغط هنا لاستعراض الطبقات الأربع وتغير دور المبرمج ومثالها التطبيقي": "Click to explore the 4 layers, programmer role shifts, and applied examples",
+            "AI — الذكاء الاصطناعي (المظلة الشاملة)": "AI — Artificial Intelligence (Umbrella)",
+            "ML — التعلم الآلي": "ML — Machine Learning",
+            "DL — التعلم العميق": "DL — Deep Learning",
+            "GenAI — الذكاء التوليدي": "GenAI — Generative AI",
+            "الطبقة 1 • المظلة الشاملة (AI)": "Layer 1 • Umbrella Layer (AI)",
+            "الذكاء الاصطناعي (Artificial Intelligence)": "Artificial Intelligence (AI)",
+            "👨‍💻 دور المبرمج في هذه الطبقة:": "👨‍💻 Programmer's Role in This Layer:",
+            "🤖 اسأل المساعد الذكي عن هذه الطبقة": "🤖 Ask AI Assistant About This Layer",
+            "مختبر مقارنة الكود الحي: تصنيف البريد المزعج (Spam)": "Live Code Comparison Lab: Spam Classification",
+            "اضغط هنا لمقارنة الكود ودور المبرمج عبر الطبقات الأربع واختبار رسالة مباشرة": "Click to compare code across all 4 layers and test a live email message",
+            "البرمجة التقليدية": "Traditional Coding",
+            "التعلم الآلي ML": "Machine Learning (ML)",
+            "التعلم العميق DL": "Deep Learning (DL)",
+            "التوليدي GenAI": "Generative AI (GenAI)",
+            "النهج التقليدي (If-Else)": "Traditional Approach (If-Else)",
+            "📋 نسخ الكود": "📋 Copy Code",
+            "🧪 اختبر رسالة بريدية الآن:": "🧪 Test an Email Message Now:",
+            "رسالة مزعجة (Spam)": "Spam Message",
+            "رسالة عادية (Ham)": "Normal Message (Ham)",
+            "تشغيل المصنّف التفاعلي ⚡": "Run Interactive Classifier ⚡",
+
+            // Individual Research Section
+            "الأبحاث الفردية لأعضاء الفريق (5 محاور متكاملة)": "Team Individual Research Papers (5 Integrated Axes)",
+            "اضغط على اسم أي باحث أو على بطاقته لفتح محوره البحثي الكامل ضمن البحث": "Click any researcher's name or card to open their full research paper",
+            "📖 مؤشر إنجاز قراءة الأبحاث الفردية": "📖 Research Reading Progress",
+            "المحور الأول • AI والبرمجة التقليدية": "Axis 1 • AI & Traditional Programming",
+            "قائد الفريق ومطور المنصة": "Team Leader & Platform Developer",
+            "1. المبرمج محمد عماد عباس ↗": "1. Dev. Mohamed Emad Abbas ↗",
+            "اضغط على الاسم أو هنا لفتح المحور الأول الكامل ⬅️": "Click here to open Axis 1 in full ➡️",
+            "المحور الثاني • التعلم الآلي (ML)": "Axis 2 • Machine Learning (ML)",
+            "مسؤول الدراسة الميدانية وجمع البيانات": "Field Study & Data Collection Lead",
+            "2. المبرمج فوزي حسين ↗": "2. Dev. Fawzy Hussein ↗",
+            "اضغط على الاسم أو هنا لفتح المحور الثاني الكامل ⬅️": "Click here to open Axis 2 in full ➡️",
+            "المحور الثالث • التعلم العميق (DL)": "Axis 3 • Deep Learning (DL)",
+            "محلل البيانات والترتيب الإحصائي": "Data Analyst & Statistical Modeling",
+            "3. المبرمج مازن أبو صابر ↗": "3. Dev. Mazen Abu Saber ↗",
+            "اضغط على الاسم أو هنا لفتح المحور الثالث الكامل ⬅️": "Click here to open Axis 3 in full ➡️",
+            "المحور الرابع • المقارنة واستطلاع GenAI": "Axis 4 • Comparison & GenAI Survey",
+            "البحث النظري وتوثيق المراجع": "Theoretical Research & Citations",
+            "4. المبرمج محمد أحمد ↗": "4. Dev. Mohamed Ahmed ↗",
+            "اضغط على الاسم أو هنا لفتح المحور الرابع الكامل ⬅️": "Click here to open Axis 4 in full ➡️",
+            "المحور الخامس • GenAI والهلوسة والخلاصة": "Axis 5 • GenAI, Hallucination & Conclusion",
+            "منسق العرض والمراجعة والتحقق": "Presentation Coordinator & Verification",
+            "5. المبرمج محمد عماد ↗": "5. Dev. Mohamed Emad ↗",
+            "اضغط على الاسم أو هنا لفتح المحور الخامس الكامل ⬅️": "Click here to open Axis 5 in full ➡️",
+
+            // Analytics & Live Survey
+            "التحليل الإحصائي التفاعلي ( عينة 100 طالب )": "Interactive Statistical Analysis (100-Student Sample)",
+            "قراءة بصرية تفاعلية لمقارنة النهجين وسلوك التحقق واستطلاع استخدام أدوات GenAI": "Interactive visual analysis comparing approaches, verification behavior & GenAI adoption",
+            "⚖️ مقارنة تفاعلية بين الشعبة العلمية والأدبية": "⚖️ Interactive Comparison: Science vs. Humanities Track",
+            "اختر الشعبة لعرض مؤشرات الاستخدام والقيود المعرفية لطلاب الصف الثاني البكالوريا:": "Select a track to view AI usage & verification metrics:",
+            "العينة الكلية (100%)": "Full Sample (100%)",
+            "الشعبة العلمية 🔬": "Science Track 🔬",
+            "الشعبة الأدبية 📖": "Humanities Track 📖",
+            "حل الواجبات والتمارين": "Homework & Exercises",
+            "شرح الدروس والمفاهيم": "Explaining Lessons & Concepts",
+            "التلخيص (15%) والترجمة (10%)": "Summarizing (15%) & Translation (10%)",
+            "الغرض الأساسي من استخدام الذكاء الاصطناعي": "Primary Purpose of Using AI Tools",
+            "سلوك التحقق ومراجعة المخرجات (القيود المعرفية)": "Output Verification Behavior",
+            "🕸️ مقارنة رادارية بين النهج التقليدي والتعلم الآلي والعميق والتوليدي": "🕸️ Radar Comparison: Traditional vs. ML vs. DL vs. GenAI",
+            "مقارنة بصرية عبر 4 معايير: الدقة في الأنماط المعقدة، الاعتماد على البيانات، سرعة التطوير، وقابلية التفسير": "Visual comparison across 4 criteria: Pattern Accuracy, Data Dependency, Dev Speed & Interpretability",
+            "شارك في الاستبيان الحي (تحديث فوري للرسوم البيانية)": "Participate in Live Survey (Real-Time Chart Update)",
+            "↺ إعادة ضبط العينة": "↺ Reset Sample",
+            "أضف استجابتك الآن وشاهد تحديث الرسوم البيانية وعداد العينة في نفس اللحظة (محفوظة تلقائياً):": "Submit your response and watch the charts & sample counter update live:",
+            "1. الغرض الأساسي من استخدامك لأدوات الذكاء الاصطناعي:": "1. Your primary purpose for using AI tools:",
+            "حل الواجبات مباشرة": "Solving homework directly",
+            "شرح الدروس الصعبة": "Explaining difficult lessons",
+            "تلخيص النصوص": "Summarizing texts",
+            "الترجمة وتعلم اللغات": "Translation & language learning",
+            "2. هل تراجع الإجابة وتتحقق منها قبل الاعتماد عليها؟": "2. Do you verify AI outputs before relying on them?",
+            "نعم، دائماً (تدقيق كامل)": "Yes, always (full verification)",
+            "أحياناً": "Sometimes",
+            "لا، أنقلها مباشرة": "No, I copy directly",
+            "إرسال وتحديث الإحصاءات فوراً 🚀": "Submit & Update Stats Live 🚀",
+            "الجهد والبيانات": "Effort & Data",
+            "البرمجة التقليدية مقابل التعلم الآلي": "Traditional Coding vs. Machine Learning",
+            "الدقة والتفسير": "Accuracy & Interpretability",
+            "جودة البيانات المسماة والهلوسة": "Labeled Data Quality & Hallucination",
+            "محاكي التحقق والاعتماد الواعي — اختبر نمط استخدامك": "Conscious Verification Simulator — Test Your Usage Pattern",
+            "حرّك المؤشرات التالية لتكتشف مستوى تحقّقك ومراجعتك للمخرجات قبل الاعتماد عليها:": "Adjust the sliders below to evaluate your verification level:",
+            "🌟 نموذج التحقق والاعتماد الواعي": "🌟 Conscious Verification Role Model",
+
+            // Conclusion & References
+            "خلاصة البحث وأبرز التوصيات": "Research Conclusion & Key Recommendations",
+            "قائمة المراجع والمصادر التفاعلية": "Interactive References & Sources",
+            "الكل": "All",
+            "المحور 1: البرمجة التقليدية": "Axis 1: Traditional Coding",
+            "المحور 2: التعلم الآلي (ML)": "Axis 2: Machine Learning (ML)",
+            "المحور 3: التعلم العميق (DL)": "Axis 3: Deep Learning (DL)",
+            "المحور 4: المقارنة والاستطلاع": "Axis 4: Comparison & Survey",
+            "المحور 5: GenAI والتحقق": "Axis 5: GenAI & Verification",
+            "اضغط على اسم أي مرجع لفتح رابطه مباشرة:": "Click any reference title to open its official link:",
+            "كلمات المراجعة المحدثة على النظام الحديث": "Modern System Review Keywords",
+            "تحديث النظام الحديث": "Modern System Update",
+            "التسلسل الهيكلي (AI → ML → DL → GenAI)": "AI Hierarchy (AI → ML → DL → GenAI)",
+            "القواعد البرمجية مقابل التعلم الآلي": "Explicit Rules vs. Machine Learning",
+            "البيانات المسماة والتدريب والاختبار": "Labeled Data, Training & Testing",
+            "حدود التشبيه بالدماغ البشري": "Limits of the Human Brain Analogy",
+            "الهلوسة التوليدية والتحقق المنهجي": "Generative Hallucination & Systematic Verification",
+
+            // Jury & Certificate & Quiz
+            "بوابة تقييم لجنة التحكيم وإصدار شهادة الاعتماد الرسمية": "Jury Evaluation Portal & Official Certificate Generator",
+            "اضغط هنا لتقييم البحث وإصدار شهادة الاعتماد الفورية": "Click here to evaluate the research and issue an instant certificate",
+            "اسم المشرف / عضو لجنة التحكيم:": "Supervisor / Jury Member Name:",
+            "الدقة العلمية والمنهجية (من 40):": "Scientific & Methodological Accuracy (out of 40):",
+            "التصميم البرمجي وتجربة المستخدم (من 35):": "Software Design & UX (out of 35):",
+            "جودة العرض وتكامل الفريق (من 25):": "Presentation Quality & Team Integration (out of 25):",
+            "إصدار شهادة الاعتماد والتقييم الآن 📜": "Issue Evaluation Certificate Now 📜",
+            "جمهورية مصر العربية • وزارة التربية والتعليم والتعليم الفني • إدارة أبو حماد التعليمية": "Arab Republic of Egypt • Ministry of Education • Abu Hammad Directorate",
+            "شهادة اعتماد وتقدير مشروع بحثي متميز": "Certificate of Accreditation & Excellence",
+            "مدرسة الجعفرية الثانوية المشتركة — البكالوريا المصرية 2026 / 2027": "El-Gaafaria Secondary School — Egyptian Baccalaureate 2026 / 2027",
+            "تشهد لجنة التقييم والتحكيم بأن البحث المقدم بعنوان:": "The Evaluation Committee certifies that the research titled:",
+            "«التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)»": "«Hierarchical Evolution of AI Technologies (AI, ML, DL, GenAI)»",
+            "100 / 100 (امتياز مع مرتبة الشرف)": "100 / 100 (Distinction with Honors)",
+            "اعتماد المشرف / عضو اللجنة:": "Approved by Supervisor / Jury Member:",
+            "لجنة التحكيم": "Evaluation Committee",
+            "تاريخ الاعتماد:": "Accreditation Date:",
+            "🖨️ طباعة الشهادة أو حفظها PDF": "🖨️ Print Certificate or Save PDF",
+            "اختبار الفهم السريع (تحدي البكالوريا 2027)": "Quick Comprehension Quiz (2027 Challenge)",
+            "اختبر استيعابك للتسلسل الهيكلي ودور المبرمج في 4 أسئلة تفاعلية": "Test your grasp of the AI Hierarchy in 4 interactive questions",
+            "النتيجة: 0 / 4": "Score: 0 / 4",
+            "↺ إعادة المحاولة": "↺ Retry Quiz",
+
+            // Guide & Video
+            "دليل المنصة الذكية وفيديو الشرح": "Smart Platform Guide & Walkthrough Video",
+            "اضغط هنا لاستعراض دليل المنصة وتشغيل فيديو الشرح (MBC4.mp4)": "Click here to view the platform guide and watch the walkthrough video",
+            "دليل المنصة الذكية • 2027": "Smart Platform Guide • 2027",
+            "فيديو شرح المنصة (MBC4.mp4)": "Platform Walkthrough Video (MBC4.mp4)",
+            "استعرض شرح المنصة التفاعلية ومحتوى البحث عبر الفيديو المدمج مباشرة:": "Watch the interactive platform walkthrough directly below:",
+            "دليل الأقسام والأدوات والأزرار الذكية": "Guide to Sections, Tools & Smart Controls",
+
+            // Team Section
+            "من نحن — فريق العمل": "About Us — Research & Dev Team",
+            "قائد الفريق": "Team Leader",
+            "1. المبرمج محمد عماد عباس": "1. Dev. Mohamed Emad Abbas",
+            "2. المبرمج فوزي حسين": "2. Dev. Fawzy Hussein",
+            "مسؤول الاستبيان وجمع البيانات": "Survey & Data Collection Lead",
+            "3. المبرمج مازن أبو صابر": "3. Dev. Mazen Abu Saber",
+            "محلل البيانات والإحصائيات": "Data & Statistics Analyst",
+            "4. المبرمج محمد أحمد": "4. Dev. Mohamed Ahmed",
+            "البحث النظري والمراجع": "Theoretical Research & Citations",
+            "5. المبرمج محمد عماد": "5. Dev. Mohamed Emad",
+            "📖 قراءة محوره الفردي": "📖 Read Individual Paper",
+            "💬 واتساب: 01055212909": "💬 WhatsApp: +20 1055212909",
+            "💬 واتساب: 01206091390": "💬 WhatsApp: +20 1206091390",
+            "💬 واتساب: 01281399509": "💬 WhatsApp: +20 1281399509",
+            "💬 واتساب: 01096996501": "💬 WhatsApp: +20 1096996501",
+            "💬 واتساب: 01553819259": "💬 WhatsApp: +20 1553819259",
+
+            // Modals & Footer
+            "🤖 مساعد البحث الذكي": "🤖 Smart Research Assistant",
+            "مدرّب على بحث التسلسل الهيكلي 2027": "Trained on AI Hierarchy Research 2027",
+            "الفرق بين النهجين 📊": "Compare Approaches 📊",
+            "الهلوسة والتحقق 🧠": "Hallucination & Verification 🧠",
+            "المحاور الخمسة ⚡": "The 5 Research Axes ⚡",
+            "إرسال": "Send",
+            "🔊 إيقاف الفيديو": "🔊 Stop Video",
+            "السابق ➡️": "⬅️ Previous",
+            "⬅️ التالي": "Next ➡️",
+            "✕ إنهاء العرض": "✕ End Show",
+            "📄 النسخة الرسمية الكاملة من البحث (research.pdf)": "📄 Official Full Research Paper (research-en.pdf)",
+            "🖨️ طباعة البحث مباشرة": "🖨️ Print Research",
+            "↗️ فتح في نافذة مستقلة": "↗️ Open in New Tab",
+            "⬇️ تحميل PDF": "⬇️ Download PDF",
+            "المحور": "Axis",
+            "عنوان المحور": "Axis Title",
+            "الباحث": "Researcher",
+            "⚡ دليل المنصة الذكية": "⚡ Smart Platform Guide",
+            "مرحباً بك في بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة": "Welcome to Baccalaureate Research Portal 2027 — El-Gaafaria Secondary School",
+            "🎓 ما هي هذه المنصة؟": "🎓 What is This Platform?",
+            "⚡ أبرز المزايا والأزرار المحدّثة:": "⚡ Key Features & Updated Controls:",
+            "📱 البطاقة الرقمية السريعة (QR Code)": "📱 Quick Digital Card (QR Code)",
+            "امسح الرمز بكاميرا الهاتف لاستعراض ملخص البحث": "Scan with your phone camera to open the research portal",
+            "إعداد فريق طلاب الصف الثاني البكالوريا - مدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية) | 2026 - 2027": "Prepared by Second-Year Baccalaureate Students Team — El-Gaafaria Secondary School (Abu Hammad Directorate) | 2026–2027",
+            "✨ جميع الحقوق محفوظة لدى المبرمج محمد عماد عباس 2027 ✨": "✨ All Rights Reserved to Developer Mohamed Emad Abbas 2027 ✨",
+            "صفحة مدرسة الجعفرية الثانوية المشتركة على فيسبوك": "El-Gaafaria Secondary School Official Facebook Page",
+            "سياسة الخصوصية": "Privacy Policy",
+            "شروط الاستخدام": "Terms of Use",
+            "تواصل معنا والرعاية الإعلانية": "Contact & Advertising",
+            "📲 ثبّت منصة أبحاث البكالوريا 2027": "📲 Install Pro-2027 AI Tools App",
+            "احصل على وصول سريع وتجربة تطبيق متكاملة على جهازك": "Get instant access and a full app experience on your device",
+            "تثبيت الآن": "Install Now",
+            "لاحقاً": "Later",
+
+            "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي": "Hierarchical Evolution of AI Technologies",
+            "المقدمة والمنهجية": "Intro & Methodology",
+            "المستكشف ومختبر الكود": "Explorer & Code Lab",
+            "الأبحاث (5)": "Research (5)",
+            "بحث": "Search",
+            "سؤال البحث الرئيس": "Core Research Question",
+            "الدمج بين": "Combining",
+            "التحليل البنيوي للتسلسل الهيكلي (AI, ML, DL, GenAI)": "structural analysis of the AI hierarchy (AI, ML, DL, GenAI)",
+            "والمقارنة العملية لتصنيف البريد المزعج، مع": "with a practical spam classification comparison and",
+            "استطلاع الطلاب حول GenAI": "a 100-student GenAI survey",
+            "وفحص ظاهرة الهلوسة والتحقق من المخرجات.": "plus hallucination inspection and output verification.",
+            "الذكاء الاصطناعي (AI):": "Artificial Intelligence (AI):",
+            "المظلة الشاملة وتصنيف البريد المزعج بالقواعد الصريحة.": "The umbrella field & rule-based spam classification.",
+            "التعلم الآلي (ML):": "Machine Learning (ML):",
+            "التعلم بإشراف وبدون إشراف وجودة البيانات المسماة.": "Supervised vs. unsupervised learning & labeled data quality.",
+            "التعلم العميق (DL):": "Deep Learning (DL):",
+            "الشبكات العصبية متعددة الطبقات وحدود التشبيه بالدماغ.": "Multi-layer neural networks & limits of the human brain analogy.",
+            "الذكاء التوليدي (GenAI):": "Generative AI (GenAI):",
+            "تغير دور المبرمج ومواجهة الهلوسة والتحقق والخلاصة.": "Evolving developer role, hallucination, and verification.",
+            "🔬 إجمالي الأدوات:": "🔬 Total Tools:",
+            "35+ أداة حية": "83+ Live Tools",
+            "GenAI — الذكاء الاصطناعي التوليدي": "GenAI — Generative AI",
+            "اربح جائزة 50000 جنيه الآن! اضغط على الرابط السريع لتأكيد حسابك": "Win $50,000 prize now! Click the urgent link to verify your account",
+            "اضغط على": "Click",
+            "اسم أي باحث": "any researcher's name",
+            "أو على بطاقته لفتح محوره البحثي الكامل ضمن البحث": "or their card to open their full research paper",
+            "عنوان المحور:": "Axis Title:",
+            "مفهوم الذكاء الاصطناعي وحل تصنيف البريد المزعج بالبرمجة التقليدية": "AI Concept & Solving Spam Classification with Traditional Coding",
+            "الخلاصة البحثية:": "Research Summary:",
+            "التعلم الآلي وتدريب نموذج تصنيف البريد المزعج": "Machine Learning & Training a Spam Classifier",
+            "الشبكات العصبية الاصطناعية في التعلم العميق": "Artificial Neural Networks in Deep Learning",
+            "مقارنة دور المبرمج بين النهجين واستطلاع GenAI": "Comparing Programmer Roles & GenAI Adoption Survey",
+            "تغير دور المبرمج مع الذكاء الاصطناعي التوليدي والهلوسة والتحقق والخلاصة": "Programmer Role Shift with GenAI, Hallucination & Verification",
+            "التحليل الإحصائي التفاعلي (": "Interactive Statistical Analysis (",
+            "عينة 100 طالب": "100-Student Sample",
+            "5 ساعات": "5 hrs",
+            "الخلاصة الموجزة:": "Executive Summary:",
+            "للطلاب والمطورين:": "For Students & Developers:",
+            "للمؤسسات التعليمية:": "For Educators & Institutions:",
+            "المبرمج محمد عماد عباس": "Dev. Mohamed Emad Abbas",
+            "، قد استوفى كافة المعايير العلمية والبرمجية بتقدير عام:": ", has fulfilled all scientific and software engineering criteria with an overall grade of:",
+            "متصفحك لا يدعم تشغيل الفيديو المباشر.": "Your browser does not support direct HTML5 video playback.",
+            "واتساب: 01055212909": "WhatsApp: +20 1055212909",
+            "واتساب: 01206091390": "WhatsApp: +20 1206091390",
+            "واتساب: 01281399509": "WhatsApp: +20 1281399509",
+            "واتساب: 01096996501": "WhatsApp: +20 1096996501",
+            "واتساب: 01553819259": "WhatsApp: +20 1553819259",
+            "أعلن معنا": "Advertise with us"
+        };
+
+        // Longer paragraph / prefix translations
+        const PREFIX_OR_SUBSTR_MAP = [
+            ["يتناول هذا البحث لمادة البرمجة والذكاء الاصطناعي", "This research in Programming & Artificial Intelligence examines the «Hierarchical Evolution of AI Technologies (AI, ML, DL, GenAI)» and how the programmer's role shifts from writing explicit rules in Traditional Programming to training models on data and verifying Generative AI outputs."],
+            ["الدمج بين التحليل البنيوي للتسلسل الهيكلي", "Combining structural analysis of the AI hierarchy (AI, ML, DL, GenAI) with a practical spam classification comparison, a 100-student field survey, and interactive simulations."],
+            ["الذكاء الاصطناعي (AI): المظلة الشاملة", "Artificial Intelligence (AI): The umbrella field & rule-based spam classification."],
+            ["التعلم الآلي (ML): التعلم بإشراف وبدون إشراف", "Machine Learning (ML): Supervised vs. unsupervised learning & labeled data quality."],
+            ["التعلم العميق (DL): الشبكات العصبية متعددة الطبقات", "Deep Learning (DL): Multi-layer neural networks & limits of the human brain analogy."],
+            ["الذكاء التوليدي (GenAI): تغير دور المبرمج", "Generative AI (GenAI): Evolving developer role, hallucination, and verification."],
+            ["يتكامل عمل الفريق عبر خمسة محاور مترابطة", "The team's work integrates across five connected axes—from traditional rule-based coding, ML training, deep neural networks, and GenAI developer surveys to hallucination verification."],
+            ["عنوان المحور: مفهوم الذكاء الاصطناعي وحل تصنيف البريد المزعج", "Topic: AI Concept & Solving Spam Classification with Traditional Coding"],
+            ["الخلاصة البحثية: يحدد موقع الذكاء الاصطناعي", "Summary: Defines AI within the hierarchy (AI, ML, DL, GenAI) and explains rule-based spam filtering."],
+            ["عنوان المحور: التعلم الآلي وتدريب نموذج تصنيف البريد المزعج", "Topic: Machine Learning & Training a Spam Classifier"],
+            ["الخلاصة البحثية: يوضح كيف يتعلم النموذج من البيانات", "Summary: Explains how models learn from data without manual rules, comparing supervised vs. unsupervised learning."],
+            ["عنوان المحور: الشبكات العصبية الاصطناعية في التعلم العميق", "Topic: Artificial Neural Networks in Deep Learning"],
+            ["الخلاصة البحثية: يستعرض بنية الشبكات العصبية متعددة الطبقات", "Summary: Reviews multi-layer neural network architecture, feature extraction, and the developer's role."],
+            ["عنوان المحور: مقارنة دور المبرمج بين النهجين واستطلاع", "Topic: Comparing Programmer Roles & GenAI Adoption Survey"],
+            ["الخلاصة البحثية: يقارن بين البرمجة التقليدية والتعلم الآلي", "Summary: Compares traditional programming and ML across effort, data, accuracy, and interpretability."],
+            ["عنوان المحور: تغير دور المبرمج مع الذكاء الاصطناعي التوليدي", "Topic: Programmer Role Shift with GenAI, Hallucination & Verification"],
+            ["الخلاصة البحثية: يناقش توسع دور المبرمج مع GenAI", "Summary: Discusses how the developer's role evolves with GenAI, hallucination risks, and output verification."],
+            ["في البرمجة التقليدية يكتب المبرمج قواعد صريحة", "In traditional programming, the developer writes and maintains explicit rules; in ML, the focus shifts to gathering, labeling, and training on quality data."],
+            ["تؤثر جودة البيانات المسماة مباشرة في دقة نموذج", "Labeled data quality directly drives ML model accuracy; with GenAI, testing and verification are essential to prevent hallucinations."],
+            ["أنت تراجع المخرجات وتختبر صحتها وتتحقق من مصادرها", "You systematically review outputs, test code, and verify sources before relying on them."],
+            ["الخلاصة الموجزة: يختلف دور المبرمج", "Executive Summary: The programmer's role shifts fundamentally from writing rigid If-Else rules to curating quality data, training neural models, and verifying GenAI outputs."],
+            ["للطلاب والمطورين: الموازنة بين وضوح القواعد", "For Students & Developers: Balance explicit rule clarity with learned model power, and always verify GenAI outputs."],
+            ["للمؤسسات التعليمية: ترسيخ فهم التسلسل الهيكلي", "For Educators: Embed structured understanding of the AI hierarchy and critical verification skills."],
+            ["تعريف مبسّط بأعضاء فريق الصف الثاني البكالوريا", "Meet the Second-Year Baccalaureate student research & engineering team (click any member to open their paper):"],
+            ["طالب بالصف الثاني البكالوريا، مهتم بالبرمجة وتطوير الويب", "Baccalaureate student specializing in web engineering & AI; led the team, built the portal, and authored Axis 1."],
+            ["طالب بالصف الثاني البكالوريا، يتولى جمع استبيان الطلاب", "Baccalaureate student who led the 100-student field survey, data collection, and authored Axis 2 (ML)."],
+            ["طالب بالصف الثاني البكالوريا، يهتم بتحليل النسب والإحصاءات", "Baccalaureate student specializing in statistical modeling and authored Axis 3 (Deep Learning)."],
+            ["طالب بالصف الثاني البكالوريا، يحب القراءة العلمية وتوثيق المصادر", "Baccalaureate student focusing on theoretical research, citations, and authored Axis 4."],
+            ["طالب بالصف الثاني البكالوريا، يشارك في تنسيق العرض والمراجعة", "Baccalaureate student coordinating presentation design, verification, and authored Axis 5."],
+            ["مرحباً بك! أنا المساعد الذكي لبحث", "Welcome! I am the AI Assistant for the Hierarchical AI Research Portal (AI, ML, DL, GenAI). Ask me anything about the 5 axes or developer labs!"],
+            ["🎓 العرض التقديمي الرسمي:", "🎓 Official Presentation: Hierarchical Evolution of AI Technologies | Pro-2027"],
+            ["التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)", "Hierarchical Evolution of AI Technologies (AI, ML, DL, GenAI)"],
+            ["استعراض وطباعة وتحميل وثيقة البحث المعتمدة", "View, print, and download the official research document — Pro-2027"],
+            ["ملف البحث المرتبط:", "Linked PDF Document: research-en.pdf"],
+            ["مخصصة للسادة المشرفين ولجنة التحكيم", "Dedicated to supervisors and jury members to evaluate the AI Hierarchy Research & Interactive Portal:"],
+            ["المُقدّم من فريق طلاب الصف الثاني البكالوريا بقيادة", "Submitted by the Baccalaureate Student Team led by Dev. Mohamed Emad Abbas, achieving top scientific & engineering standards:"],
+            ["الذكاء الاصطناعي يمثل الإطار العام للأنظمة الذكية", "Artificial Intelligence is the broad umbrella; Machine Learning learns from data, Deep Learning extracts hierarchical features via neural layers, and GenAI creates new content requiring rigorous verification."],
+            ["منصة رقمية تفاعلية صممها وبرمجها فريق طلاب", "An interactive digital research & engineering lab portal built by Baccalaureate students featuring 83+ real client-side developer, AI, Quantum, and NASA tools."],
+            ["منهج مادة البرمجة والذكاء الاصطناعي", "Programming & AI Curriculum — Baccalaureate (2026 / 2027)"],
+            ["دورة جوجل العملية في التعلم الآلي", "Google Machine Learning Crash Course — Traditional Coding vs. ML & Data Quality"],
+            ["مبادئ وتقنيات الذكاء الاصطناعي — جامعة ستانفورد", "Stanford CS221 — Artificial Intelligence: Principles and Techniques"],
+            ["تصنيف النصوص والبريد المزعج بالتعلم الآلي بإشراف", "Scikit-learn — Supervised Text & Spam Classification (Naive Bayes)"],
+            ["مقدمة الشبكات العصبية والتعلم العميق — معهد ماساتشوستس", "MIT 6.S191 — Introduction to Deep Learning & Neural Networks"],
+            ["استطلاع المطورين العالمي حول الذكاء الاصطناعي التوليدي", "Stack Overflow 2025 Developer Survey — GenAI & Evolving Developer Roles"],
+            ["إطار المعهد الوطني الأمريكي (NIST AI 600-1)", "NIST AI 600-1 — Generative AI Risk Management & Hallucination Verification"],
+            ["تمت قراءة ", "Read "],
+            ["ساعات الاستخدام الأسبوعي في المذاكرة:", "Weekly Study AI Usage Hours:"],
+            ["نسبة مراجعتك وتدقيقك للإجابات قبل الاعتماد عليها:", "Your Output Verification & Review Rate:"],
+            ["أقسام المنصة الخمسة:", "Five Core Sections: Overview, 5 Research Axes, Live Analytics & Simulator, Conclusion, and About Us."],
+            ["أزرار العلوية", "Top Controls (🎬 / ⚡ / A+ A- / 📄 / 🌙): Start Presentation, Smart Guide, Font Size, PDF Viewer, Dark/Light Theme."],
+            ["فلترة المراجع وكلمات المراجعة", "References Filter & Review Keywords: Filter sources by axis (All or 1–5) and inspect core concepts."],
+            ["الاستبيان الحي والمحاكي والمساعد الذكي", "Live Survey, Simulator & AI Assistant (🤖): Submit live stats, test verification habits, or ask the AI Copilot."],
+            ["💻 مختبر مقارنة الكود الحي:", "💻 Live Code Comparison Lab: Compare Traditional If-Else, ML, DL, and GenAI code and test live messages."],
+            ["📚 قائمة المراجع والفلترة:", "📚 References & Filter: Filter citations by axis (All or 1–5) and open official links."],
+            ["🎬 دليل المنصة وفيديو الشرح:", "🎬 Platform Guide & Walkthrough Video: Embedded walkthrough video and complete controls overview."],
+            ["📄 استكشاف البحث وطباعته:", "📄 Explore & Print Research: Open, print, or download the official English PDF (research-en.pdf)."],
+            ["📊 الاستبيان الحي والمحاكي و🤖 المساعد الذكي:", "📊 Live Survey, Simulator & 🤖 AI Assistant: Real-time charts, verification simulator, and Q&A."],
+            
+            ["دراسة مقارنة وتطبيقية وميدانية في التسلسل الهيكلي", "A comparative, applied, and field study on the AI technology hierarchy and how the programmer's role evolves from traditional coding to ML, DL, and GenAI."],
+            ["، موضحاً التدرج المفاهيمي والعملي بين المظلة العامة", ", illustrating the conceptual and practical progression from the broad AI umbrella to generative applications. The study centers on the"],
+            [": إلى أي مدى يختلف دور المبرمج في كتابة القواعد صراحة", ": To what extent does the programmer's role shift from writing explicit rules (Traditional Coding) to training an ML model on the same problem, and how does GenAI reshape verification?"],
+            ["يحدد موقع الذكاء الاصطناعي (AI) ضمن التسلسل الهيكلي", "Defines AI within the hierarchy (AI, ML, DL, GenAI) and demonstrates rule-based spam filtering with explicit If-Else rules."],
+            ["يوضح كيف يتعلم النموذج من البيانات دون كتابة قاعدة يدوية", "Explains how models learn from labeled data without manual rules, comparing supervised vs. unsupervised learning and train/test splits."],
+            ["يستعرض بنية الشبكات العصبية متعددة الطبقات وتدرج استخلاص السمات", "Reviews multi-layer neural network architecture, feature extraction, and the scientific limits of the human brain analogy."],
+            ["يقارن بين البرمجة التقليدية والتعلم الآلي في تصنيف البريد المزعج", "Compares traditional coding and ML across effort, data, accuracy, and interpretability, plus the 100-student GenAI survey."],
+            ["يناقش توسع دور المبرمج مع GenAI، ومفهوم «الهلوسة»", "Discusses the expanded developer role with GenAI, hallucination risks, systematic verification, and the unified conclusion."],
+            ["الموازنة بين وضوح القواعد الصريحة وقدرة النماذج المتعلمة", "Balance explicit rule clarity with learned model capability, and always verify GenAI outputs against trusted sources."],
+            ["ترسيخ فهم التسلسل الهيكلي (AI, ML, DL, GenAI) ومهارات التحقق النقدي", "Embed structured understanding of the AI hierarchy (AI, ML, DL, GenAI) and critical output verification skills."],
+            ["المقدمة والخطة، الأبحاث الفردية (5 محاور)", "Overview & Plan, Individual Research (5 Axes), Live Results & Simulator, Conclusion & Evaluation, and About Us."],
+            ["لبدء العرض التقديمي السينمائي التلقائي، فتح دليل المنصة الذكي", "Start the automated presentation, open the smart guide, adjust font size, view/print the PDF, and toggle dark/light mode."],
+            ["لفرز المصادر حسب المحاور (الكل أو 1–5) والانتقال الفوري للرابط", "Filter references by axis (All or 1–5), open official links directly, and review core concepts."],
+            ["للمشاركة الفورية في الإحصاءات، تجربة محاكي التحقق، طرح الأسئلة", "Submit live survey stats, test the verification simulator, ask the AI assistant, or generate an evaluation certificate."],
+            ["بمدرسة الجعفرية الثانوية المشتركة. اسألني عن المحاور الخمسة", "at El-Gaafaria Secondary School. Ask me about the 5 axes, spam classification, ML, neural networks, or hallucination verification!"],
+            ["دليل متكامل لمزايا بحث التسلسل الهيكلي (AI, ML, DL, GenAI)", "A complete guide to the AI Hierarchy Research features, interactive tools, and navigation controls."],
+            ["لمقارنة كود البرمجة التقليدية مع التعلم الآلي والتعلم العميق", "Compare Traditional If-Else, ML, DL, and GenAI code side-by-side and test live spam messages."],
+            ["تصفية المصادر حسب المحاور (الكل أو 1–5) والضغط على اسم المرجع", "Filter references by axis (All or 1–5) and click any source to open its link directly."],
+            ["يضم فيديو الشرح (", "Includes the walkthrough video (MBC4.mp4) and a full guide to every section."],
+            ["يفتح ملف البحث الكامل (", "Opens the full official English research paper (research-en.pdf) for viewing, printing, or downloading."],
+            ["📢 مساحة إعلانية جاهزة لـ Google AdSense", "📢 AdSense & Direct Sponsor Banner Ready (UAE • USA • Global) — Advertise with us"]
+        ];
+
+        // 1. Walk all text nodes in body (skip script/style/code/pre)
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+            const p = n.parentElement;
+            if (!p) continue;
+            const tag = p.tagName;
+            if (tag === "SCRIPT" || tag === "STYLE" || tag === "CODE" || tag === "PRE" || tag === "TEXTAREA") continue;
+            if (/[\u0600-\u06FF]/.test(n.nodeValue)) nodes.push(n);
+        }
+
+        nodes.forEach((node) => {
+            const raw = node.nodeValue;
+            const trimmed = raw.trim();
+            if (!trimmed) return;
+
+            if (EXACT_MAP[trimmed]) {
+                node.nodeValue = raw.replace(trimmed, EXACT_MAP[trimmed]);
+                return;
+            }
+            for (let i = 0; i < PREFIX_OR_SUBSTR_MAP.length; i++) {
+                const [needle, repl] = PREFIX_OR_SUBSTR_MAP[i];
+                if (trimmed.includes(needle)) {
+                    if (needle === "تمت قراءة ") {
+                        const m = trimmed.match(/(\d+)\s*من\s*(\d+)/);
+                        if (m) {
+                            node.nodeValue = `Read ${m[1]} of ${m[2]} research axes`;
+                            return;
+                        }
+                    }
+                    if (needle === "ساعات الاستخدام الأسبوعي في المذاكرة:" || needle === "نسبة مراجعتك وتدقيقك للإجابات قبل الاعتماد عليها:") {
+                        const numM = trimmed.match(/(\d+\s*%?)/);
+                        node.nodeValue = `${repl} ${numM ? numM[1] : ""}`;
+                        return;
+                    }
+                    node.nodeValue = repl;
+                    return;
+                }
+            }
+        });
+
+        // 2. Translate specific attributes (placeholders, values, aria-labels)
+        const spamInput = document.getElementById("spamTestInput");
+        if (spamInput && /[\u0600-\u06FF]/.test(spamInput.value || "")) {
+            spamInput.value = "Win $50,000 prize now! Click the urgent link to verify your bank account";
+            spamInput.placeholder = "Type any email message to classify...";
+        }
+        const chatInput = document.getElementById("chatInput");
+        if (chatInput && /[\u0600-\u06FF]/.test(chatInput.placeholder || "")) {
+            chatInput.placeholder = "Ask anything about AI, ML, DL, GenAI...";
+        }
+        const judgeInput = document.getElementById("judgeNameInput");
+        if (judgeInput && /[\u0600-\u06FF]/.test(judgeInput.placeholder || "")) {
+            judgeInput.placeholder = "Enter Supervisor / Jury Name...";
+        }
+        const pdfFrame = document.getElementById("researchPdfFrame");
+        if (pdfFrame && pdfFrame.getAttribute("src") === "research.pdf") {
+            pdfFrame.setAttribute("src", "research-en.pdf");
+        }
+        document.querySelectorAll('a[href="research.pdf"]').forEach(a => a.setAttribute("href", "research-en.pdf"));
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(runFullEnSweepV110, 60);
+            setTimeout(runFullEnSweepV110, 450);
+        });
+    } else {
+        setTimeout(runFullEnSweepV110, 60);
+        setTimeout(runFullEnSweepV110, 450);
+    }
+    window.runFullEnSweepV110 = runFullEnSweepV110;
 })();
