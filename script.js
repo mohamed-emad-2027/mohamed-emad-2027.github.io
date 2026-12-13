@@ -2,8 +2,9 @@ window.__deferredPwaPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     window.__deferredPwaPrompt = e;
-    const banner = document.getElementById('pwaInstallBanner');
-    if (banner) banner.style.display = 'flex';
+    if (typeof showPwaInstallBanner === 'function') {
+        setTimeout(showPwaInstallBanner, 2200);
+    }
 });
 
 // =========================================================================
@@ -9129,55 +9130,170 @@ if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))
     });
 }
 
+function attachSwipeToDismiss(el, onDismiss, isCenteredX) {
+    if (!el || el.dataset.swipeBound === '1') return;
+    el.dataset.swipeBound = '1';
+    el.style.touchAction = 'none';
+    el.style.cursor = 'grab';
+    el.style.userSelect = 'none';
+
+    let startX = 0, startY = 0, curX = 0, curY = 0, dragging = false;
+    const baseTx = isCenteredX ? '-50% + ' : '0px + ';
+
+    function setTransform(dx, dy, op, animate) {
+        el.style.transition = animate ? 'transform 0.25s ease, opacity 0.25s ease' : 'none';
+        el.style.transform = `translate(${isCenteredX ? `calc(-50% + ${dx}px)` : `${dx}px`}, ${dy}px)`;
+        if (op !== null) el.style.opacity = String(op);
+    }
+
+    function onStart(clientX, clientY, target) {
+        if (target && target.closest && target.closest('button, a, input')) return false;
+        startX = clientX;
+        startY = clientY;
+        curX = 0;
+        curY = 0;
+        dragging = true;
+        el.style.cursor = 'grabbing';
+        return true;
+    }
+
+    function onMove(clientX, clientY) {
+        if (!dragging) return;
+        curX = clientX - startX;
+        curY = clientY - startY;
+        const dist = Math.max(Math.abs(curX), Math.abs(curY));
+        const op = Math.max(0.2, 1 - dist / 160);
+        setTransform(curX, curY * 0.45, op, false);
+    }
+
+    function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        el.style.cursor = 'grab';
+        if (Math.abs(curX) > 45 || Math.abs(curY) > 35) {
+            const flyX = Math.abs(curX) >= Math.abs(curY) ? (curX >= 0 ? 320 : -320) : 0;
+            const flyY = Math.abs(curY) > Math.abs(curX) ? (curY >= 0 ? 120 : -120) : 0;
+            setTransform(flyX, flyY, 0, true);
+            setTimeout(() => { if (typeof onDismiss === 'function') onDismiss(); }, 220);
+        } else {
+            setTransform(0, 0, 1, true);
+        }
+    }
+
+    el.addEventListener('touchstart', (ev) => {
+        if (!ev.touches || !ev.touches[0]) return;
+        onStart(ev.touches[0].clientX, ev.touches[0].clientY, ev.target);
+    }, { passive: true });
+    el.addEventListener('touchmove', (ev) => {
+        if (!dragging || !ev.touches || !ev.touches[0]) return;
+        onMove(ev.touches[0].clientX, ev.touches[0].clientY);
+    }, { passive: true });
+    el.addEventListener('touchend', onEnd, { passive: true });
+    el.addEventListener('touchcancel', onEnd, { passive: true });
+
+    el.addEventListener('mousedown', (ev) => {
+        if (ev.button !== 0) return;
+        if (!onStart(ev.clientX, ev.clientY, ev.target)) return;
+        const mm = (e2) => onMove(e2.clientX, e2.clientY);
+        const mu = () => {
+            window.removeEventListener('mousemove', mm);
+            window.removeEventListener('mouseup', mu);
+            onEnd();
+        };
+        window.addEventListener('mousemove', mm);
+        window.addEventListener('mouseup', mu);
+    });
+}
+
 function showPwaInstallBanner() {
-    try {
-        if (sessionStorage.getItem(PWA_DISMISS_KEY) === '1') return;
-    } catch (_) {}
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
     const banner = document.getElementById('pwaInstallBanner');
-    if (banner) banner.style.display = 'flex';
+    if (!banner) return;
+
+    const isEnPwa = (window.__proActiveLang === 'en' || document.documentElement.lang === 'en');
+    if (isEnPwa) {
+        const strongEl = banner.querySelector('.pwa-banner-text strong');
+        const spanEl = banner.querySelector('.pwa-banner-text span');
+        const accBtn = banner.querySelector('.pwa-accept-btn');
+        const latBtn = banner.querySelector('.pwa-later-btn');
+        if (strongEl) strongEl.textContent = '📲 Install Baccalaureate Research Portal 2027';
+        if (spanEl) spanEl.textContent = 'Get fast access and a full native-like app experience (swipe to dismiss)';
+        if (accBtn) accBtn.textContent = 'Install Now';
+        if (latBtn) latBtn.textContent = 'Later';
+        banner.style.direction = 'ltr';
+    }
+
+    banner.style.opacity = '1';
+    banner.style.transform = 'translateX(-50%)';
+    banner.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+    banner.style.display = 'flex';
+
+    attachSwipeToDismiss(banner, dismissPwaBanner, true);
+
+    if (window.__pwaAutoHideTimer) clearTimeout(window.__pwaAutoHideTimer);
+    window.__pwaAutoHideTimer = setTimeout(() => {
+        banner.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+        banner.style.opacity = '0';
+        banner.style.transform = 'translate(-50%, -18px)';
+        setTimeout(dismissPwaBanner, 400);
+    }, 5000);
 }
 
 function dismissPwaBanner() {
+    if (window.__pwaAutoHideTimer) {
+        clearTimeout(window.__pwaAutoHideTimer);
+        window.__pwaAutoHideTimer = null;
+    }
     const banner = document.getElementById('pwaInstallBanner');
-    if (banner) banner.style.display = 'none';
-    try { sessionStorage.setItem(PWA_DISMISS_KEY, '1'); } catch (_) {}
+    if (banner) {
+        banner.style.display = 'none';
+        banner.style.opacity = '1';
+        banner.style.transform = 'translateX(-50%)';
+    }
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    setTimeout(showPwaInstallBanner, 3200);
+    window.__deferredPwaPrompt = e;
+    setTimeout(showPwaInstallBanner, 2200);
 });
 
 window.addEventListener('load', () => {
     setTimeout(() => {
         const isMobileOrTouch = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
-        if (deferredInstallPrompt || isMobileOrTouch) {
+        if (deferredInstallPrompt || window.__deferredPwaPrompt || isMobileOrTouch) {
             showPwaInstallBanner();
         }
-    }, 3600);
+    }, 2600);
 });
 
 window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
+    window.__deferredPwaPrompt = null;
     dismissPwaBanner();
-    showProToast('✅ تم تثبيت منصة أبحاث البكالوريا كتطبيق بنجاح!');
+    const isEnPwa = (window.__proActiveLang === 'en' || document.documentElement.lang === 'en');
+    showProToast(isEnPwa ? '✅ Baccalaureate Research Portal installed as an app!' : '✅ تم تثبيت منصة أبحاث البكالوريا كتطبيق بنجاح!');
 });
 
 async function installPwaApp() {
-    if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
+    const promptEvt = deferredInstallPrompt || window.__deferredPwaPrompt;
+    const isEnPwa = (window.__proActiveLang === 'en' || document.documentElement.lang === 'en');
+    if (promptEvt) {
+        promptEvt.prompt();
+        const choice = await promptEvt.userChoice;
         if (choice && choice.outcome === 'accepted') {
-            showProToast('📲 جاري تثبيت التطبيق...');
+            showProToast(isEnPwa ? '📲 Installing app...' : '📲 جاري تثبيت التطبيق...');
             dismissPwaBanner();
         }
         deferredInstallPrompt = null;
+        window.__deferredPwaPrompt = null;
         return;
     }
     dismissPwaBanner();
-    showProToast('📲 من قائمة المتصفح اختر "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق"');
+    showProToast(isEnPwa
+        ? '📲 From your browser menu, choose "Add to Home Screen" or "Install App"'
+        : '📲 من قائمة المتصفح اختر "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق"');
 }
 
 
@@ -11969,8 +12085,10 @@ window.startSmartVoiceTour = async function () {
     }
 
     window.showVisitorDeviceSpecsCard = async function (forceShow) {
-        if (!forceShow && sessionStorage.getItem("pro_visitor_specs_shown") === "1") return;
-        sessionStorage.setItem("pro_visitor_specs_shown", "1");
+        if (window.__specsAutoHideTimer) {
+            clearTimeout(window.__specsAutoHideTimer);
+            window.__specsAutoHideTimer = null;
+        }
 
         const existing = document.getElementById("proVisitorSpecsToast");
         if (existing) existing.remove();
@@ -12029,7 +12147,16 @@ window.startSmartVoiceTour = async function () {
             </div>
         `;
         document.body.appendChild(box);
-        setTimeout(() => {
+        if (typeof attachSwipeToDismiss === "function") {
+            attachSwipeToDismiss(box, () => {
+                if (window.__specsAutoHideTimer) {
+                    clearTimeout(window.__specsAutoHideTimer);
+                    window.__specsAutoHideTimer = null;
+                }
+                box.remove();
+            }, false);
+        }
+        window.__specsAutoHideTimer = setTimeout(() => {
             box.style.opacity = "0";
             box.style.transform = "translateY(14px)";
             setTimeout(() => box.remove(), 450);
@@ -12037,7 +12164,7 @@ window.startSmartVoiceTour = async function () {
     };
 
     window.addEventListener("load", () => {
-        setTimeout(() => window.showVisitorDeviceSpecsCard(false), 1600);
+        setTimeout(() => window.showVisitorDeviceSpecsCard(true), 2000);
     });
 
     // === v97: Dedicated Video Card for Every Main Page Section & Research Axis ===
@@ -12548,14 +12675,29 @@ window.startSmartVoiceTour = async function () {
             }
         }
 
+        function syncWatermarkLangNow() {
+            if (typeof window.updateJaafariaWatermarkLang === "function") {
+                window.updateJaafariaWatermarkLang(window.__proActiveLang === "en");
+            }
+        }
+
         if (window.__proActiveLang !== "en") {
-            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountLangSwitchBtn);
-            else mountLangSwitchBtn();
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", () => { mountLangSwitchBtn(); syncWatermarkLangNow(); });
+            } else {
+                mountLangSwitchBtn();
+                syncWatermarkLangNow();
+            }
             return;
         }
 
         // === ENGLISH MODE ACTIVE (dir="ltr", lang="en") ===
         document.documentElement.lang = "en";
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", syncWatermarkLangNow);
+        } else {
+            syncWatermarkLangNow();
+        }
         document.documentElement.dir = "ltr";
         document.title = "AI Hierarchy Research & 83+ Developer Labs (AI, ML, DL, GenAI) | Pro-2027";
 

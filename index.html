@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=2027115">
+    <link rel="stylesheet" href="style.css?v=2027119">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -197,7 +197,7 @@
                 <div class="brand-logo">🎓</div>
                 <div class="brand-info">
                     <span class="brand-title">منصة أبحاث البكالوريا</span>
-                    <span class="brand-sub">${isEnWm ? 'EL-GAAFARIA SECONDARY SCHOOL' : 'مدرسة الجعفرية الثانوية المشتركة'} • 2027</span>
+                    <span class="brand-sub">مدرسة الجعفرية الثانوية المشتركة • 2027</span>
                 </div>
             </div>
 
@@ -1103,7 +1103,7 @@
         <div class="modal-box guide-modal-box">
             <button class="modal-close" onclick="closeGuideModalDirect()" aria-label="إغلاق">✕</button>
             <span class="axis-tag">⚡ دليل المنصة الذكية</span>
-            <h2>مرحباً بك في ${isEnWm ? 'BACCALAUREATE RESEARCH PORTAL 2027' : 'بوابة أبحاث البكالوريا 2027'} - مدرسة الجعفرية الثانوية المشتركة</h2>
+            <h2>مرحباً بك في بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة</h2>
             <p class="modal-author">دليل متكامل لمزايا بحث التسلسل الهيكلي (AI, ML, DL, GenAI) ووظائف الأزرار والأدوات</p>
             <div class="modal-body guide-list-container">
                 <div class="guide-item">
@@ -1154,7 +1154,7 @@
     <!-- إشعار تثبيت التطبيق التلقائي (بدلاً من أيقونة الشريط العلوي) -->
     <div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="تثبيت منصة أبحاث البكالوريا" style="display:none;">
         <div class="pwa-banner-content">
-            <img src="./icon-192.jpeg" loading="lazy" decoding="async" alt="أيقونة المنصة" class="pwa-banner-icon" onerror="this.style.display='none'">
+            <img src="./icon-192.png" loading="lazy" decoding="async" alt="أيقونة المنصة" class="pwa-banner-icon" onerror="this.style.display='none'">
             <div class="pwa-banner-text">
                 <strong>📲 ثبّت منصة أبحاث البكالوريا 2027</strong>
                 <span>احصل على وصول سريع وتجربة تطبيق متكاملة على جهازك</span>
@@ -1166,7 +1166,7 @@
         </div>
     </div>
 
-    <script defer src="script.js?v=2027115"></script>
+    <script defer src="script.js?v=2027119"></script>
 
     <script>
     (function () {
@@ -1598,7 +1598,7 @@
       wrapper.id = "jaafariaGoldCenterWatermark";
       wrapper.setAttribute("aria-hidden", "true");
 
-      const isEnWm = (function(){try{const u=new URLSearchParams(window.location.search).get("lang");if(u==="en")return true;if(u==="ar")return false;const s=localStorage.getItem("pro_active_lang_v104");if(s==="en")return true;if(s==="ar")return false;const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||"").toLowerCase();const nl=(navigator.language||"").toLowerCase();const isAr=nl.startsWith("ar")||/cairo|dubai|riyadh|qatar|kuwait|bahrain|muscat|amman|beirut|baghdad|casablanca|tunis|algiers/.test(tz);return !isAr&&(/america|europe|london|berlin|paris|new_york|chicago|los_angeles|toronto|sydney/.test(tz)||nl.startsWith("en"));}catch(_){return false;}})();
+      const isEnWm = (function(){try{const u=new URLSearchParams(window.location.search).get("lang");if(u==="en")return true;if(u==="ar")return false;const s=(localStorage.getItem("bac2027_lang_v104")||localStorage.getItem("pro_active_lang_v104"));if(s==="en")return true;if(s==="ar")return false;const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||"").toLowerCase();const nl=(navigator.language||"").toLowerCase();const isAr=nl.startsWith("ar")||/cairo|dubai|riyadh|qatar|kuwait|bahrain|muscat|amman|beirut|baghdad|casablanca|tunis|algiers/.test(tz);return !isAr&&(/america|europe|london|berlin|paris|new_york|chicago|los_angeles|toronto|sydney/.test(tz)||nl.startsWith("en"));}catch(_){return false;}})();
       wrapper.innerHTML = `
         <svg id="jaafariaGoldSvg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -1618,11 +1618,11 @@
           <circle cx="300" cy="300" r="165" fill="none" stroke="url(#goldMetallicRich)" stroke-width="2"/>
           <polygon points="88,300 94,312 107,313 97,322 100,335 88,327 76,335 79,322 69,313 82,312" fill="url(#goldMetallicRich)"/>
           <polygon points="512,300 518,312 531,313 521,322 524,335 512,327 500,335 503,322 493,313 506,312" fill="url(#goldMetallicRich)"/>
-          <text fill="url(#goldMetallicRich)" font-family="Cairo, Tajawal, sans-serif" font-size="32" font-weight="900">
-            <textPath href="#topArcPathRich" startOffset="50%" text-anchor="middle">${isEnWm ? 'BACCALAUREATE RESEARCH PORTAL 2027' : 'بوابة أبحاث البكالوريا 2027'}</textPath>
+          <text id="wmTopText" fill="url(#goldMetallicRich)" font-family="${isEnWm ? 'Inter, Segoe UI, sans-serif' : 'Cairo, Tajawal, sans-serif'}" font-size="${isEnWm ? '23' : '32'}" font-weight="900" letter-spacing="${isEnWm ? '1.2' : '0'}">
+            <textPath id="wmTopTextPath" href="#topArcPathRich" startOffset="50%" text-anchor="middle">${isEnWm ? 'BACCALAUREATE RESEARCH PORTAL 2027' : 'بوابة أبحاث البكالوريا 2027'}</textPath>
           </text>
-          <text fill="url(#goldMetallicRich)" font-family="Cairo, Tajawal, sans-serif" font-size="28" font-weight="900">
-            <textPath href="#bottomArcPathRich" startOffset="50%" text-anchor="middle">مدرسة الجعفرية الثانوية المشتركة</textPath>
+          <text id="wmBottomText" fill="url(#goldMetallicRich)" font-family="${isEnWm ? 'Inter, Segoe UI, sans-serif' : 'Cairo, Tajawal, sans-serif'}" font-size="${isEnWm ? '22' : '28'}" font-weight="900" letter-spacing="${isEnWm ? '1' : '0'}">
+            <textPath id="wmBottomTextPath" href="#bottomArcPathRich" startOffset="50%" text-anchor="middle">${isEnWm ? 'EL-GAAFARIA SECONDARY SCHOOL' : 'مدرسة الجعفرية الثانوية المشتركة'}</textPath>
           </text>
           <g transform="translate(300, 300)">
             <path d="M 0,-120 C 18,-96 24,-78 11,-61 C 6,-55 15,-46 17,-38 C 4,-42 -7,-51 -9,-63 C -18,-78 -13,-98 0,-120 Z" fill="url(#goldMetallicRich)"/>
@@ -1641,6 +1641,25 @@
       } else {
         document.body.appendChild(wrapper);
       }
+
+      window.updateJaafariaWatermarkLang = function(isEnNow) {
+        const topT = document.getElementById("wmTopText");
+        const topP = document.getElementById("wmTopTextPath");
+        const botT = document.getElementById("wmBottomText");
+        const botP = document.getElementById("wmBottomTextPath");
+        if (topT && topP) {
+          topT.setAttribute("font-family", isEnNow ? "Inter, Segoe UI, sans-serif" : "Cairo, Tajawal, sans-serif");
+          topT.setAttribute("font-size", isEnNow ? "23" : "32");
+          topT.setAttribute("letter-spacing", isEnNow ? "1.2" : "0");
+          topP.textContent = isEnNow ? "BACCALAUREATE RESEARCH PORTAL 2027" : "بوابة أبحاث البكالوريا 2027";
+        }
+        if (botT && botP) {
+          botT.setAttribute("font-family", isEnNow ? "Inter, Segoe UI, sans-serif" : "Cairo, Tajawal, sans-serif");
+          botT.setAttribute("font-size", isEnNow ? "22" : "28");
+          botT.setAttribute("letter-spacing", isEnNow ? "1" : "0");
+          botP.textContent = isEnNow ? "EL-GAAFARIA SECONDARY SCHOOL" : "مدرسة الجعفرية الثانوية المشتركة";
+        }
+      };
 
       const svgEl = document.getElementById("jaafariaGoldSvg");
       function handleMove(clientX, clientY) {
