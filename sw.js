@@ -1,11 +1,12 @@
-const CACHE_NAME = 'jaafaria-bac-2027-v111';
+const CACHE_NAME = 'jaafaria-bac-2027-v112';
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
   './script.js',
   './manifest.json',
-  './icon-192.jpeg'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,3 +1,11 @@
+window.__deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    window.__deferredPwaPrompt = e;
+    const banner = document.getElementById('pwaInstallBanner');
+    if (banner) banner.style.display = 'flex';
+});
+
 // =========================================================================
 // 🚀 محرك الذكاء الاصطناعي العالمي الفائق - منصة أبحاث البكالوريا 2027
 // المشروع الثالث: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI) | تطوير: المبرمج محمد عماد عباس
@@ -2399,7 +2407,7 @@ function sendBotMessage() {
 }
 
 // ============== 9. وضع العرض التقديمي (PDF 12 شريحة • تقليب تلقائي كل 5 ثواني • صوت song.mp4) ==============
-const PRESENTATION_PDF_URL = 'ai-hierarchy-presentation.pdf';
+const PRESENTATION_PDF_URL = ((window.__proActiveLang === 'en' || document.documentElement.lang === 'en') ? 'ai-hierarchy-presentation-en.pdf' : 'ai-hierarchy-presentation.pdf');
 const PRESENTATION_AUDIO_URL = 'song.mp4';
 const AUTO_SLIDE_INTERVAL_MS = 5000;
 
@@ -2504,7 +2512,7 @@ async function loadPresentationPdf() {
     if (pdfDocInstance) return pdfDocInstance;
     const pdfjsLib = await ensurePdfJsLoaded();
     if (!pdfjsLib) throw new Error('PDF.js unavailable');
-    const loadingTask = pdfjsLib.getDocument(PRESENTATION_PDF_URL);
+    const loadingTask = pdfjsLib.getDocument(window.__activePresPdf || PRESENTATION_PDF_URL);
     pdfDocInstance = await loadingTask.promise;
     totalPdfSlides = pdfDocInstance.numPages || 12;
     return pdfDocInstance;
@@ -2556,7 +2564,7 @@ async function renderSlide() {
     } catch (_) {
         stage.innerHTML =
             '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">' +
-            '<iframe src="' + PRESENTATION_PDF_URL + '#page=' + currentSlide + '&toolbar=0&navpanes=0" style="width:100%;height:100%;min-height:72vh;border:none;border-radius:14px;background:#fff;" title="العرض التقديمي"></iframe>' +
+            '<iframe src="' + (window.__activePresPdf || PRESENTATION_PDF_URL) + '#page=' + currentSlide + '&toolbar=0&navpanes=0" style="width:100%;height:100%;min-height:72vh;border:none;border-radius:14px;background:#fff;" title="العرض التقديمي"></iframe>' +
             '</div>';
     } finally {
         isRenderingSlide = false;
@@ -2564,6 +2572,8 @@ async function renderSlide() {
 }
 
 function openPresentation() {
+    const isEnPres = (window.__proActiveLang === 'en' || document.documentElement.lang === 'en');
+    window.__activePresPdf = isEnPres ? 'ai-hierarchy-presentation-en.pdf' : 'ai-hierarchy-presentation.pdf';
     currentSlide = 1;
     const overlay = document.getElementById('presentationOverlay');
     if (overlay) overlay.classList.add('active');
@@ -8765,10 +8775,16 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
         drawer.querySelector("#jFlagFace468").addEventListener("click", () => { closeDrawer(); openDevToolModal("faceMesh468Lab"); });
         drawer.querySelector("#jFlagRaytrace").addEventListener("click", () => { closeDrawer(); openDevToolModal("gpuRaytracingLab"); });
         drawer.querySelector("#jFlagOcr").addEventListener("click", () => { closeDrawer(); openDevToolModal("ocrTesseractLab"); });
-        let _deferredPwaPrompt = null;
-        window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); _deferredPwaPrompt = e; });
+        let _deferredPwaPrompt = window.__deferredPwaPrompt;
+        window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); _deferredPwaPrompt = e; window.__deferredPwaPrompt = e; });
         drawer.querySelector("#jPwaInstallBtn").addEventListener("click", async () => {
-            if (_deferredPwaPrompt) {
+            const activePrompt = _deferredPwaPrompt || window.__deferredPwaPrompt;
+            if (activePrompt) {
+                activePrompt.prompt();
+                await activePrompt.userChoice;
+                _deferredPwaPrompt = null;
+                window.__deferredPwaPrompt = null;
+            } else if (false) {
                 _deferredPwaPrompt.prompt();
                 await _deferredPwaPrompt.userChoice;
                 _deferredPwaPrompt = null;
@@ -13286,4 +13302,101 @@ window.startSmartVoiceTour = async function () {
         setTimeout(runFullEnSweepV110, 450);
     }
     window.runFullEnSweepV110 = runFullEnSweepV110;
+})();
+
+// =========================================================================
+// 💻 v112 DEVICE SPECS BUTTON + BILINGUAL SPECS + PWA INSTALL WIRING
+// =========================================================================
+(function () {
+    function mountSpecsAndPwaV112() {
+        const isEn = (window.__proActiveLang === "en" || document.documentElement.lang === "en");
+
+        // Hook #pwaInstallBtn in bottom banner
+        const pwaBtn = document.getElementById("pwaInstallBtn");
+        if (pwaBtn && !pwaBtn.dataset.v112Bound) {
+            pwaBtn.dataset.v112Bound = "1";
+            pwaBtn.addEventListener("click", async () => {
+                if (window.__deferredPwaPrompt) {
+                    window.__deferredPwaPrompt.prompt();
+                    await window.__deferredPwaPrompt.userChoice;
+                    window.__deferredPwaPrompt = null;
+                    const b = document.getElementById("pwaInstallBanner");
+                    if (b) b.style.display = "none";
+                } else {
+                    alert(isEn
+                        ? "To install as an app: open your browser menu (⋮) and tap 'Install App' or 'Add to Home screen'."
+                        : "لتثبيت المنصة كتطبيق: افتح قائمة المتصفح (⋮) واختر (تثبيت التطبيق / الإضافة إلى الشاشة الرئيسية).");
+                }
+            });
+        }
+
+        // Add a 1-click "💻 Device Specs" button in the top nav controls
+        const navRight = document.querySelector(".nav-controls") || document.getElementById("navLinks");
+        if (navRight && !document.getElementById("proDeviceSpecsBtn")) {
+            const btn = document.createElement("button");
+            btn.id = "proDeviceSpecsBtn";
+            btn.type = "button";
+            btn.className = "btn btn-outline";
+            btn.style.cssText = "padding:6px 10px;font-size:.78rem;border-radius:10px;white-space:nowrap;";
+            btn.textContent = isEn ? "💻 Device Specs" : "💻 مواصفات جهازي";
+            btn.onclick = () => {
+                if (typeof window.showVisitorDeviceSpecsCard === "function") {
+                    window.showVisitorDeviceSpecsCard(true);
+                }
+            };
+            navRight.appendChild(btn);
+        }
+
+        // Translate #proVisitorSpecsToast if open in EN mode
+        const obs = new MutationObserver(() => {
+            const box = document.getElementById("proVisitorSpecsToast");
+            if (box && !box.dataset.v112Styled) {
+                box.dataset.v112Styled = "1";
+                box.style.pointerEvents = "auto";
+                if (isEn) {
+                    box.style.direction = "ltr";
+                    box.innerHTML = box.innerHTML
+                        .replace("💻 مواصفات جهازك المتصل بالمنصة", "💻 Your Connected Device Specs")
+                        .replace("النظام:", "OS:")
+                        .replace("المتصفح:", "Browser:")
+                        .replace("المعالج:", "CPU Cores:")
+                        .replace("الرام:", "RAM:")
+                        .replace("الشاشة:", "Screen:")
+                        .replace("الإدخال:", "Input:")
+                        .replace("الشبكة:", "Network:")
+                        .replace("البطارية:", "Battery:")
+                        .replace("محمي من المتصفح", "Protected by browser")
+                        .replace("غير محدد", "N/A")
+                        .replace("متصل", "Online")
+                        .replace("غير متصل", "Offline")
+                        .replace("غير متاح على هذا المتصفح", "Unavailable in browser")
+                        .replace("ماوس ولوحة مفاتيح", "Mouse & Keyboard")
+                        .replace(/شاشة لمس \((\d+) نقاط\)/g, "Touchscreen ($1 pts)");
+                }
+                if (!box.querySelector("#proSpecsCloseBtn")) {
+                    const c = document.createElement("button");
+                    c.id = "proSpecsCloseBtn";
+                    c.type = "button";
+                    c.textContent = "✕";
+                    c.style.cssText = "position:absolute;top:8px;inset-inline-end:10px;background:transparent;border:none;color:#94a3b8;font-size:1rem;cursor:pointer;";
+                    c.onclick = () => box.remove();
+                    box.appendChild(c);
+                }
+            }
+        });
+        if (document.body) obs.observe(document.body, { childList: true });
+
+        // Show specs cleanly after preloader finishes (3.5s) on first visit
+        setTimeout(() => {
+            if (typeof window.showVisitorDeviceSpecsCard === "function" && !document.getElementById("proVisitorSpecsToast")) {
+                window.showVisitorDeviceSpecsCard(false);
+            }
+        }, 3500);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountSpecsAndPwaV112);
+    } else {
+        mountSpecsAndPwaV112();
+    }
 })();

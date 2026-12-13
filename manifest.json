@@ -1,27 +1,25 @@
 {
-  "name": "بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية",
-  "short_name": "أبحاث البكالوريا",
-  "description": "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI) — الصف الثاني البكالوريا",
+  "name": "Pro-2027 AI Research & Tools Portal",
+  "short_name": "Pro-2027 AI",
+  "description": "AI Hierarchy Research (AI, ML, DL, GenAI) & 83+ Developer Labs",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "dir": "rtl",
-  "lang": "ar",
   "theme_color": "#0f2942",
   "background_color": "#050c17",
   "icons": [
     {
-      "src": "./icon-192.jpeg",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-192.jpeg",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
