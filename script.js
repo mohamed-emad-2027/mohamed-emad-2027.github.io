@@ -10505,6 +10505,18 @@ document.addEventListener('keydown', (e) => {
             "واتساب: 01096996501": "WhatsApp: +20 1096996501",
             "واتساب: 01553819259": "WhatsApp: +20 1553819259",
             "أعلن معنا": "Advertise with us",
+
+            "برمجتهالك": "Barmajtaha",
+            "💻 منصة + أدوات": "💻 Platform + Tools",
+            "أداة حية": "Live Tools",
+            "مختبر تقني": "Tech Labs",
+            "البكالوريا": "Pro-2027",
+            "🏛️ مركز القيادة السريع": "🏛️ Quick Command Center",
+            "4 مراحل": "4 Stages",
+            "600 كلمة": "600 Words",
+            "1200 كلمة": "1,200 Words",
+            "1800 كلمة": "1,800 Words",
+            "متصل": "Online",
         "برمجتهالك": "Barmajtaha",
         "💻 منصة + أدوات": "💻 Platform + Labs",
         "برمجتهالك • أدوات": "Barmajtaha • Tools",
@@ -13143,7 +13155,19 @@ window.startSmartVoiceTour = async function () {
             "واتساب: 01281399509": "WhatsApp: +20 1281399509",
             "واتساب: 01096996501": "WhatsApp: +20 1096996501",
             "واتساب: 01553819259": "WhatsApp: +20 1553819259",
-            "أعلن معنا": "Advertise with us"
+            "أعلن معنا": "Advertise with us",
+
+            "برمجتهالك": "Barmajtaha",
+            "💻 منصة + أدوات": "💻 Platform + Tools",
+            "أداة حية": "Live Tools",
+            "مختبر تقني": "Tech Labs",
+            "البكالوريا": "Pro-2027",
+            "🏛️ مركز القيادة السريع": "🏛️ Quick Command Center",
+            "4 مراحل": "4 Stages",
+            "600 كلمة": "600 Words",
+            "1200 كلمة": "1,200 Words",
+            "1800 كلمة": "1,800 Words",
+            "متصل": "Online"
         };
 
         // Longer paragraph / prefix translations
@@ -13290,16 +13314,44 @@ window.startSmartVoiceTour = async function () {
             pdfFrame.setAttribute("src", "research-en.pdf");
         }
         document.querySelectorAll('a[href="research.pdf"]').forEach(a => a.setAttribute("href", "research-en.pdf"));
+
+        // 3. Translate ALL Arabic placeholders (hero AI search, drawer search, etc.)
+        document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(inp => {
+            const ph = inp.getAttribute("placeholder") || "";
+            if (!/[\u0600-\u06FF]/.test(ph)) return;
+            if (inp.id === "jDrawerSearch") {
+                inp.setAttribute("placeholder", "🔍 Search 83+ tools (Quantum, Robotics, Python, PDF...)");
+            } else if (ph.includes("اسأل المساعد الذكي")) {
+                inp.setAttribute("placeholder", "Ask Smart AI (Cloud AI Gemini 2.5) any question or code request...");
+            } else if (ph.includes("كلمة سر")) {
+                inp.setAttribute("placeholder", "Enter or generate a password...");
+            } else {
+                inp.setAttribute("placeholder", "Search or enter value...");
+            }
+        });
+
+        // Translate #jDrawerLiveHw text node ("متصل" -> "Online")
+        const hw = document.getElementById("jDrawerLiveHw");
+        if (hw && hw.innerHTML.includes("متصل")) {
+            hw.innerHTML = hw.innerHTML.replace(/متصل/g, "Online");
+        }
+
     }
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
             setTimeout(runFullEnSweepV110, 60);
             setTimeout(runFullEnSweepV110, 450);
+            setTimeout(runFullEnSweepV110, 1600);
+            setTimeout(runFullEnSweepV110, 3200);
+            document.addEventListener("click", (e) => { if (e.target && e.target.closest && e.target.closest("#jOptSidebarFab")) setTimeout(runFullEnSweepV110, 80); });
         });
     } else {
         setTimeout(runFullEnSweepV110, 60);
         setTimeout(runFullEnSweepV110, 450);
+            setTimeout(runFullEnSweepV110, 1600);
+            setTimeout(runFullEnSweepV110, 3200);
+            document.addEventListener("click", (e) => { if (e.target && e.target.closest && e.target.closest("#jOptSidebarFab")) setTimeout(runFullEnSweepV110, 80); });
     }
     window.runFullEnSweepV110 = runFullEnSweepV110;
 })();
