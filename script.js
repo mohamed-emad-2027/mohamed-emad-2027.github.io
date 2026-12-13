@@ -12443,16 +12443,12 @@ window.startSmartVoiceTour = async function () {
         };
 
         function mountLangSwitchBtn() {
-            const nav = document.getElementById("navLinks");
-            if (!nav || document.getElementById("v104LangToggle")) return;
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.id = "v104LangToggle";
-            btn.className = "nav-btn";
-            btn.style.cssText = "border:1px solid #38bdf8;color:#38bdf8;font-weight:800;";
-            btn.textContent = window.__proActiveLang === "en" ? "🌐 العربية" : "🌐 EN";
-            btn.onclick = () => window.toggleProLangV104();
-            nav.appendChild(btn);
+            const existing = document.getElementById("proLangToggleBtn");
+            if (existing) {
+                existing.textContent = window.__proActiveLang === "en" ? "🌐 العربية" : "🌐 EN";
+                existing.onclick = (e) => { e.preventDefault(); window.toggleProLangV104(); };
+                return;
+            }
         }
 
         if (window.__proActiveLang !== "en") {
