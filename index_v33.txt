@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة</title>
+    <meta name="title" content="بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة">
+    <meta name="application-name" content="بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة">
+    <meta name="description" content="بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)." />
+    <meta property="og:site_name" content="بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة" />
+    <meta property="og:title" content="بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة" />
+    <meta property="og:description" content="بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)." />
+        <meta name="keywords" content="التسلسل الهيكلي لتقنيات الذكاء الاصطناعي, AI, ML, DL, GenAI, البرمجة التقليدية, التعلم الآلي, التعلم العميق, الذكاء الاصطناعي التوليدي, أبحاث البكالوريا 2027, مدرسة الجعفرية الثانوية المشتركة, تصنيف البريد المزعج">
+    <meta name="author" content="المبرمج محمد عماد عباس - فريق طلاب الصف الثاني البكالوريا">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://mohamed-emad-2027.github.io/pro-2027/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_EG">
+    <meta property="og:url" content="https://mohamed-emad-2027.github.io/pro-2027/">
+    <meta property="og:image" content="https://mohamed-emad-2027.github.io/pro-2027/icon-192.jpeg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:description" content="دراسة مقارنة وتطبيقية وميدانية في التسلسل الهيكلي لتقنيات الذكاء الاصطناعي وتغير دور المبرمج — الصف الثاني البكالوريا.">
+    <meta name="twitter:image" content="https://mohamed-emad-2027.github.io/pro-2027/icon-192.jpeg">
+    <meta name="twitter:title" content="بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة",
+      "alternateName": "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)",
+      "url": "https://mohamed-emad-2027.github.io/pro-2027/"
+    }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css?v=202733">
+        <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f2942">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/jpeg" href="./icon-192.jpeg">
+    <link rel="apple-touch-icon" href="./icon-192.jpeg">
+    <style>
+        .pdf-explore-btn {
+            background: linear-gradient(135deg, #0f2942, #1e4976);
+            color: #fbbf24 !important;
+            border: 1.5px solid #d4af37 !important;
+            padding: 0 12px !important;
+            font-weight: 800 !important;
+            gap: 6px;
+        }
+        .pdf-explore-btn:hover {
+            background: linear-gradient(135deg, #d4af37, #b48a1e);
+            color: #0f2942 !important;
+        }
+        .pdf-viewer-box {
+            max-width: 960px !important;
+            width: 96vw !important;
+            padding: 1.4rem !important;
+        }
+        .pdf-viewer-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0.8rem 0 1rem;
+            padding: 0.7rem 1rem;
+            background: var(--accent-soft);
+            border-radius: 12px;
+            border: 1px solid var(--accent);
+        }
+        .pdf-toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pdf-frame-wrapper {
+            width: 100%;
+            height: 68vh;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #1e293b;
+        }
+        .pdf-frame-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .author-trigger-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0 0 0.8rem 0;
+            font-family: inherit;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            cursor: pointer;
+            text-align: right;
+            text-decoration: underline;
+            text-decoration-color: rgba(212, 175, 55, 0.55);
+            text-underline-offset: 5px;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .author-trigger-btn:hover {
+            color: #b48a1e;
+            transform: translateX(-3px);
+        }
+        .member-name-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin-bottom: 0.25rem;
+            font-family: inherit;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .member-name-btn:hover {
+            color: var(--primary);
+            text-decoration: underline;
+            text-decoration-color: var(--accent);
+            text-underline-offset: 4px;
+        }
+        .view-paper-mini-btn {
+            width: 100%;
+            margin-bottom: 0.55rem;
+            padding: 0.52rem 0.9rem;
+            border-radius: 11px;
+            border: 1px solid var(--accent);
+            background: var(--accent-soft);
+            color: var(--primary);
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .view-paper-mini-btn:hover {
+            background: var(--accent);
+            color: #0f2942;
+        }
+        .modal-paper-section {
+            margin-bottom: 1rem;
+            padding: 0.9rem 1.1rem;
+            border-radius: 12px;
+            background: rgba(15, 41, 66, 0.04);
+            border-right: 3px solid var(--accent);
+        }
+        [data-theme="dark"] .modal-paper-section {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .ref-name-only-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-main);
+            background: rgba(15, 41, 66, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            font-weight: 800;
+            font-size: 0.96rem;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        [data-theme="dark"] .ref-name-only-link {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .ref-name-only-link:hover {
+            transform: translateX(-4px);
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <div id="proToastContainer" class="pro-toast-container" aria-live="polite"></div>
+
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <nav class="navbar" aria-label="الشريط العلوي">
+        <div class="nav-container">
+            <div class="brand" onclick="switchTab('home')" role="button" tabindex="0" aria-label="العودة للرئيسية">
+                <div class="brand-logo">🎓</div>
+                <div class="brand-info">
+                    <span class="brand-title">منصة أبحاث البكالوريا</span>
+                    <span class="brand-sub">مدرسة الجعفرية الثانوية المشتركة • 2027</span>
+                </div>
+            </div>
+
+            <div class="nav-links" id="navLinks" role="tablist">
+                <button class="nav-btn active" data-target="home" role="tab">المقدمة والخطة</button>
+                <button class="nav-btn" data-target="team" role="tab">الأبحاث الفردية (5)</button>
+                <button class="nav-btn" data-target="analytics" role="tab">النتائج والمحاكي</button>
+                <button class="nav-btn" data-target="conclusion" role="tab">الخلاصة والتقييم</button>
+                <button class="nav-btn" data-target="about" role="tab">من نحن</button>
+            </div>
+
+            <div class="nav-actions">
+                <button class="action-icon-btn" id="proLangToggleBtn" onclick="togglePlatformLanguage()" title="تبديل اللغة عربي / إنجليزي" aria-label="تبديل اللغة">🌐 EN</button>
+                <button class="action-icon-btn" onclick="openGlobalSettingsModal()" title="إعدادات المنصة العالمية 🌐" aria-label="الإعدادات العالمية">⚙️</button>
+                <button class="action-icon-btn presentation-btn" onclick="openPresentation()" title="وضع العرض التقديمي السينمائي" aria-label="وضع العرض التقديمي">🎬 عرض</button>
+                <button class="action-icon-btn guide-btn" onclick="openGuideModal()" title="دليل المنصة الذكية ووظائف الأزرار" aria-label="دليل المنصة">⚡</button>
+                <button class="action-icon-btn pdf-explore-btn" onclick="openResearchPdfModal()" title="استكشاف البحث الكامل وطباعته (research.pdf)" aria-label="استكشاف البحث وطباعته">📄 استكشاف البحث وطباعته</button>
+                <button class="action-icon-btn" id="themeToggle" title="تبديل الوضع الليلي والنهاري" aria-label="تبديل المظهر">
+                    <span id="themeIcon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <canvas id="proNeuralCanvas" class="pro-neural-canvas" aria-hidden="true"></canvas>
+        <div class="hero-container">
+            <div class="hero-badge">
+                <span class="pulse-dot"></span>
+                <span>إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة | البكالوريا 2026 - 2027</span>
+            </div>
+            <h1 class="hero-title"><span class="gradient-text">التسلسل الهيكلي لتقنيات الذكاء الاصطناعي</span> (AI, ML, DL, GenAI)</h1>
+            <p class="hero-desc">دراسة مقارنة وتطبيقية وميدانية في التسلسل الهيكلي لتقنيات الذكاء الاصطناعي وتغير دور المبرمج بين البرمجة التقليدية والتعلم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي — الصف الثاني البكالوريا.</p>
+
+            <div class="hero-cta">
+                <button class="btn-primary" onclick="openResearchPdfModal()">استكشاف البحث وطباعته 📄</button>
+                <button class="btn-secondary" onclick="switchTab('team')">تصفح الأبحاث الفردية (5) 📑</button>
+                <button class="btn-gold" onclick="openPresentation()">ابدأ العرض التقديمي 🎬</button>
+            </div>
+
+            <div class="hero-fast-strip" aria-label="وصول سريع خلال 10 ثوانٍ">
+                <button type="button" class="fast-pill" onclick="switchTab('home'); setTimeout(() => document.getElementById('hierarchyExplorerCard')?.scrollIntoView({behavior:'smooth',block:'center'}), 80)">🧬 التسلسل التفاعلي (AI←GenAI)</button>
+                <button type="button" class="fast-pill" onclick="switchTab('home'); setTimeout(() => document.getElementById('codeLabCard')?.scrollIntoView({behavior:'smooth',block:'center'}), 80)">💻 مختبر الكود الحي</button>
+                <button type="button" class="fast-pill" onclick="toggleChatBot()">🤖 اسأل المساعد الذكي الآن</button>
+            </div>
+
+            <div class="stats-ribbon">
+                <div class="stat-box">
+                    <span class="stat-number" id="sampleCountStat" data-target="100">0</span>
+                    <span class="stat-desc">طالب في العينة الميدانية</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-box">
+                    <span class="stat-number" data-target="5">0</span>
+                    <span class="stat-desc">محاور بحثية متكاملة</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-box">
+                    <span class="stat-number" id="weeklyUsageStat" data-target="4" data-suffix=" مراحل">0 مراحل</span>
+                    <span class="stat-desc">AI • ML • DL • GenAI</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-box">
+                    <span class="stat-number" data-target="600" data-suffix=" كلمة">0 كلمة</span>
+                    <span class="stat-desc">نطاق كل محور بحثي</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-wrapper">
+        <!-- 1. قسم المقدمة والخطة -->
+        <section id="home" class="section active">
+            <div class="home-journey-bar" id="homeJourneyBar" aria-label="تنظيم وتصفية أقسام الرئيسية">
+                <button type="button" class="journey-step active" onclick="filterHomeCards('all', this)"><span>✨</span> الكل</button>
+                <button type="button" class="journey-step" onclick="filterHomeCards('intro', this)"><span>01</span> المقدمة والمنهجية</button>
+                <button type="button" class="journey-step" onclick="filterHomeCards('interactive', this)"><span>02</span> المستكشف ومختبر الكود</button>
+                <button type="button" class="journey-step" onclick="switchTab('team')"><span>03</span> الأبحاث (5)</button>
+                <button type="button" class="journey-step" onclick="switchTab('analytics')"><span>04</span> النتائج والمحاكي</button>
+                <button type="button" class="journey-step" onclick="openPlatformSearchModal()"><span>🔍</span> بحث</button>
+            </div>
+            <div class="bento-grid">
+                <article data-home-group="intro" class="glass-card span-2">
+                    <div class="card-top">
+                        <span class="icon-badge">🎯</span>
+                        <h2>مقدمة البحث وسؤال البحث الرئيس</h2>
+                    </div>
+                    <p class="text-lead">يتناول هذا البحث لمادة البرمجة والذكاء الاصطناعي للصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة <strong>«التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)»</strong>، موضحاً التدرج المفاهيمي والعملي بين المظلة العامة للذكاء الاصطناعي وفروعه وتطبيقاته التوليدية. وتتمحور الدراسة حول <strong>سؤال البحث الرئيس</strong>: إلى أي مدى يختلف دور المبرمج في كتابة القواعد صراحة (البرمجة التقليدية) عن دوره في تدريب نموذج تعلم آلي عند حل المشكلة نفسها، مثل تصنيف رسائل البريد الإلكتروني المزعجة؟</p>
+                </article>
+
+                <article data-home-group="intro" class="glass-card">
+                    <div class="card-top">
+                        <span class="icon-badge">🔬</span>
+                        <h2>المنهجية العلمية</h2>
+                    </div>
+                    <p>الدمج بين <strong>التحليل البنيوي للتسلسل الهيكلي (AI, ML, DL, GenAI)</strong> والمقارنة العملية لتصنيف البريد المزعج، مع <strong>استطلاع الطلاب حول GenAI</strong> وفحص ظاهرة الهلوسة والتحقق من المخرجات.</p>
+                </article>
+
+                <article data-home-group="intro" class="glass-card">
+                    <div class="card-top">
+                        <span class="icon-badge">📋</span>
+                        <h2>الأبعاد الأربعة للتسلسل الهيكلي</h2>
+                    </div>
+                    <ul class="styled-list">
+                        <li><strong>الذكاء الاصطناعي (AI):</strong> المظلة الشاملة وتصنيف البريد المزعج بالقواعد الصريحة.</li>
+                        <li><strong>التعلم الآلي (ML):</strong> التعلم بإشراف وبدون إشراف وجودة البيانات المسماة.</li>
+                        <li><strong>التعلم العميق (DL):</strong> الشبكات العصبية متعددة الطبقات وحدود التشبيه بالدماغ.</li>
+                        <li><strong>الذكاء التوليدي (GenAI):</strong> تغير دور المبرمج ومواجهة الهلوسة والتحقق والخلاصة.</li>
+                    </ul>
+                </article>
+
+                <!-- المستكشف التفاعلي للتسلسل الهيكلي -->
+                <article data-home-group="interactive" class="glass-card span-2 hierarchy-explorer-card" id="hierarchyExplorerCard">
+                    <div class="card-top">
+                        <span class="icon-badge">🧬</span>
+                        <div>
+                            <h2 style="margin:0;">المستكشف التفاعلي للتسلسل الهيكلي (AI ← ML ← DL ← GenAI)</h2>
+                            <p class="sim-desc" style="margin:0;">اضغط على أي طبقة لاستعراض تعريفها العلمي وتغير دور المبرمج ومثالها التطبيقي</p>
+                        </div>
+                    </div>
+                    <div class="hierarchy-grid">
+                        <div class="hierarchy-rings" role="group" aria-label="طبقات الذكاء الاصطناعي">
+                            <button type="button" class="h-ring h-ring-ai active" data-layer="ai" onclick="selectHierarchyLayer('ai', this)">
+                                <span class="h-ring-label">AI — الذكاء الاصطناعي (المظلة الشاملة)</span>
+                            </button>
+                            <button type="button" class="h-ring h-ring-ml" data-layer="ml" onclick="selectHierarchyLayer('ml', this)">
+                                <span class="h-ring-label">ML — التعلم الآلي</span>
+                            </button>
+                            <button type="button" class="h-ring h-ring-dl" data-layer="dl" onclick="selectHierarchyLayer('dl', this)">
+                                <span class="h-ring-label">DL — التعلم العميق</span>
+                            </button>
+                            <button type="button" class="h-ring h-ring-genai" data-layer="genai" onclick="selectHierarchyLayer('genai', this)">
+                                <span class="h-ring-label">GenAI — الذكاء الاصطناعي التوليدي</span>
+                            </button>
+                        </div>
+                        <div class="hierarchy-detail-box" id="hierarchyDetailBox">
+                            <span class="axis-tag" id="hLayerTag">الطبقة 1 • المظلة الشاملة (AI)</span>
+                            <h3 id="hLayerTitle">الذكاء الاصطناعي (Artificial Intelligence)</h3>
+                            <p id="hLayerDesc"></p>
+                            <div class="modal-paper-section" style="margin:0.8rem 0;">
+                                <strong>👨‍💻 دور المبرمج في هذه الطبقة:</strong>
+                                <p id="hLayerRole" style="margin-top:4px;"></p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                                <span id="hLayerExample" class="role-pill"></span>
+                                <button type="button" class="modal-nav-btn" onclick="askAiCurrentHierarchy()">🤖 اسأل المساعد الذكي عن هذه الطبقة</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- مختبر مقارنة الكود الحي (ميزة مضافة) -->
+                <article data-home-group="interactive" class="glass-card span-2 code-lab-card" id="codeLabCard">
+                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="icon-badge">💻</span>
+                            <div>
+                                <h2 style="margin:0;">مختبر مقارنة الكود الحي: تصنيف البريد المزعج (Spam)</h2>
+                                <p class="sim-desc" style="margin:0;">شاهد كيف يتغير الكود ودور المبرمج عملياً عبر الطبقات الأربع واختبر رسالة بريدية مباشرة</p>
+                            </div>
+                        </div>
+                        <div class="lab-tabs" id="codeLabTabs">
+                            <button type="button" class="lab-tab-btn active" data-lab="trad" onclick="switchCodeLab('trad', this)">البرمجة التقليدية</button>
+                            <button type="button" class="lab-tab-btn" data-lab="ml" onclick="switchCodeLab('ml', this)">التعلم الآلي ML</button>
+                            <button type="button" class="lab-tab-btn" data-lab="dl" onclick="switchCodeLab('dl', this)">التعلم العميق DL</button>
+                            <button type="button" class="lab-tab-btn" data-lab="genai" onclick="switchCodeLab('genai', this)">التوليدي GenAI</button>
+                        </div>
+                    </div>
+
+                    <div class="code-lab-grid">
+                        <div class="code-panel">
+                            <div class="code-panel-head">
+                                <span id="labTitleBadge" class="role-pill">النهج التقليدي (If-Else)</span>
+                                <button type="button" class="modal-nav-btn" onclick="copyLabCode()">📋 نسخ الكود</button>
+                            </div>
+                            <pre id="labCodePre" class="lab-code-pre" dir="ltr"></pre>
+                            <div id="labRoleNote" class="lab-role-note"></div>
+                        </div>
+
+                        <div class="lab-tester-panel">
+                            <h3 style="font-size:1.05rem; margin-bottom:0.5rem;">🧪 اختبر رسالة بريدية الآن:</h3>
+                            <div class="lab-presets">
+                                <button type="button" class="lab-preset-btn" onclick="setLabSample('اربح جائزة 50000 جنيه الآن! اضغط على الرابط السريع لتأكيد حسابك')">رسالة مزعجة (Spam)</button>
+                                <button type="button" class="lab-preset-btn" onclick="setLabSample('تحية طيبة، نذكركم بموعد تسليم بحث البرمجة والذكاء الاصطناعي غداً بالمدرسة')">رسالة عادية (Ham)</button>
+                            </div>
+                            <textarea id="labEmailInput" rows="3" placeholder="اكتب نص رسالة بريدية لاختبار تصنيفها...">اربح جائزة 50000 جنيه الآن! اضغط على الرابط السريع لتأكيد حسابك</textarea>
+                            <button type="button" class="btn-primary" style="width:100%; margin-top:0.65rem; padding:0.7rem;" onclick="runLabClassifier()">تشغيل المصنّف التفاعلي ⚡</button>
+                            <div id="labClassifierOutput" class="lab-output-box"></div>
+                        </div>
+                    </div>
+                </article>
+
+                <article data-home-group="intro" class="glass-card span-2 highlight-card">
+                    <div class="card-top">
+                        <span class="icon-badge">🧩</span>
+                        <h2>تكامل رحلة الفريق (المحاور الخمسة) — مدرسة الجعفرية الثانوية المشتركة</h2>
+                    </div>
+                    <p>يتكامل عمل الفريق عبر خمسة محاور مترابطة تبدأ بالبرمجة التقليدية والقواعد الصريحة، ثم تدريب نماذج التعلم الآلي وجودة البيانات المسماة، فالشبكات العصبية في التعلم العميق، ثم مقارنة دور المبرمج واستطلاع GenAI، وصولاً إلى دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- 2. قسم الأبحاث الفردية للطلاب (5) -->
+        <section id="team" class="section">
+            <div class="section-header">
+                <h2>الأبحاث الفردية لأعضاء الفريق (5 محاور متكاملة)</h2>
+                <p>اضغط على <strong>اسم أي باحث</strong> أو على بطاقته لفتح محوره البحثي الكامل ضمن البحث</p>
+            </div>
+
+            <!-- مؤشر تقدم القراءة (ميزة مضافة) -->
+            <div class="glass-card reading-progress-card" id="readingProgressCard">
+                <div class="reading-progress-head">
+                    <strong>📖 مؤشر إنجاز قراءة الأبحاث الفردية</strong>
+                    <span id="readingProgressLabel" class="role-pill">تمت قراءة 0 من 5 محاور</span>
+                </div>
+                <div class="reading-track">
+                    <div class="reading-fill" id="readingProgressFill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="search-bar-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="researchSearch" placeholder="ابحث في المحاور الخمسة (البريد المزعج، القواعد الصريحة، التعلم الآلي، الشبكات العصبية، الهلوسة...) أو أسماء الطلاب..." oninput="filterResearch()">
+            </div>
+
+            <div class="research-grid" id="researchGrid">
+                <article class="research-card featured" data-key="mohamed" onclick="openModal('mohamed')">
+                    <div>
+                        <div class="card-meta">
+                            <span class="axis-tag">المحور الأول • AI والبرمجة التقليدية</span>
+                            <span class="role-pill">قائد الفريق ومطور المنصة</span>
+                        </div>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('mohamed')">1. المبرمج محمد عماد عباس ↗</button>
+                        <div class="q-box">
+                            <strong>عنوان المحور:</strong> مفهوم الذكاء الاصطناعي وحل تصنيف البريد المزعج بالبرمجة التقليدية
+                        </div>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يحدد موقع الذكاء الاصطناعي (AI) ضمن التسلسل الهيكلي (AI, ML, DL, GenAI)، ويشرح تصنيف البريد المزعج بالبرمجة التقليدية عبر قواعد وشروط صريحة يكتبها المبرمج ويحدثها يدوياً مع تغير الأساليب.</p>
+                    </div>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الأول الكامل ⬅️</span>
+                </article>
+
+                <article class="research-card" data-key="fawzy" onclick="openModal('fawzy')">
+                    <div>
+                        <div class="card-meta">
+                            <span class="axis-tag">المحور الثاني • التعلم الآلي (ML)</span>
+                            <span class="role-pill">مسؤول الدراسة الميدانية وجمع البيانات</span>
+                        </div>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('fawzy')">2. المبرمج فوزي حسين ↗</button>
+                        <div class="q-box">
+                            <strong>عنوان المحور:</strong> التعلم الآلي وتدريب نموذج تصنيف البريد المزعج
+                        </div>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يوضح كيف يتعلم النموذج من البيانات دون كتابة قاعدة يدوية لكل حالة، ويفرق بين التعلم بإشراف والتعلم بدون إشراف، ويبرز دور مراحل التدريب والاختبار وأثر جودة البيانات المسماة في دقة التصنيف.</p>
+                    </div>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الثاني الكامل ⬅️</span>
+                </article>
+
+                <article class="research-card" data-key="abdelrahman" onclick="openModal('abdelrahman')">
+                    <div>
+                        <div class="card-meta">
+                            <span class="axis-tag">المحور الثالث • التعلم العميق (DL)</span>
+                            <span class="role-pill">محلل البيانات والترتيب الإحصائي</span>
+                        </div>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('abdelrahman')">3. المبرمج مازن أبو صابر ↗</button>
+                        <div class="q-box">
+                            <strong>عنوان المحور:</strong> الشبكات العصبية الاصطناعية في التعلم العميق
+                        </div>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يستعرض بنية الشبكات العصبية متعددة الطبقات وتدرج استخلاص السمات، ودور المبرمج في تصميم الشبكة وتدريبها، والحدود العلمية لتشبيه الشبكات العصبية بالدماغ البشري.</p>
+                    </div>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الثالث الكامل ⬅️</span>
+                </article>
+
+                <article class="research-card" data-key="mohamed_ahmed" onclick="openModal('mohamed_ahmed')">
+                    <div>
+                        <div class="card-meta">
+                            <span class="axis-tag">المحور الرابع • المقارنة واستطلاع GenAI</span>
+                            <span class="role-pill">البحث النظري وتوثيق المراجع</span>
+                        </div>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('mohamed_ahmed')">4. المبرمج محمد أحمد ↗</button>
+                        <div class="q-box">
+                            <strong>عنوان المحور:</strong> مقارنة دور المبرمج بين النهجين واستطلاع GenAI
+                        </div>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يقارن بين البرمجة التقليدية والتعلم الآلي في تصنيف البريد المزعج وفق الجهد والبيانات والدقة وقابلية التفسير، ويتضمن استطلاع رأي الطلاب حول استخدام أدوات الذكاء الاصطناعي التوليدي (GenAI).</p>
+                    </div>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الرابع الكامل ⬅️</span>
+                </article>
+
+                <article class="research-card" data-key="mohamed_emad5" onclick="openModal('mohamed_emad5')">
+                    <div>
+                        <div class="card-meta">
+                            <span class="axis-tag">المحور الخامس • GenAI والهلوسة والخلاصة</span>
+                            <span class="role-pill">منسق العرض والمراجعة والتحقق</span>
+                        </div>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('mohamed_emad5')">5. المبرمج محمد عماد ↗</button>
+                        <div class="q-box">
+                            <strong>عنوان المحور:</strong> تغير دور المبرمج مع الذكاء الاصطناعي التوليدي والهلوسة والتحقق والخلاصة
+                        </div>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يناقش توسع دور المبرمج مع GenAI، ومفهوم «الهلوسة» وطرق فحص المخرجات والتحقق من صحتها، ويختتم بالخلاصة الشاملة والتكامل عبر صفحات المنصة الخمس.</p>
+                    </div>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الخامس الكامل ⬅️</span>
+                </article>
+            </div>
+        </section>
+
+        <!-- 3. قسم النتائج والإحصاءات والمحاكي والاستبيان الحي -->
+        <section id="analytics" class="section">
+            <div class="section-header">
+                <h2>التحليل الإحصائي التفاعلي (<span id="liveSampleBadge">عينة 100 طالب</span>)</h2>
+                <p>قراءة بصرية تفاعلية لمقارنة النهجين وسلوك التحقق واستطلاع استخدام أدوات GenAI</p>
+            </div>
+
+            <div class="glass-card stream-compare-card">
+                <div class="stream-header">
+                    <div>
+                        <h3>⚖️ مقارنة تفاعلية بين الشعبة العلمية والأدبية</h3>
+                        <p>اختر الشعبة لعرض مؤشرات الاستخدام والقيود المعرفية لطلاب الصف الثاني البكالوريا:</p>
+                    </div>
+                    <div class="stream-buttons">
+                        <button class="stream-btn active" onclick="switchStream('all', this)">العينة الكلية (100%)</button>
+                        <button class="stream-btn" onclick="switchStream('science', this)">الشعبة العلمية 🔬</button>
+                        <button class="stream-btn" onclick="switchStream('arts', this)">الشعبة الأدبية 📖</button>
+                    </div>
+                </div>
+                <div class="stream-metrics" id="streamMetrics">
+                    <div class="s-metric">
+                        <span class="s-val" id="sMetric1">40%</span>
+                        <span class="s-lbl" id="sLabel1">حل الواجبات والتمارين</span>
+                    </div>
+                    <div class="s-metric">
+                        <span class="s-val" id="sMetric2">35%</span>
+                        <span class="s-lbl" id="sLabel2">شرح الدروس والمفاهيم</span>
+                    </div>
+                    <div class="s-metric">
+                        <span class="s-val" id="sMetric3">25%</span>
+                        <span class="s-lbl" id="sLabel3">التلخيص (15%) والترجمة (10%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-wrapper">
+                <div class="glass-card chart-card">
+                    <h3>الغرض الأساسي من استخدام الذكاء الاصطناعي</h3>
+                    <div class="canvas-container">
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card chart-card">
+                    <h3>سلوك التحقق ومراجعة المخرجات (القيود المعرفية)</h3>
+                    <div class="canvas-container">
+                        <canvas id="reviewChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الرسم البياني الراداري لمقارنة التقنيات الأربع -->
+            <div class="glass-card chart-card" style="margin-bottom: 1.8rem;">
+                <h3>🕸️ مقارنة رادارية بين النهج التقليدي والتعلم الآلي والعميق والتوليدي</h3>
+                <p class="sim-desc" style="text-align:center; margin-bottom:0.8rem;">مقارنة بصرية عبر 4 معايير: الدقة في الأنماط المعقدة، الاعتماد على البيانات، سرعة التطوير، وقابلية التفسير</p>
+                <div class="canvas-container" style="height: 320px;">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card live-survey-card">
+                <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="icon-badge">📝</span>
+                        <h3>شارك في الاستبيان الحي (تحديث فوري للرسوم البيانية)</h3>
+                    </div>
+                    <button type="button" class="reset-mini-btn" onclick="resetSurveyData()" title="إعادة العينة إلى 100 طالب">↺ إعادة ضبط العينة</button>
+                </div>
+                <p class="sim-desc">أضف استجابتك الآن وشاهد تحديث الرسوم البيانية وعداد العينة في نفس اللحظة (محفوظة تلقائياً):</p>
+
+                <form class="survey-form" onsubmit="submitLiveSurvey(event)">
+                    <div class="form-group">
+                        <label>1. الغرض الأساسي من استخدامك لأدوات الذكاء الاصطناعي:</label>
+                        <select id="surveyPurpose" required>
+                            <option value="0">حل الواجبات مباشرة</option>
+                            <option value="1">شرح الدروس الصعبة</option>
+                            <option value="2">تلخيص النصوص</option>
+                            <option value="3">الترجمة وتعلم اللغات</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>2. هل تراجع الإجابة وتتحقق منها قبل الاعتماد عليها؟</label>
+                        <select id="surveyReview" required>
+                            <option value="0">نعم، دائماً (تدقيق كامل)</option>
+                            <option value="1">أحياناً</option>
+                            <option value="2">لا، أنقلها مباشرة</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary survey-submit">إرسال وتحديث الإحصاءات فوراً 🚀</button>
+                </form>
+                <div id="surveyFeedback" class="survey-feedback"></div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="glass-card kpi-card warning">
+                    <span class="kpi-value">الجهد والبيانات</span>
+                    <h4>البرمجة التقليدية مقابل التعلم الآلي</h4>
+                    <p>في البرمجة التقليدية يكتب المبرمج قواعد صريحة ويحدثها يدوياً، بينما في التعلم الآلي يركز على جمع البيانات وتسميتها وتدريب النموذج واختباره.</p>
+                </div>
+
+                <div class="glass-card kpi-card info">
+                    <span class="kpi-value">الدقة والتفسير</span>
+                    <h4>جودة البيانات المسماة والهلوسة</h4>
+                    <p>تؤثر جودة البيانات المسماة مباشرة في دقة نموذج التعلم الآلي، ومع GenAI يصبح الفحص والاختبار والتحقق ضرورة لمواجهة الهلوسة.</p>
+                </div>
+            </div>
+
+            <div class="glass-card simulator-card">
+                <div class="card-top">
+                    <span class="icon-badge">⚡</span>
+                    <h3>محاكي التحقق والاعتماد الواعي — اختبر نمط استخدامك</h3>
+                </div>
+                <p class="sim-desc">حرّك المؤشرات التالية لتكتشف مستوى تحقّقك ومراجعتك للمخرجات قبل الاعتماد عليها:</p>
+
+                <div class="sim-controls">
+                    <div class="control-group">
+                        <label>ساعات الاستخدام الأسبوعي في المذاكرة: <strong id="hoursVal">5 ساعات</strong></label>
+                        <input type="range" id="hoursInput" min="1" max="25" value="5" oninput="calculateScore()">
+                    </div>
+                    <div class="control-group">
+                        <label>نسبة مراجعتك وتدقيقك للإجابات قبل الاعتماد عليها: <strong id="verifyVal">70%</strong></label>
+                        <input type="range" id="verifyInput" min="0" max="100" value="70" oninput="calculateScore()">
+                    </div>
+                </div>
+
+                <div class="sim-result" id="simResult">
+                    <div class="result-badge" id="resultBadge">🌟 نموذج التحقق والاعتماد الواعي</div>
+                    <p id="resultText">أنت تراجع المخرجات وتختبر صحتها وتتحقق من مصادرها قبل اعتمادها في عملك الدراسي أو البرمجي.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. قسم الخلاصة والمراجع وبوابة لجنة التحكيم -->
+        <section id="conclusion" class="section">
+            <div class="bento-grid">
+                <article class="glass-card">
+                    <div class="card-top">
+                        <span class="icon-badge">💡</span>
+                        <h2>خلاصة البحث وأبرز التوصيات</h2>
+                    </div>
+                    <ul class="styled-list">
+                        <li><strong>الخلاصة الموجزة:</strong> يختلف دور المبرمج في حل مشكلة مثل تصنيف رسائل البريد الإلكتروني المزعجة اختلافاً واضحاً بين كتابة قواعد وشروط صريحة وتحديثها يدوياً في البرمجة التقليدية، وبين جمع البيانات وتسميتها وتدريب النموذج واختباره في التعلم الآلي حيث تؤثر جودة البيانات المسماة مباشرة في دقة التصنيف؛ كما يتسع دور المبرمج مع الذكاء الاصطناعي التوليدي (GenAI) ليشمل تقييم المخرجات ومواجهة مشكلة «الهلوسة» عبر الفحص والاختبار والتحقق من المصادر الموثوقة، ويتكامل عمل الفريق عبر ربط الصفحات الخمس في موقع موحد يستعرض التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI).</li>
+                        <li><strong>للطلاب والمطورين:</strong> الموازنة بين وضوح القواعد الصريحة وقدرة النماذج المتعلمة، والالتزام بفحص مخرجات GenAI والتحقق منها عملياً ومن المصادر الموثوقة.</li>
+                        <li><strong>للمؤسسات التعليمية:</strong> ترسيخ فهم التسلسل الهيكلي (AI, ML, DL, GenAI) ومهارات التحقق النقدي من المخرجات الرقمية.</li>
+                    </ul>
+                </article>
+
+                <!-- اختبار الفهم السريع التفاعلي (ميزة مضافة) -->
+                <article class="glass-card span-2 quick-quiz-card" id="quickQuizCard">
+                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="icon-badge">🧠</span>
+                            <div>
+                                <h2 style="margin:0;">اختبار الفهم السريع (تحدي البكالوريا 2027)</h2>
+                                <p class="sim-desc" style="margin:0;">اختبر استيعابك للتسلسل الهيكلي ودور المبرمج في 4 أسئلة تفاعلية</p>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span id="quickQuizScore" class="role-pill">النتيجة: 0 / 4</span>
+                            <button type="button" class="reset-mini-btn" onclick="resetQuickQuiz()">↺ إعادة المحاولة</button>
+                        </div>
+                    </div>
+                    <div id="quickQuizBody" class="quick-quiz-grid"></div>
+                </article>
+
+                <article class="glass-card span-2 references-card">
+                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="icon-badge">📚</span>
+                            <h2>قائمة المراجع والمصادر التفاعلية</h2>
+                        </div>
+                        <div class="ref-filter-group">
+                            <button type="button" class="ref-filter-btn active" data-axis="all" onclick="filterReferences('all', this)">الكل</button>
+                            <button type="button" class="ref-filter-btn" data-axis="1" onclick="filterReferences('1', this)">المحور 1: البرمجة التقليدية</button>
+                            <button type="button" class="ref-filter-btn" data-axis="2" onclick="filterReferences('2', this)">المحور 2: التعلم الآلي (ML)</button>
+                            <button type="button" class="ref-filter-btn" data-axis="3" onclick="filterReferences('3', this)">المحور 3: التعلم العميق (DL)</button>
+                            <button type="button" class="ref-filter-btn" data-axis="4" onclick="filterReferences('4', this)">المحور 4: المقارنة والاستطلاع</button>
+                            <button type="button" class="ref-filter-btn" data-axis="5" onclick="filterReferences('5', this)">المحور 5: GenAI والتحقق</button>
+                        </div>
+                    </div>
+                    <p class="sim-desc">اضغط على اسم أي مرجع لفتح رابطه مباشرة:</p>
+
+                    <div class="interactive-refs-list" id="interactiveRefsList">
+                        <a href="https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part1.pdf" target="_blank" rel="noopener noreferrer" class="ref-item ref-name-only-link" data-axes="1,2,3,4,5">
+                            <span class="ref-num">1</span>
+                            <span>منهج مادة البرمجة والذكاء الاصطناعي — الصف الثاني البكالوريا (2026 / 2027)</span>
+                        </a>
+
+                        <a href="https://developers.google.com/machine-learning/crash-course/" target="_blank" rel="noopener noreferrer" class="ref-item ref-name-only-link" data-axes="1,2,4">
+                            <span class="ref-num">2</span>
+                            <span>دورة جوجل العملية في التعلم الآلي — مقارنة التعلم الآلي بالبرمجة التقليدية وجودة البيانات (Google ML Crash Course)</span>
+                        </a>
+
+                        <a href="https://cs221.stanford.edu/" target="_blank" rel="noopener noreferrer" class="ref-item ref-name-only-link" data-axes="1,2,3">
+                            <span class="ref-num">3</span>
+                            <span>مبادئ وتقنيات الذكاء الاصطناعي — جامعة ستانفورد (Stanford CS221)</span>
+                        </a>
+
+                        <a href="https://scikit-learn.org/stable/modules/naive_bayes.html" target="_blank" rel="noopener noreferrer" class="ref-item ref-name-only-link" data-axes="2,4">
+                            <span class="ref-num">4</span>
+                            <span>تصنيف النصوص والبريد المزعج بالتعلم الآلي بإشراف (Scikit-learn Naive Bayes)</span>
+                        </a>
+
+                        <a href="https://introtodeeplearning.com/" target="_blank" rel="noopener noreferrer" class="ref-item ref-name-only-link" data-axes="3,4">
+                            <span class="ref-num">5</span>
+                            <span>مقدمة الشبكات العصبية والتعلم العميق — معهد ماساتشوستس للتكنولوجيا (MIT 6.S191)</span>
+                        </a>
+
+                        <a href="https://survey.stackoverflow.co/2025/ai" target="_blank" rel="noopener noreferrer" class="ref-item ref-name-only-link" data-axes="4,5">
+                            <span class="ref-num">6</span>
+                            <span>استطلاع المطورين العالمي حول الذكاء الاصطناعي التوليدي وتغير دور المبرمج (Stack Overflow 2025)</span>
+                        </a>
+
+                        <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence" target="_blank" rel="noopener noreferrer" class="ref-item ref-name-only-link" data-axes="5">
+                            <span class="ref-num">7</span>
+                            <span>إطار المعهد الوطني الأمريكي (NIST AI 600-1) لإدارة مخاطر الذكاء الاصطناعي التوليدي والتحقق من الهلوسة</span>
+                        </a>
+                    </div>
+
+                    <div id="modernReviewBox" style="margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed rgba(148,163,184,0.35);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 0.75rem;">
+                            <strong style="font-size: 1rem;">كلمات المراجعة المحدثة على النظام الحديث</strong>
+                            <span class="role-pill">تحديث النظام الحديث</span>
+                        </div>
+
+                        <div id="modernReviewKeywords" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0.8rem;">
+                            <button type="button" class="ref-filter-btn active" data-kw="hierarchy" onclick="selectReviewKeyword('hierarchy', this)">التسلسل الهيكلي (AI → ML → DL → GenAI)</button>
+                            <button type="button" class="ref-filter-btn" data-kw="rules-vs-ml" onclick="selectReviewKeyword('rules-vs-ml', this)">القواعد البرمجية مقابل التعلم الآلي</button>
+                            <button type="button" class="ref-filter-btn" data-kw="data-split" onclick="selectReviewKeyword('data-split', this)">البيانات المسماة والتدريب والاختبار</button>
+                            <button type="button" class="ref-filter-btn" data-kw="brain-limits" onclick="selectReviewKeyword('brain-limits', this)">حدود التشبيه بالدماغ البشري</button>
+                            <button type="button" class="ref-filter-btn" data-kw="hallucination-verify" onclick="selectReviewKeyword('hallucination-verify', this)">الهلوسة التوليدية والتحقق المنهجي</button>
+                        </div>
+
+                        <div id="modernReviewNote" style="padding: 0.85rem 1rem; border-radius: 12px; background: var(--accent-soft, rgba(15,23,42,0.04)); font-size: 0.92rem; line-height: 1.65;">
+                            الذكاء الاصطناعي يمثل الإطار العام للأنظمة الذكية، ويتفرع منه التعلم الآلي المعتمد على البيانات، ثم التعلم العميق متعدد الطبقات، وصولاً إلى الذكاء الاصطناعي التوليدي الذي يتطلب تحققاً مستمراً.
+                        </div>
+                    </div>
+                </article>
+
+                <article class="glass-card span-2 jury-card">
+                    <div class="card-top">
+                        <span class="icon-badge">🏆</span>
+                        <h2>بوابة تقييم لجنة التحكيم وإصدار شهادة الاعتماد الرسمية</h2>
+                    </div>
+                    <p class="sim-desc">مخصصة للسادة المشرفين ولجنة التحكيم لتقييم بحث «التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)» والمنصة البرمجية وإصدار شهادة الاعتماد الفورية:</p>
+
+                    <div class="jury-grid">
+                        <div class="form-group">
+                            <label>اسم المشرف / عضو لجنة التحكيم:</label>
+                            <input type="text" id="juryName" placeholder="مثال: أ.د / محمد عبد الله">
+                        </div>
+                        <div class="form-group">
+                            <label>الدقة العلمية والمنهجية (من 40):</label>
+                            <input type="number" id="scoreScience" min="0" max="40" value="40">
+                        </div>
+                        <div class="form-group">
+                            <label>التصميم البرمجي وتجربة المستخدم (من 35):</label>
+                            <input type="number" id="scoreTech" min="0" max="35" value="35">
+                        </div>
+                        <div class="form-group">
+                            <label>جودة العرض وتكامل الفريق (من 25):</label>
+                            <input type="number" id="scoreTeam" min="0" max="25" value="25">
+                        </div>
+                    </div>
+
+                    <button class="btn-gold" onclick="generateCertificate()" style="margin-top: 16px;">إصدار شهادة الاعتماد والتقييم الآن 📜</button>
+
+                    <div id="certificateBox" class="certificate-box" style="display: none;">
+                        <div class="cert-border">
+                            <div class="cert-header">
+                                <span>جمهورية مصر العربية • وزارة التربية والتعليم والتعليم الفني • إدارة أبو حماد التعليمية</span>
+                                <h3>شهادة اعتماد وتقدير مشروع بحثي متميز</h3>
+                                <p>مدرسة الجعفرية الثانوية المشتركة — البكالوريا المصرية 2026 / 2027</p>
+                            </div>
+                            <div class="cert-body">
+                                <p>تشهد لجنة التقييم والتحكيم بأن البحث المقدم بعنوان:</p>
+                                <h4>«التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)»</h4>
+                                <p>المُقدّم من فريق طلاب الصف الثاني البكالوريا بقيادة <strong>المبرمج محمد عماد عباس</strong>، قد استوفى كافة المعايير العلمية والبرمجية بتقدير عام:</p>
+                                <div class="cert-score" id="certFinalScore">100 / 100 (امتياز مع مرتبة الشرف)</div>
+                            </div>
+                            <div class="cert-footer">
+                                <div>
+                                    <span>اعتماد المشرف / عضو اللجنة:</span>
+                                    <strong id="certJuryName">لجنة التحكيم</strong>
+                                </div>
+                                <div>
+                                    <span>تاريخ الاعتماد:</span>
+                                    <strong id="certDate"></strong>
+                                </div>
+                            </div>
+                            <button class="btn-secondary" onclick="window.print()" style="margin-top: 15px;">🖨️ طباعة الشهادة أو حفظها PDF</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- كرت دليل المنصة الذكية وفيديو الشرح المحدّث -->
+                <article class="glass-card span-2" id="platformGuideCard" style="margin-top: 1.2rem;">
+                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="icon-badge">⚡</span>
+                            <div>
+                                <h2 style="margin: 0;">دليل المنصة الذكية وفيديو الشرح</h2>
+                                <p class="sim-desc" style="margin: 0;">دليل شامل لأحدث ميزات منصة التسلسل الهيكلي (AI, ML, DL, GenAI) لمدرسة الجعفرية الثانوية المشتركة، وتشغيل فيديو الشرح، ووظائف كل زر وأداة</p>
+                            </div>
+                        </div>
+                        <span class="role-pill">دليل المنصة الذكية • 2027</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                        <div style="padding: 1rem; border-radius: 14px; background: var(--accent-soft, rgba(15,23,42,0.04));">
+                            <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem;">فيديو شرح المنصة (MBC4.mp4)</h3>
+                            <p style="margin: 0 0 0.75rem 0; font-size: 0.88rem; color: var(--text-muted);">
+                                استعرض شرح المنصة التفاعلية ومحتوى البحث عبر الفيديو المدمج مباشرة:
+                            </p>
+                            <video id="platformGuideVideo" controls preload="metadata" style="width: 100%; border-radius: 10px; background: #0f172a; max-height: 260px;">
+                                <source src="MBC4.mp4" type="video/mp4">
+                                متصفحك لا يدعم تشغيل الفيديو المباشر.
+                            </video>
+                        </div>
+
+                        <div style="padding: 1rem; border-radius: 14px; background: var(--accent-soft, rgba(15,23,42,0.04));">
+                            <h3 style="margin: 0 0 0.65rem 0; font-size: 1rem;">دليل الأقسام والأدوات والأزرار الذكية</h3>
+                            <ul style="margin: 0; padding-right: 1.1rem; display: grid; gap: 0.55rem; font-size: 0.9rem; line-height: 1.55;">
+                                <li><strong>أقسام المنصة الخمسة:</strong> المقدمة والخطة، الأبحاث الفردية (5 محاور)، النتائج والمحاكي والاستبيان الحي، الخلاصة والتقييم، ومن نحن.</li>
+                                <li><strong>أزرار العلوية (🎬 / ⚡ / A+ A- / 📄 / 🌙):</strong> لبدء العرض التقديمي السينمائي التلقائي، فتح دليل المنصة الذكي، تكبير/تصغير الخط، استعراض وطباعة <code>research.pdf</code>، وتبديل الوضع الليلي والنهاري.</li>
+                                <li><strong>فلترة المراجع وكلمات المراجعة:</strong> لفرز المصادر حسب المحاور (الكل أو 1–5) والانتقال الفوري للرابط، واستعراض مفاهيم التسلسل الهيكلي والهلوسة والتحقق.</li>
+                                <li><strong>الاستبيان الحي والمحاكي والمساعد الذكي (🤖) والشهادة:</strong> للمشاركة الفورية في الإحصاءات، تجربة محاكي التحقق، طرح الأسئلة أو التحدث صوتياً، وإصدار شهادة التحكيم.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 5. قسم من نحن -->
+        <section id="about" class="section">
+            <div class="section-header">
+                <h2>من نحن — فريق العمل</h2>
+                <p>تعريف مبسّط بأعضاء فريق الصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة (اضغط على اسم أي طالب لفتح محوره الفردي)</p>
+            </div>
+
+            <div class="team-grid">
+                <article class="member-card leader">
+                    <div class="leader-crown">قائد الفريق</div>
+                    <div class="avatar-frame">
+                        <img src="images/mohamed.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=0f2942&color=d4af37&size=180&bold=true'" alt="المبرمج محمد عماد عباس">
+                    </div>
+                    <button type="button" class="member-name-btn" onclick="openModal('mohamed')">1. المبرمج محمد عماد عباس</button>
+                    <span class="member-role">قائد الفريق ومطور المنصة</span>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، مهتم بالبرمجة وتطوير الويب والذكاء الاصطناعي، وقاد الفريق وبرمج المنصة وكتب المحور الأول (AI والبرمجة التقليدية).</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('mohamed')">📖 قراءة محوره الفردي</button>
+                    <a href="https://wa.me/201055212909" target="_blank" class="whatsapp-btn">
+                        <span>💬</span> واتساب: 01055212909
+                    </a>
+                </article>
+
+                <article class="member-card">
+                    <div class="avatar-frame">
+                        <img src="images/fawzy.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=فوزي+حسين&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج فوزي حسين">
+                    </div>
+                    <button type="button" class="member-name-btn" onclick="openModal('fawzy')">2. المبرمج فوزي حسين</button>
+                    <span class="member-role">مسؤول الاستبيان وجمع البيانات</span>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، يتولى جمع استبيان الطلاب وتنظيم بياناته، وكتب المحور الثاني (التعلم الآلي وتدريب نموذج تصنيف البريد المزعج).</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('fawzy')">📖 قراءة محوره الفردي</button>
+                    <a href="https://wa.me/201206091390" target="_blank" class="whatsapp-btn">
+                        <span>💬</span> واتساب: 01206091390
+                    </a>
+                </article>
+
+                <article class="member-card">
+                    <div class="avatar-frame">
+                        <img src="images/mazen.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=مازن+ابو+صابر&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج مازن أبو صابر">
+                    </div>
+                    <button type="button" class="member-name-btn" onclick="openModal('abdelrahman')">3. المبرمج مازن أبو صابر</button>
+                    <span class="member-role">محلل البيانات والإحصائيات</span>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، يهتم بتحليل النسب والإحصاءات، وكتب المحور الثالث (الشبكات العصبية الاصطناعية في التعلم العميق).</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('abdelrahman')">📖 قراءة محوره الفردي</button>
+                    <a href="https://wa.me/201281399509" target="_blank" class="whatsapp-btn">
+                        <span>💬</span> واتساب: 01281399509
+                    </a>
+                </article>
+
+                <article class="member-card">
+                    <div class="avatar-frame">
+                        <img src="images/mohamed_ahmed.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=محمد+أحمد&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج محمد أحمد">
+                    </div>
+                    <button type="button" class="member-name-btn" onclick="openModal('mohamed_ahmed')">4. المبرمج محمد أحمد</button>
+                    <span class="member-role">البحث النظري والمراجع</span>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، يحب القراءة العلمية وتوثيق المصادر، وكتب المحور الرابع (مقارنة دور المبرمج بين النهجين واستطلاع GenAI).</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('mohamed_ahmed')">📖 قراءة محوره الفردي</button>
+                    <a href="https://wa.me/201096996501" target="_blank" class="whatsapp-btn">
+                        <span>💬</span> واتساب: 01096996501
+                    </a>
+                </article>
+
+                <article class="member-card">
+                    <div class="avatar-frame">
+                        <img src="images/mohamed_emad5.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج محمد عماد">
+                    </div>
+                    <button type="button" class="member-name-btn" onclick="openModal('mohamed_emad5')">5. المبرمج محمد عماد</button>
+                    <span class="member-role">منسق العرض والمراجعة والتحقق</span>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، يشارك في تنسيق العرض والمراجعة، وكتب المحور الخامس (تغير دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة).</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('mohamed_emad5')">📖 قراءة محوره الفردي</button>
+                    <a href="https://wa.me/201553819259" target="_blank" class="whatsapp-btn">
+                        <span>💬</span> واتساب: 01553819259
+                    </a>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <div class="ai-assistant-widget">
+        <button class="ai-fab" onclick="toggleChatBot()" title="اسأل مساعد البحث الذكي" aria-label="فتح مساعد البحث الذكي">🤖</button>
+        <div class="ai-chat-window" id="aiChatWindow">
+            <div class="ai-chat-header">
+                <div>
+                    <strong>🤖 مساعد البحث الذكي</strong>
+                    <span>مدرّب على بحث التسلسل الهيكلي 2027</span>
+                </div>
+                <button onclick="toggleChatBot()" aria-label="إغلاق المساعد">✕</button>
+            </div>
+            <div class="ai-chat-messages" id="aiChatMessages">
+                <div class="bot-msg">مرحباً بك! أنا المساعد الذكي لبحث <strong>«التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)»</strong> بمدرسة الجعفرية الثانوية المشتركة. اسألني عن المحاور الخمسة، تصنيف البريد المزعج، التعلم الآلي، الشبكات العصبية، أو الهلوسة والتحقق!</div>
+            </div>
+            <div class="ai-quick-chips">
+                <button onclick="askBot('ما هو الفرق بين البرمجة التقليدية والتعلم الآلي؟')">الفرق بين النهجين 📊</button>
+                <button onclick="askBot('ما هي الهلوسة وكيف نتحقق من المخرجات؟')">الهلوسة والتحقق 🧠</button>
+                <button onclick="askBot('من هم أعضاء الفريق ومحاورهم الخمسة؟')">المحاور الخمسة ⚡</button>
+            </div>
+            <div class="ai-chat-input">
+                <input type="text" id="botInput" placeholder="اكتب سؤالك هنا..." onkeypress="if(event.key==='Enter') sendBotMessage()">
+                <button onclick="sendBotMessage()">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="presentation-overlay" id="presentationOverlay">
+        <div class="pres-top-bar">
+            <span class="pres-brand">🎓 العرض التقديمي الرسمي: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي | مدرسة الجعفرية الثانوية المشتركة 2027</span>
+            <div class="pres-controls">
+                <span id="slideCounter">1 / 12</span>
+                <button type="button" id="insidePresentationAudioBtn" onclick="togglePresentationAudio()">🔊 إيقاف الفيديو</button>
+                <button onclick="prevSlide()">السابق ➡️</button>
+                <button onclick="nextSlide()">⬅️ التالي</button>
+                <button class="pres-close" onclick="closePresentation()">✕ إنهاء العرض</button>
+            </div>
+        </div>
+        <div class="pres-stage" id="presStage"></div>
+    </div>
+
+    <div class="modal-overlay" id="researchPdfModal" onclick="closeResearchPdfModal(event)">
+        <div class="modal-box pdf-viewer-box">
+            <button class="modal-close" onclick="closeResearchPdfModalDirect()" aria-label="إغلاق">✕</button>
+            <span class="axis-tag">📄 النسخة الرسمية الكاملة من البحث (research.pdf)</span>
+            <h2>التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)</h2>
+            <p class="modal-author">استعراض وطباعة وتحميل وثيقة البحث المعتمدة — مدرسة الجعفرية الثانوية المشتركة</p>
+
+            <div class="pdf-viewer-toolbar">
+                <span>ملف البحث المرتبط: <strong>research.pdf</strong></span>
+                <div class="pdf-toolbar-actions">
+                    <button type="button" class="btn-gold" onclick="printResearchPdf()" style="padding: 0.5rem 1.1rem; font-size: 0.9rem;">🖨️ طباعة البحث مباشرة</button>
+                    <a href="research.pdf" target="_blank" rel="noopener" class="btn-primary" style="padding: 0.5rem 1.1rem; font-size: 0.9rem; text-decoration: none;">↗️ فتح في نافذة مستقلة</a>
+                    <a href="research.pdf" download="التسلسل_الهيكلي_2027.pdf" class="btn-secondary" style="padding: 0.5rem 1.1rem; font-size: 0.9rem; text-decoration: none;">⬇️ تحميل PDF</a>
+                </div>
+            </div>
+
+            <div class="pdf-frame-wrapper">
+                <iframe id="researchPdfFrame" src="research.pdf" title="وثيقة البحث الكاملة research.pdf"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="researchModal" onclick="closeModal(event)">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModalDirect()" aria-label="إغلاق">✕</button>
+            <span class="axis-tag" id="modalAxis">المحور</span>
+            <h2 id="modalTitle">عنوان المحور</h2>
+            <p class="modal-author" id="modalAuthor">الباحث</p>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-nav-footer" id="modalNavFooter"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="guideModal" onclick="closeGuideModal(event)">
+        <div class="modal-box guide-modal-box">
+            <button class="modal-close" onclick="closeGuideModalDirect()" aria-label="إغلاق">✕</button>
+            <span class="axis-tag">⚡ دليل المنصة الذكية</span>
+            <h2>مرحباً بك في بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة</h2>
+            <p class="modal-author">دليل متكامل لمزايا بحث التسلسل الهيكلي (AI, ML, DL, GenAI) ووظائف الأزرار والأدوات</p>
+            <div class="modal-body guide-list-container">
+                <div class="guide-item">
+                    <strong>🎓 ما هي هذه المنصة؟</strong>
+                    <p>منصة رقمية تفاعلية صممها وبرمجها فريق طلاب الصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية)، لعرض بحث مادة البرمجة والذكاء الاصطناعي بعنوان «التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)» ومحاوره الخمسة.</p>
+                </div>
+                <div class="guide-item">
+                    <strong>⚡ أبرز المزايا والأزرار المحدّثة:</strong>
+                    <ul>
+                        <li><strong>💻 مختبر مقارنة الكود الحي:</strong> لمقارنة كود البرمجة التقليدية مع التعلم الآلي والتعلم العميق وGenAI واختبار رسائل البريد المزعج عملياً.</li>
+                        <li><strong>📚 قائمة المراجع والفلترة:</strong> تصفية المصادر حسب المحاور (الكل أو 1–5) والضغط على اسم المرجع لفتح رابطه مباشرة، مع صندوق كلمات المراجعة المحدثة.</li>
+                        <li><strong>🎬 دليل المنصة وفيديو الشرح:</strong> يضم فيديو الشرح (<code>MBC4.mp4</code>) وشرحاً تفصيلياً لأقسام المنصة وأزرارها.</li>
+                        <li><strong>📄 استكشاف البحث وطباعته:</strong> يفتح ملف البحث الكامل (<code>research.pdf</code>) للعرض والطباعة الفورية أو التحميل.</li>
+                        <li><strong>📊 الاستبيان الحي والمحاكي و🤖 المساعد الذكي:</strong> للمشاركة الفورية في الإحصاءات، تجربة محاكي التحقق، طرح الأسئلة أو التحدث صوتياً، وإصدار شهادة التحكيم.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="qr-box">
+                <div id="qrcode" class="qr-canvas-holder"></div>
+                <div class="qr-text">
+                    <strong>📱 البطاقة الرقمية السريعة (QR Code)</strong>
+                    <span>امسح الرمز بكاميرا الهاتف لاستعراض ملخص البحث</span>
+                </div>
+            </div>
+            <p class="footer-org">إعداد فريق طلاب الصف الثاني البكالوريا - مدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية) | 2026 - 2027</p>
+            <div class="copyright-badge">
+                ✨ جميع الحقوق محفوظة لدى المبرمج محمد عماد عباس 2027 ✨
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- إشعار تثبيت التطبيق التلقائي (بدلاً من أيقونة الشريط العلوي) -->
+    <div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="تثبيت منصة أبحاث البكالوريا" style="display:none;">
+        <div class="pwa-banner-content">
+            <img src="./icon-192.jpeg" alt="أيقونة المنصة" class="pwa-banner-icon" onerror="this.style.display='none'">
+            <div class="pwa-banner-text">
+                <strong>📲 ثبّت منصة أبحاث البكالوريا 2027</strong>
+                <span>احصل على وصول سريع وتجربة تطبيق متكاملة على جهازك</span>
+            </div>
+        </div>
+        <div class="pwa-banner-actions">
+            <button type="button" class="btn-gold pwa-accept-btn" onclick="installPwaApp()">تثبيت الآن</button>
+            <button type="button" class="btn-secondary pwa-later-btn" onclick="dismissPwaBanner()">لاحقاً</button>
+        </div>
+    </div>
+
+    <script src="script.js?v=202733"></script>
+
+    <script>
+    (function () {
+      const FB_WEB_URL = "https://www.facebook.com/profile.php?id=61553655967066&locale=ar_AR";
+      const FB_APP_URL = "fb://profile/61553655967066";
+
+      function placeCrystalBlueFacebookAboveCopyright() {
+        const footerInner =
+          document.querySelector("footer.footer .footer-inner") ||
+          document.querySelector("footer.footer") ||
+          document.querySelector("footer");
+        if (!footerInner) return;
+
+        if (!document.getElementById("schoolFbCrystalBlueStyle")) {
+          const style = document.createElement("style");
+          style.id = "schoolFbCrystalBlueStyle";
+          style.textContent = `
+            .school-social-box {
+              margin-top: 10px;
+              margin-bottom: 6px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+            }
+            .fb-school-link {
+              display: inline-flex;
+              align-items: center;
+              gap: 11px;
+              padding: 11px 22px 11px 15px;
+              border-radius: 999px;
+              background: linear-gradient(135deg, rgba(24, 119, 242, 0.16), rgba(56, 189, 248, 0.24));
+              backdrop-filter: blur(14px);
+              -webkit-backdrop-filter: blur(14px);
+              border: 1.5px solid rgba(56, 189, 248, 0.55);
+              box-shadow: 0 8px 24px rgba(24, 119, 242, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+              color: #0b4a9f;
+              text-decoration: none;
+              font-weight: 800;
+              font-size: 0.94rem;
+            }
+            [data-theme="dark"] .fb-school-link {
+              background: linear-gradient(135deg, rgba(24, 119, 242, 0.26), rgba(56, 189, 248, 0.18));
+              border-color: rgba(125, 211, 252, 0.5);
+              box-shadow: 0 10px 26px rgba(2, 132, 199, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+              color: #e0f2fe;
+            }
+            .fb-icon-circle {
+              width: 28px;
+              height: 28px;
+              border-radius: 50%;
+              background: linear-gradient(145deg, #2d88ff, #1877f2);
+              box-shadow: 0 4px 12px rgba(24, 119, 242, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+              color: #ffffff;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 17px;
+              font-weight: 900;
+              line-height: 1;
+              flex-shrink: 0;
+            }
+          `;
+          document.head.appendChild(style);
+        }
+
+        let box = document.getElementById("schoolFbLinkBox");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "schoolFbLinkBox";
+          box.className = "school-social-box";
+          box.innerHTML = `
+            <a href="${FB_WEB_URL}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="fb-school-link"
+               aria-label="صفحة مدرسة الجعفرية الثانوية المشتركة على فيسبوك">
+              <span class="fb-icon-circle" aria-hidden="true">f</span>
+              <span>صفحة مدرسة الجعفرية الثانوية المشتركة على فيسبوك</span>
+            </a>
+          `;
+        }
+
+        const copyrightBadge = footerInner.querySelector(".copyright-badge");
+        if (copyrightBadge) {
+          if (box.nextElementSibling !== copyrightBadge) {
+            footerInner.insertBefore(box, copyrightBadge);
+          }
+        } else if (!box.parentElement) {
+          footerInner.appendChild(box);
+        }
+
+        const fbLink = box.querySelector(".fb-school-link");
+        if (fbLink && fbLink.dataset.deepLinkReady !== "1") {
+          fbLink.dataset.deepLinkReady = "1";
+          fbLink.setAttribute("href", FB_WEB_URL);
+          fbLink.setAttribute("target", "_blank");
+          fbLink.setAttribute("rel", "noopener noreferrer");
+
+          fbLink.addEventListener("click", function () {
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+            if (!isMobile) return;
+            try {
+              const appFrame = document.createElement("iframe");
+              appFrame.style.display = "none";
+              appFrame.src = FB_APP_URL;
+              document.body.appendChild(appFrame);
+              setTimeout(function () {
+                if (appFrame && appFrame.parentNode) {
+                  appFrame.parentNode.removeChild(appFrame);
+                }
+              }, 1500);
+            } catch (_) {}
+          });
+        }
+      }
+
+      function openDeepTabFromQueryOrHash() {
+        const params = new URLSearchParams(window.location.search || "");
+        const rawHash = (window.location.hash || "").replace(/^#/, "");
+        const hashTab = rawHash.startsWith("tab=") ? rawHash.slice(4) : rawHash;
+        const requestedTab = params.get("tab") || hashTab;
+        if (!requestedTab || typeof window.switchTab !== "function") return;
+        const targetSection = document.getElementById(requestedTab);
+        if (targetSection && targetSection.classList.contains("section")) {
+          window.switchTab(requestedTab);
+        }
+      }
+
+      function bootDeepLinks() {
+        placeCrystalBlueFacebookAboveCopyright();
+        openDeepTabFromQueryOrHash();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootDeepLinks);
+      } else {
+        bootDeepLinks();
+      }
+
+      window.addEventListener("load", placeCrystalBlueFacebookAboveCopyright);
+      window.addEventListener("hashchange", openDeepTabFromQueryOrHash);
+
+      const deepObserver = new MutationObserver(placeCrystalBlueFacebookAboveCopyright);
+      if (document.body) {
+        deepObserver.observe(document.body, { childList: true, subtree: true });
+      }
+    })();
+    </script>
+
+    <script>
+    (function () {
+      function initInteractiveResearchPreloader() {
+        if (document.getElementById("jaafariaInteractivePreloader")) return;
+
+        const style = document.createElement("style");
+        style.id = "jaafariaInteractivePreloaderStyle";
+        style.textContent = `
+          #jaafariaInteractivePreloader {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: radial-gradient(circle at center, rgba(6, 18, 38, 0.78) 0%, rgba(3, 8, 18, 0.9) 100%);
+            backdrop-filter: blur(11px);
+            -webkit-backdrop-filter: blur(11px);
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+            overflow: hidden;
+            pointer-events: all;
+            user-select: none;
+          }
+          #jaafariaInteractivePreloader.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+          }
+          .jp-stage {
+            position: relative;
+            width: min(760px, 94vw);
+            aspect-ratio: 16 / 9;
+            max-height: 62vh;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(56, 189, 248, 0.25);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out;
+          }
+          .jp-hero-art {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.45));
+            -webkit-user-drag: none;
+          }
+          .jp-paper-badge {
+            position: absolute;
+            z-index: 3;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: rgba(8, 25, 48, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #e0f2fe;
+            font-family: inherit;
+            font-size: clamp(0.72rem, 1.5vw, 0.88rem);
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 14px rgba(56, 189, 248, 0.25);
+            cursor: pointer;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+          }
+          .jp-paper-badge:hover,
+          .jp-paper-badge.is-active {
+            transform: translateY(-4px) scale(1.05);
+            border-color: #fbbf24;
+            color: #fef08a;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(251, 191, 36, 0.45);
+          }
+          .jp-paper-1 { top: 10%; right: 4%; animation: jpFloatA 3.2s ease-in-out infinite alternate; }
+          .jp-paper-2 { bottom: 16%; left: 4%; animation: jpFloatB 3.6s ease-in-out infinite alternate; }
+          .jp-paper-3 { top: 12%; left: 5%; animation: jpFloatA 2.9s ease-in-out infinite alternate-reverse; }
+          .jp-hud-box {
+            margin-top: 16px;
+            width: min(520px, 90vw);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+          }
+          .jp-status-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: #f8fafc;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+            text-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+          }
+          .jp-percent { color: #fbbf24; font-variant-numeric: tabular-nums; }
+          .jp-bar-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+          }
+          .jp-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #1877f2, #38bdf8, #fbbf24);
+            box-shadow: 0 0 16px #38bdf8;
+            transition: width 0.1s linear;
+          }
+          .jp-hint { color: #bae6fd; font-size: 0.78rem; opacity: 0.88; }
+          @keyframes jpFloatA {
+            0% { transform: translateY(0px) rotate(-1deg); }
+            100% { transform: translateY(-7px) rotate(1.5deg); }
+          }
+          @keyframes jpFloatB {
+            0% { transform: translateY(0px) rotate(1deg); }
+            100% { transform: translateY(-6px) rotate(-1.5deg); }
+          }
+        `;
+        document.head.appendChild(style);
+
+        const preloader = document.createElement("div");
+        preloader.id = "jaafariaInteractivePreloader";
+        preloader.setAttribute("role", "status");
+        preloader.setAttribute("aria-label", "جاري تحميل منصة الأبحاث");
+
+        preloader.innerHTML = `
+          <div class="jp-stage" id="jpInteractiveStage">
+            <button type="button" class="jp-paper-badge jp-paper-1" data-msg="تجهيز التسلسل الهيكلي (AI, ML, DL, GenAI)...">📄 أوراق الأبحاث</button>
+            <button type="button" class="jp-paper-badge jp-paper-2" data-msg="مراجعة المصادر والمراجع...">📚 المراجع العلمية</button>
+            <button type="button" class="jp-paper-badge jp-paper-3" data-msg="تشغيل المحرك الذكي للمنصة...">⚡ فهرسة المحتوى</button>
+            <img class="jp-hero-art" src="images/7795.jpeg" alt="جاري تحميل منصة الأبحاث" />
+          </div>
+          <div class="jp-hud-box">
+            <div class="jp-status-row">
+              <span id="jpStatusText">جاري تحميل التسلسل الهيكلي (AI, ML, DL, GenAI)...</span>
+              <span class="jp-percent" id="jpPercentText">0%</span>
+            </div>
+            <div class="jp-bar-track" aria-hidden="true">
+              <div class="jp-bar-fill" id="jpBarFill"></div>
+            </div>
+            <div class="jp-hint" id="jpHintText">حرّك المؤشر أو اضغط على الأوراق البحثية للتفاعل — أو اضغط للدخول فوراً</div>
+          </div>
+        `;
+
+        document.body.appendChild(preloader);
+
+        const stage = document.getElementById("jpInteractiveStage");
+        const barFill = document.getElementById("jpBarFill");
+        const percentText = document.getElementById("jpPercentText");
+        const statusText = document.getElementById("jpStatusText");
+        const badges = preloader.querySelectorAll(".jp-paper-badge");
+
+        function updateTilt(clientX, clientY) {
+          const rect = stage.getBoundingClientRect();
+          const nx = (clientX - (rect.left + rect.width / 2)) / (rect.width / 2 || 1);
+          const ny = (clientY - (rect.top + rect.height / 2)) / (rect.height / 2 || 1);
+          const rotY = Math.max(-7, Math.min(7, nx * 6));
+          const rotX = Math.max(-6, Math.min(6, -ny * 5));
+          stage.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+        }
+
+        preloader.addEventListener("pointermove", (e) => updateTilt(e.clientX, e.clientY));
+        preloader.addEventListener("pointerleave", () => {
+          stage.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+        });
+
+        badges.forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            badges.forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            statusText.textContent = btn.getAttribute("data-msg") || "جاري تحميل منصة الأبحاث...";
+          });
+        });
+
+        const displayDurationMs = 2750;
+        const startTime = Date.now();
+        let closed = false;
+
+        function closePreloader() {
+          if (closed) return;
+          closed = true;
+          cancelAnimationFrame(rafId);
+          barFill.style.width = "100%";
+          percentText.textContent = "100%";
+          statusText.textContent = "اكتمل تحميل منصة الأبحاث";
+          setTimeout(() => {
+            preloader.classList.add("is-hidden");
+            setTimeout(() => {
+              if (preloader.parentNode) preloader.parentNode.removeChild(preloader);
+            }, 600);
+          }, 220);
+        }
+
+        let rafId;
+        function stepProgress() {
+          if (closed) return;
+          const elapsed = Date.now() - startTime;
+          const ratio = Math.min(1, elapsed / displayDurationMs);
+          const eased = 1 - Math.pow(1 - ratio, 2.2);
+          const pct = Math.min(100, Math.round(eased * 100));
+          barFill.style.width = pct + "%";
+          percentText.textContent = pct + "%";
+          if (elapsed >= displayDurationMs) {
+            closePreloader();
+            return;
+          }
+          rafId = requestAnimationFrame(stepProgress);
+        }
+
+        rafId = requestAnimationFrame(stepProgress);
+        preloader.addEventListener("click", closePreloader);
+        setTimeout(closePreloader, 3000);
+      }
+
+      if (document.body) {
+        initInteractiveResearchPreloader();
+      } else {
+        document.addEventListener("DOMContentLoaded", initInteractiveResearchPreloader, { once: true });
+      }
+    })();
+    </script>
+
+    <script>
+    (function () {
+      const oldWatermark = document.getElementById("jaafariaGoldCenterWatermark");
+      if (oldWatermark) oldWatermark.remove();
+      const oldStyle = document.getElementById("jaafariaGoldWatermarkStyle");
+      if (oldStyle) oldStyle.remove();
+
+      const style = document.createElement("style");
+      style.id = "jaafariaGoldWatermarkStyle";
+      style.textContent = `
+        #jaafariaGoldCenterWatermark {
+          position: fixed;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+          z-index: 0;
+          overflow: hidden;
+        }
+        #jaafariaGoldCenterWatermark svg {
+          width: min(76vw, 540px);
+          height: min(76vw, 540px);
+          opacity: 0.38;
+          filter: drop-shadow(0 2px 10px rgba(180, 130, 20, 0.35));
+          transition: transform 0.25s ease-out;
+          will-change: transform;
+        }
+        header, main, section, footer, nav, .card, [class*="card"], [class*="box"], [class*="stat"], h1, h2, h3, p, a, button {
+          position: relative;
+          z-index: 1;
+        }
+      `;
+      document.head.appendChild(style);
+
+      const wrapper = document.createElement("div");
+      wrapper.id = "jaafariaGoldCenterWatermark";
+      wrapper.setAttribute("aria-hidden", "true");
+
+      wrapper.innerHTML = `
+        <svg id="jaafariaGoldSvg" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldMetallicRich" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f7d265"/>
+              <stop offset="30%" stop-color="#d99f1e"/>
+              <stop offset="55%" stop-color="#9e6d0b"/>
+              <stop offset="80%" stop-color="#eab638"/>
+              <stop offset="100%" stop-color="#875a06"/>
+            </linearGradient>
+            <path id="topArcPathRich" d="M 90,300 A 210,210 0 1,1 510,300" />
+            <path id="bottomArcPathRich" d="M 74,308 A 226,226 0 0,0 526,308" />
+          </defs>
+          <circle cx="300" cy="300" r="264" fill="none" stroke="url(#goldMetallicRich)" stroke-width="18"/>
+          <circle cx="300" cy="300" r="246" fill="none" stroke="url(#goldMetallicRich)" stroke-width="3"/>
+          <circle cx="300" cy="300" r="176" fill="none" stroke="url(#goldMetallicRich)" stroke-width="9"/>
+          <circle cx="300" cy="300" r="165" fill="none" stroke="url(#goldMetallicRich)" stroke-width="2"/>
+          <polygon points="88,300 94,312 107,313 97,322 100,335 88,327 76,335 79,322 69,313 82,312" fill="url(#goldMetallicRich)"/>
+          <polygon points="512,300 518,312 531,313 521,322 524,335 512,327 500,335 503,322 493,313 506,312" fill="url(#goldMetallicRich)"/>
+          <text fill="url(#goldMetallicRich)" font-family="Cairo, Tajawal, sans-serif" font-size="32" font-weight="900">
+            <textPath href="#topArcPathRich" startOffset="50%" text-anchor="middle">بوابة أبحاث البكالوريا 2027</textPath>
+          </text>
+          <text fill="url(#goldMetallicRich)" font-family="Cairo, Tajawal, sans-serif" font-size="28" font-weight="900">
+            <textPath href="#bottomArcPathRich" startOffset="50%" text-anchor="middle">مدرسة الجعفرية الثانوية المشتركة</textPath>
+          </text>
+          <g transform="translate(300, 300)">
+            <path d="M 0,-120 C 18,-96 24,-78 11,-61 C 6,-55 15,-46 17,-38 C 4,-42 -7,-51 -9,-63 C -18,-78 -13,-98 0,-120 Z" fill="url(#goldMetallicRich)"/>
+            <rect x="-18" y="-35" width="36" height="9" rx="3" fill="url(#goldMetallicRich)"/>
+            <polygon points="-12,-24 12,-24 7,30 -7,30" fill="url(#goldMetallicRich)"/>
+            <path d="M -115,26 C -74,13 -35,17 0,36 C 35,17 74,13 115,26 L 104,90 C 67,77 33,81 0,98 C -33,81 -67,77 -104,90 Z" fill="none" stroke="url(#goldMetallicRich)" stroke-width="9.5" stroke-linejoin="round"/>
+            <path d="M -96,41 C -63,32 -31,36 -6,49 M 96,41 C 63,32 31,36 6,49" stroke="url(#goldMetallicRich)" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M -92,60 C -61,51 -31,55 -6,68 M 92,60 C 61,51 31,55 6,68" stroke="url(#goldMetallicRich)" stroke-width="5.2" stroke-linecap="round"/>
+            <line x1="0" y1="36" x2="0" y2="98" stroke="url(#goldMetallicRich)" stroke-width="7"/>
+          </g>
+        </svg>
+      `;
+
+      if (document.body.firstChild) {
+        document.body.insertBefore(wrapper, document.body.firstChild);
+      } else {
+        document.body.appendChild(wrapper);
+      }
+
+      const svgEl = document.getElementById("jaafariaGoldSvg");
+      function handleMove(clientX, clientY) {
+        if (!svgEl) return;
+        const xRatio = (clientX / window.innerWidth - 0.5) * 12;
+        const yRatio = (clientY / window.innerHeight - 0.5) * 12;
+        svgEl.style.transform = `translate(${xRatio.toFixed(1)}px, ${yRatio.toFixed(1)}px)`;
+      }
+
+      window.addEventListener("mousemove", (e) => handleMove(e.clientX, e.clientY), { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) {
+          handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+    })();
+    </script>
+
+<!-- START: RORO12 DELIVERY LOCK SCRIPT -->
+<script id="roro12-delivery-lock">
+  (function () {
+    const pass = "RORO12";
+    const key = "roro12_unlocked";
+
+    if (sessionStorage.getItem(key) === "1") return;
+
+    const screen = document.createElement("div");
+    screen.id = "roro12-screen";
+    screen.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:#0b1220;color:#ffffff;display:flex;align-items:center;justify-content:center;font-family:sans-serif;direction:rtl;padding:20px";
+
+    const card = document.createElement("div");
+    card.style.cssText =
+      "width:100%;max-width:340px;background:#111827;border:1px solid #d4af37;border-radius:12px;padding:20px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5)";
+
+    const title = document.createElement("div");
+    title.textContent = "🔒 مشروع سيفتح بعد التسليم";
+    title.style.cssText = "font-size:15px;font-weight:bold;margin-bottom:12px";
+
+    const input = document.createElement("input");
+    input.type = "password";
+    input.placeholder = "أدخل كلمة السر";
+    input.autocomplete = "off";
+    input.style.cssText =
+      "width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #374151;background:#0f172a;color:#fff;font-size:14px;margin-bottom:10px;outline:none";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "فتح الموقع";
+    btn.style.cssText =
+      "width:100%;padding:10px;border:none;border-radius:8px;background:#d4af37;color:#0b1220;font-weight:bold;font-size:14px;cursor:pointer";
+
+    const err = document.createElement("div");
+    err.style.cssText = "margin-top:8px;font-size:12px;color:#f87171;min-height:16px";
+
+    function check() {
+      if (input.value === pass) {
+        sessionStorage.setItem(key, "1");
+        screen.remove();
+      } else {
+        err.textContent = "كلمة السر غير صحيحة";
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    btn.onclick = check;
+    input.onkeydown = function (e) {
+      if (e.key === "Enter") check();
+    };
+
+    card.appendChild(title);
+    card.appendChild(input);
+    card.appendChild(btn);
+    card.appendChild(err);
+    screen.appendChild(card);
+
+    function mount() {
+      if (!document.body.contains(screen)) {
+        document.body.appendChild(screen);
+        input.focus();
+      }
+    }
+
+    if (document.body) {
+      mount();
+    } else {
+      document.addEventListener("DOMContentLoaded", mount);
+    }
+  })();
+</script>
+<!-- END: RORO12 DELIVERY LOCK SCRIPT -->
+</body>
+</html>
