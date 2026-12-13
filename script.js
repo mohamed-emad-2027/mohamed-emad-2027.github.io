@@ -371,10 +371,34 @@ function filterResearch() {
 }
 
 // ============== 5. المقارنة الفئوية والرسوم البيانية والاستبيان الحي ==============
+function isSiteEnMode() {
+    try {
+        if (window.__proActiveLang === 'en' || document.documentElement.lang === 'en') return true;
+        const u = new URLSearchParams(window.location.search).get('lang');
+        if (u === 'en') return true;
+        if (u === 'ar') return false;
+        const s = localStorage.getItem('bac2027_lang_v104') || localStorage.getItem('pro_platform_lang_2027');
+        if (s === 'en') return true;
+    } catch (_) {}
+    return false;
+}
+
 const streamData = {
-    all: { m1: '40%', l1: 'حل الواجبات والتمارين', m2: '35%', l2: 'شرح الدروس والمفاهيم', m3: '25%', l3: 'التلخيص (15%) والترجمة (10%)' },
-    science: { m1: '68%', l1: 'البرمجة والمعالجة الرياضية والفيزياء', m2: '68%', l2: 'يرون الخطر في الأخطاء المنطقية والهلوسة', m3: '22%', l3: 'يلاحظون صعوبة تتبع الخطوات في النماذج العميقة' },
-    arts: { m1: '72%', l1: 'تلخيص النصوص التاريخية والفلسفية والترجمة', m2: '72%', l2: 'يرون القيد في غياب الحس الإبداعي والسياق', m3: '100%', l3: 'التركيز على البلاغة والتعبير والتناسق المعنوي' }
+    all: {
+        m1: '40%', l1: 'حل الواجبات والتمارين', enL1: 'Solving Homework & Exercises',
+        m2: '35%', l2: 'شرح الدروس والمفاهيم', enL2: 'Explaining Lessons & Concepts',
+        m3: '25%', l3: 'التلخيص (15%) والترجمة (10%)', enL3: 'Summarizing (15%) & Translation (10%)'
+    },
+    science: {
+        m1: '68%', l1: 'البرمجة والمعالجة الرياضية والفيزياء', enL1: 'Programming, Math & Physics Processing',
+        m2: '68%', l2: 'يرون الخطر في الأخطاء المنطقية والهلوسة', enL2: 'Identify risk in logic errors & hallucination',
+        m3: '22%', l3: 'يلاحظون صعوبة تتبع الخطوات في النماذج العميقة', enL3: 'Note low step-by-step transparency in Deep Learning'
+    },
+    arts: {
+        m1: '72%', l1: 'تلخيص النصوص التاريخية والفلسفية والترجمة', enL1: 'Summarizing History, Philosophy & Translation',
+        m2: '72%', l2: 'يرون القيد في غياب الحس الإبداعي والسياق', enL2: 'Identify limitation in lacking creative nuance & context',
+        m3: '100%', l3: 'التركيز على البلاغة والتعبير والتناسق المعنوي', enL3: 'Focus on rhetoric, style & semantic coherence'
+    }
 };
 
 function switchStream(type, btn) {
@@ -382,12 +406,13 @@ function switchStream(type, btn) {
     if (btn) btn.classList.add('active');
     const d = streamData[type];
     if (!d) return;
+    const isEn = isSiteEnMode();
     document.getElementById('sMetric1').textContent = d.m1;
-    document.getElementById('sLabel1').textContent = d.l1;
+    document.getElementById('sLabel1').textContent = isEn ? d.enL1 : d.l1;
     document.getElementById('sMetric2').textContent = d.m2;
-    document.getElementById('sLabel2').textContent = d.l2;
+    document.getElementById('sLabel2').textContent = isEn ? d.enL2 : d.l2;
     document.getElementById('sMetric3').textContent = d.m3;
-    document.getElementById('sLabel3').textContent = d.l3;
+    document.getElementById('sLabel3').textContent = isEn ? d.enL3 : d.l3;
 }
 
 const DEFAULT_SURVEY = {
@@ -405,8 +430,9 @@ try {
 let usageChart, reviewChart, radarChart;
 
 function syncSurveyUI() {
+    const isEn = isSiteEnMode();
     const badge = document.getElementById('liveSampleBadge');
-    if (badge) badge.textContent = 'عينة ' + surveyState.total + ' طالب';
+    if (badge) badge.textContent = isEn ? (surveyState.total + ' Students Sample') : ('عينة ' + surveyState.total + ' طالب');
     const sampleEl = document.getElementById('sampleCountStat');
     if (sampleEl) {
         sampleEl.setAttribute('data-target', surveyState.total);
@@ -418,6 +444,8 @@ function initCharts() {
     if (typeof Chart === 'undefined') return;
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const textColor = isDark ? '#f1f5f9' : '#1e293b';
+    const isEn = isSiteEnMode();
+    const chartFont = isEn ? 'Inter, Segoe UI, sans-serif' : 'Cairo';
 
     const canvas1 = document.getElementById('usageChart');
     const canvas2 = document.getElementById('reviewChart');
@@ -426,7 +454,9 @@ function initCharts() {
     usageChart = new Chart(canvas1.getContext('2d'), {
         type: 'doughnut',
         data: {
-            labels: ['حل الواجبات مباشرة', 'شرح الدروس الصعبة', 'تلخيص النصوص', 'الترجمة وتعلم اللغات'],
+            labels: isEn
+                ? ['Homework Solutions', 'Explaining Difficult Lessons', 'Text Summarization', 'Translation & Languages']
+                : ['حل الواجبات مباشرة', 'شرح الدروس الصعبة', 'تلخيص النصوص', 'الترجمة وتعلم اللغات'],
             datasets: [{
                 data: surveyState.purposeCounts,
                 backgroundColor: ['#0f2942', '#0284c7', '#d4af37', '#10b981'],
@@ -436,16 +466,18 @@ function initCharts() {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Cairo' } } } }
+            plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: chartFont } } } }
         }
     });
 
     reviewChart = new Chart(canvas2.getContext('2d'), {
         type: 'bar',
         data: {
-            labels: ['تدقيق كامل (25%)', 'مراجعة أحياناً (45%)', 'نقل مباشر بدون تدقيق (30%)'],
+            labels: isEn
+                ? ['Full Verification (25%)', 'Occasional Review (45%)', 'Direct Copy Without Review (30%)']
+                : ['تدقيق كامل (25%)', 'مراجعة أحياناً (45%)', 'نقل مباشر بدون تدقيق (30%)'],
             datasets: [{
-                label: 'عدد الطلاب',
+                label: isEn ? 'Students' : 'عدد الطلاب',
                 data: surveyState.reviewCounts,
                 backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
                 borderRadius: 10
@@ -456,7 +488,7 @@ function initCharts() {
             maintainAspectRatio: false,
             scales: {
                 y: { beginAtZero: true, ticks: { color: textColor } },
-                x: { ticks: { color: textColor, font: { family: 'Cairo' } } }
+                x: { ticks: { color: textColor, font: { family: chartFont } } }
             },
             plugins: { legend: { display: false } }
         }
@@ -467,31 +499,33 @@ function initCharts() {
         radarChart = new Chart(canvas3.getContext('2d'), {
             type: 'radar',
             data: {
-                labels: ['التعامل مع الأنماط المعقدة', 'الاعتماد على البيانات', 'مرونة التحديث', 'قابلية التفسير'],
+                labels: isEn
+                    ? ['Complex Patterns', 'Data Dependency', 'Update Flexibility', 'Interpretability']
+                    : ['التعامل مع الأنماط المعقدة', 'الاعتماد على البيانات', 'مرونة التحديث', 'قابلية التفسير'],
                 datasets: [
                     {
-                        label: 'البرمجة التقليدية',
+                        label: isEn ? 'Traditional Programming' : 'البرمجة التقليدية',
                         data: [30, 15, 25, 95],
                         borderColor: '#d4af37',
                         backgroundColor: 'rgba(212, 175, 55, 0.18)',
                         borderWidth: 2
                     },
                     {
-                        label: 'التعلم الآلي (ML)',
+                        label: isEn ? 'Machine Learning (ML)' : 'التعلم الآلي (ML)',
                         data: [75, 75, 70, 65],
                         borderColor: '#0284c7',
                         backgroundColor: 'rgba(2, 132, 199, 0.18)',
                         borderWidth: 2
                     },
                     {
-                        label: 'التعلم العميق (DL)',
+                        label: isEn ? 'Deep Learning (DL)' : 'التعلم العميق (DL)',
                         data: [92, 95, 80, 30],
                         borderColor: '#38e8ff',
                         backgroundColor: 'rgba(56, 232, 255, 0.16)',
                         borderWidth: 2
                     },
                     {
-                        label: 'التوليدي (GenAI)',
+                        label: isEn ? 'Generative AI (GenAI)' : 'التوليدي (GenAI)',
                         data: [90, 85, 95, 45],
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.16)',
@@ -503,14 +537,14 @@ function initCharts() {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Cairo' } } }
+                    legend: { position: 'bottom', labels: { color: textColor, font: { family: chartFont } } }
                 },
                 scales: {
                     r: {
                         min: 0,
                         max: 100,
                         ticks: { display: false },
-                        pointLabels: { color: textColor, font: { family: 'Cairo', size: 12, weight: '700' } },
+                        pointLabels: { color: textColor, font: { family: chartFont, size: 12, weight: '700' } },
                         grid: { color: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,41,66,0.12)' },
                         angleLines: { color: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,41,66,0.12)' }
                     }
@@ -978,12 +1012,20 @@ function injectProChatbotUI() {
             const existingWelcome = messagesBox.querySelector('.bot-msg');
             if (existingWelcome && !existingWelcome.closest('.pro-msg-row')) {
                 const { row, bubble } = createBotMessageRow();
-                bubble.innerHTML = existingWelcome.innerHTML +
+                const _isEnW1 = (typeof isSiteEnMode === 'function' ? isSiteEnMode() : (window.__proActiveLang === 'en' || document.documentElement.lang === 'en'));
+                bubble.innerHTML = existingWelcome.innerHTML + (_isEnW1 ? (
+                    '<div class="pro-welcome-chips">' +
+                    '<button type="button" class="pro-chip" onclick="askBot(\'Compare AI, ML, DL, and GenAI in a concise table\')">📊 Compare AI, ML &amp; DL</button>' +
+                    '<button type="button" class="pro-chip" onclick="askBot(\'Quiz me with a multiple-choice question on the 2027 Baccalaureate AI curriculum\')">🎯 Quiz Me</button>' +
+                    '<button type="button" class="pro-chip" onclick="askBot(\'Summarize the five research axes of El-Gaafaria Secondary School\')">📝 Research Summary</button>' +
+                    '</div>'
+                ) : (
                     '<div class="pro-welcome-chips">' +
                     '<button type="button" class="pro-chip" onclick="askBot(\'قارن بين AI و ML و DL و GenAI في جدول مبسط\')">📊 مقارنة AI و ML و DL</button>' +
                     '<button type="button" class="pro-chip" onclick="askBot(\'اختبرني بسؤال اختيار من متعدد في منهج البكالوريا 2027\')">🎯 اختبرني بسؤال</button>' +
                     '<button type="button" class="pro-chip" onclick="askBot(\'لخص المحاور الخمسة لبحث مدرسة الجعفرية الثانوية\')">📝 ملخص البحث</button>' +
-                    '</div>';
+                    '</div>'
+                ));
                 messagesBox.innerHTML = '';
                 messagesBox.appendChild(row);
             }
@@ -1486,12 +1528,22 @@ function clearProChat() {
     if (box) {
         box.innerHTML = '';
         const { row, bubble } = createBotMessageRow();
-        bubble.innerHTML = 'مرحباً بك! اسألني أي سؤال في البحث أو البرمجة أو أي مجال آخر، نصياً أو صوتياً أو بإرفاق صورة 🖼️.' +
+        const _isEnW2 = (typeof isSiteEnMode === 'function' ? isSiteEnMode() : (window.__proActiveLang === 'en' || document.documentElement.lang === 'en'));
+        bubble.innerHTML = _isEnW2 ? (
+            'Welcome! Ask me anything about the research, coding, or any topic via text, voice, or image upload 🖼️.' +
+            '<div class="pro-welcome-chips">' +
+            '<button type="button" class="pro-chip" onclick="askBot(\'Compare AI, ML, DL, and GenAI in a concise table\')">📊 Compare AI, ML &amp; DL</button>' +
+            '<button type="button" class="pro-chip" onclick="askBot(\'Quiz me with a multiple-choice question on the 2027 Baccalaureate AI curriculum\')">🎯 Quiz Me</button>' +
+            '<button type="button" class="pro-chip" onclick="askBot(\'Summarize the five research axes of El-Gaafaria Secondary School\')">📝 Research Summary</button>' +
+            '</div>'
+        ) : (
+            'مرحباً بك! اسألني أي سؤال في البحث أو البرمجة أو أي مجال آخر، نصياً أو صوتياً أو بإرفاق صورة 🖼️.' +
             '<div class="pro-welcome-chips">' +
             '<button type="button" class="pro-chip" onclick="askBot(\'قارن بين AI و ML و DL و GenAI في جدول مبسط\')">📊 مقارنة AI و ML و DL</button>' +
             '<button type="button" class="pro-chip" onclick="askBot(\'اختبرني بسؤال اختيار من متعدد في منهج البكالوريا 2027\')">🎯 اختبرني بسؤال</button>' +
             '<button type="button" class="pro-chip" onclick="askBot(\'لخص المحاور الخمسة لبحث مدرسة الجعفرية الثانوية\')">📝 ملخص البحث</button>' +
-            '</div>';
+            '</div>'
+        );
         box.appendChild(row);
     }
 }
@@ -10060,10 +10112,10 @@ document.addEventListener('keydown', (e) => {
     };
 
     const ACCENTS = {
-        gold: { accent: '#d4af37', soft: 'rgba(212, 175, 55, 0.14)', label: '🏆 الذهبي الأكاديمي' },
-        cyan: { accent: '#0284c7', soft: 'rgba(2, 132, 199, 0.14)', label: '💎 الأزرق السيبراني' },
-        emerald: { accent: '#10b981', soft: 'rgba(16, 185, 129, 0.14)', label: '🌿 الزمردي' },
-        violet: { accent: '#8b5cf6', soft: 'rgba(139, 92, 246, 0.14)', label: '🔮 البنفسجي' }
+        gold: { accent: '#d4af37', soft: 'rgba(212, 175, 55, 0.14)', label: '🏆 الذهبي الأكاديمي', enLabel: '🏆 Academic Gold' },
+        cyan: { accent: '#0284c7', soft: 'rgba(2, 132, 199, 0.14)', label: '💎 الأزرق السيبراني', enLabel: '💎 Cyber Blue' },
+        emerald: { accent: '#10b981', soft: 'rgba(16, 185, 129, 0.14)', label: '🌿 الزمردي', enLabel: '🌿 Emerald' },
+        violet: { accent: '#8b5cf6', soft: 'rgba(139, 92, 246, 0.14)', label: '🔮 البنفسجي', enLabel: '🔮 Violet' }
     };
 
     function loadGlobalSettings() {
@@ -10099,6 +10151,7 @@ document.addEventListener('keydown', (e) => {
     }
 
     window.openGlobalSettingsModal = function () {
+        const isEnGs = (window.__proActiveLang === 'en' || document.documentElement.lang === 'en');
         let modal = document.getElementById('proGlobalSettingsModal');
         const cur = loadGlobalSettings();
         if (!modal) {
@@ -10106,26 +10159,99 @@ document.addEventListener('keydown', (e) => {
             modal.id = 'proGlobalSettingsModal';
             modal.className = 'modal-overlay';
             modal.innerHTML = `
-                <div class="modal-box" style="max-width:680px;">
-                    <button type="button" class="modal-close" onclick="document.getElementById('proGlobalSettingsModal').classList.remove('open')" aria-label="إغلاق">✕</button>
-                    <span class="axis-tag">🌐 مركز التحكم العالمي • Super Settings</span>
-                    <h2 style="margin-bottom:6px;">إعدادات المنصة الشاملة</h2>
-                    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">خصّص المظهر، الأداء ثلاثي الأبعاد، القراءة، والبيانات كما في كبرى المنصات العالمية.</p>
+                <div class="modal-box" style="max-width:680px;direction:${isEnGs ? 'ltr' : 'rtl'};">
+                    <button type="button" class="modal-close" onclick="document.getElementById('proGlobalSettingsModal').classList.remove('open')" aria-label="${isEnGs ? 'Close' : 'إغلاق'}">✕</button>
+                    <span class="axis-tag" id="gsHeaderTag">${isEnGs ? '🌐 Global Control Center • Super Settings' : '🌐 مركز التحكم العالمي • Super Settings'}</span>
+                    <h2 id="gsHeaderTitle" style="margin-bottom:6px;">${isEnGs ? 'Platform Global Settings' : 'إعدادات المنصة الشاملة'}</h2>
+                    <p id="gsHeaderSub" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">${isEnGs ? 'Customize appearance, 3D performance, reading comfort, and data controls.' : 'خصّص المظهر، الأداء ثلاثي الأبعاد، القراءة، والبيانات كما في كبرى المنصات العالمية.'}</p>
                     <div id="proGlobalSettingsBody" style="display:grid;gap:12px;"></div>
                 </div>
             `;
             modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
             document.body.appendChild(modal);
+        } else {
+            const box = modal.querySelector('.modal-box');
+            if (box) box.style.direction = isEnGs ? 'ltr' : 'rtl';
+            const tagEl = document.getElementById('gsHeaderTag');
+            const titleEl = document.getElementById('gsHeaderTitle');
+            const subEl = document.getElementById('gsHeaderSub');
+            if (tagEl) tagEl.textContent = isEnGs ? '🌐 Global Control Center • Super Settings' : '🌐 مركز التحكم العالمي • Super Settings';
+            if (titleEl) titleEl.textContent = isEnGs ? 'Platform Global Settings' : 'إعدادات المنصة الشاملة';
+            if (subEl) subEl.textContent = isEnGs ? 'Customize appearance, 3D performance, reading comfort, and data controls.' : 'خصّص المظهر، الأداء ثلاثي الأبعاد، القراءة، والبيانات كما في كبرى المنصات العالمية.';
         }
 
         const body = document.getElementById('proGlobalSettingsBody');
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-        body.innerHTML = `
+        body.innerHTML = isEnGs ? `
+            <div class="modal-paper-section">
+                <strong>🔍 Quick Access &amp; Zoom</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('proGlobalSettingsModal').classList.remove('open'); if(typeof openCommandPalette==='function') openCommandPalette(); else if(typeof openPlatformSearchModal==='function') openPlatformSearchModal();">🔍 Global Platform Search (Ctrl+K)</button>
+                    <button type="button" class="btn btn-outline" onclick="if(typeof changeFontSize==='function') changeFontSize(1);">A+ Increase Text</button>
+                    <button type="button" class="btn btn-outline" onclick="if(typeof changeFontSize==='function') changeFontSize(-1);">A- Decrease Text</button>
+                </div>
+            </div>
+
+            <div class="modal-paper-section">
+                <strong>🎨 1. Appearance &amp; Brand Accent</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn btn-outline" id="gsThemeBtn">${isDark ? '☀️ Switch to Light Mode' : '🌙 Switch to Dark Mode'}</button>
+                    ${Object.entries(ACCENTS).map(([k, v]) =>
+                        `<button type="button" class="pro-chip gs-acc-btn" data-acc="${k}" style="border-color:${cur.accent === k ? v.accent : 'var(--border-color)'};font-weight:800;">${v.enLabel || v.label}</button>`
+                    ).join('')}
+                </div>
+            </div>
+
+            <div class="modal-paper-section">
+                <strong>⚡ 2. Performance &amp; Graphics (3D &amp; Focus)</strong>
+                <div style="display:grid;gap:8px;margin-top:8px;">
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>🌌 3D WebGL Background (Three.js)</span>
+                        <input type="checkbox" id="gsThreeD" ${cur.threeD ? 'checked' : ''}>
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>🍃 Reduce Motion (Save Battery)</span>
+                        <input type="checkbox" id="gsReduceMotion" ${cur.reduceMotion ? 'checked' : ''}>
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>🎯 Focus &amp; Reading Mode (Hide Floating Buttons)</span>
+                        <input type="checkbox" id="gsFocusMode" ${cur.focusMode ? 'checked' : ''}>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-paper-section">
+                <strong>🔤 3. Typography &amp; Reading Comfort</strong>
+                <div style="display:grid;gap:8px;margin-top:8px;">
+                    <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                        <span>Font Scale (<b id="gsFontVal">${cur.fontScalePct}%</b>)</span>
+                        <input type="range" id="gsFontRange" min="85" max="130" step="5" value="${cur.fontScalePct}" style="flex:1;">
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>📖 Wide Line Spacing for Academic Reading</span>
+                        <input type="checkbox" id="gsWideLine" ${cur.wideLine ? 'checked' : ''}>
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>🔔 Show Quick Toast Notifications</span>
+                        <input type="checkbox" id="gsToasts" ${cur.toasts ? 'checked' : ''}>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-paper-section">
+                <strong>💾 4. Data, Backup &amp; Reset</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn btn-primary" id="gsExportBtn">⬇️ Export My Data (JSON)</button>
+                    <button type="button" class="btn btn-outline" id="gsClearCacheBtn">🔄 Clear Cache &amp; Reload</button>
+                    <button type="button" class="btn btn-outline" id="gsResetBtn" style="color:#ef4444;border-color:#ef4444;">🗑️ Factory Reset</button>
+                </div>
+            </div>
+        ` : `
             <div class="modal-paper-section">
                 <strong>🔍 الوصول السريع وتكبير الشاشة</strong>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-                    <button type="button" class="btn btn-primary" onclick="document.getElementById('proGlobalSettingsModal').classList.remove('open'); openPlatformSearchModal();">🔍 بحث شامل في المنصة (Ctrl+K)</button>
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('proGlobalSettingsModal').classList.remove('open'); if(typeof openCommandPalette==='function') openCommandPalette(); else if(typeof openPlatformSearchModal==='function') openPlatformSearchModal();">🔍 بحث شامل في المنصة (Ctrl+K)</button>
                     <button type="button" class="btn btn-outline" onclick="if(typeof changeFontSize==='function') changeFontSize(1);">A+ تكبير النص</button>
                     <button type="button" class="btn btn-outline" onclick="if(typeof changeFontSize==='function') changeFontSize(-1);">A- تصغير النص</button>
                 </div>
@@ -10201,7 +10327,7 @@ document.addEventListener('keydown', (e) => {
             b.onclick = () => {
                 updateAndSave({ accent: b.dataset.acc });
                 openGlobalSettingsModal();
-                showProToast('✅ تم تغيير لون الهوية بنجاح');
+                showProToast((window.__proActiveLang === 'en' || document.documentElement.lang === 'en') ? '✅ Brand accent color updated' : '✅ تم تغيير لون الهوية بنجاح');
             };
         });
         document.getElementById('gsThreeD').onchange = (e) => updateAndSave({ threeD: e.target.checked });
@@ -10241,7 +10367,7 @@ document.addEventListener('keydown', (e) => {
             saveGlobalSettings(DEFAULT_SETTINGS);
             applyGlobalSettings(DEFAULT_SETTINGS);
             openGlobalSettingsModal();
-            showProToast('↺ تمت استعادة الإعدادات الافتراضية');
+            showProToast((window.__proActiveLang === 'en' || document.documentElement.lang === 'en') ? '↺ Default settings restored' : '↺ تمت استعادة الإعدادات الافتراضية');
         };
 
         modal.classList.add('open');
@@ -12209,31 +12335,34 @@ window.startSmartVoiceTour = async function () {
     // === v97: Dedicated Video Card for Every Main Page Section & Research Axis ===
     (function mountAllSectionVideos() {
         function makeVidBox(vidId, title, chan) {
+            const isEnV = isSiteEnMode();
             const wrap = document.createElement("div");
             wrap.className = "pro-section-vid-box";
             wrap.style.cssText = "margin:14px auto 0;padding:12px;border-radius:14px;background:rgba(15,23,42,0.88);border:1.5px solid #38bdf8;display:grid;gap:8px;max-width:720px;";
             wrap.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-                    <span style="font-size:.82rem;font-weight:800;color:#38bdf8;">🎬 فيديو القسم التوضيحي — ${chan}</span>
-                    <a href="https://www.youtube.com/watch?v=${vidId}" target="_blank" rel="noopener noreferrer" style="font-size:.74rem;color:#fbbf24;text-decoration:none;font-weight:700;">↗ فتح على YouTube</a>
+                    <span style="font-size:.82rem;font-weight:800;color:#38bdf8;">${isEnV ? '🎬 Section Explainer Video' : '🎬 فيديو القسم التوضيحي'} — ${chan}</span>
+                    <a href="https://www.youtube.com/watch?v=${vidId}" target="_blank" rel="noopener noreferrer" style="font-size:.74rem;color:#fbbf24;text-decoration:none;font-weight:700;">${isEnV ? '↗ Open on YouTube' : '↗ فتح على YouTube'}</a>
                 </div>
                 <div style="font-size:.78rem;color:#e2e8f0;font-weight:700;">${title}</div>
                 <div class="sec-vid-slot" style="position:relative;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#020617;cursor:pointer;">
                     <img src="https://i.ytimg.com/vi/${vidId}/hqdefault.jpg" alt="${title}" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;display:block;opacity:.88;">
-                    <button type="button" class="btn btn-primary" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 25px rgba(0,0,0,0.7);font-size:.86rem;">▶️ تشغيل الفيديو الآن</button>
+                    <button type="button" class="btn btn-primary" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 25px rgba(0,0,0,0.7);font-size:.86rem;">${isEnV ? '▶️ Play Video Now' : '▶️ تشغيل الفيديو الآن'}</button>
                 </div>
             `;
             wrap.querySelector(".sec-vid-slot").onclick = function () {
+                const cc = isEnV ? "en" : "ar";
                 this.style.paddingBottom = "56.25%";
                 this.style.height = "0";
-                this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+                this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&hl=${cc}&cc_load_policy=1&cc_lang_pref=${cc}&rel=0" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
             };
             return wrap;
         }
+        const isEnSec = isSiteEnMode();
         const secMap = [
-            ["analytics", "IHZwWFHWa-w", "تقييم النماذج وتحليل الأداء الرياضي (Gradient Descent)", "3Blue1Brown"],
-            ["conclusion", "_fuimO6ErKI", "الخلاصة: عصر الذكاء الاصطناعي التوليدي Google Gemini", "Google"],
-            ["about", "KUyRq7szZsM", "بوابة الأبحاث والتقنيات الحديثة (Google Gemini Omni)", "Google"]
+            ["analytics", "IHZwWFHWa-w", isEnSec ? "Model Evaluation & Mathematical Optimization (Gradient Descent)" : "تقييم النماذج وتحليل الأداء الرياضي (Gradient Descent)", "3Blue1Brown"],
+            ["conclusion", "_fuimO6ErKI", isEnSec ? "Conclusion: The Era of Generative AI & Google Gemini" : "الخلاصة: عصر الذكاء الاصطناعي التوليدي Google Gemini", "Google"],
+            ["about", "KUyRq7szZsM", isEnSec ? "Research Portal & Modern Technologies (Google Gemini Omni)" : "بوابة الأبحاث والتقنيات الحديثة (Google Gemini Omni)", "Google"]
         ];
         secMap.forEach(([id, vid, ttl, ch]) => {
             const el = document.getElementById(id);
@@ -12242,11 +12371,11 @@ window.startSmartVoiceTour = async function () {
         if (typeof window.openResearchModal === "function") {
             const origOpen = window.openResearchModal;
             const AXIS_VIDS = [
-                ["U3aXWizDbQ4", "المحور 1: البرمجة التقليدية والقواعد الصريحة (C / Logic)", "Fireship"],
-                ["aircAruvnKk", "المحور 2: التعلم الآلي والشبكات العصبية (ML)", "3Blue1Brown"],
-                ["IHZwWFHWa-w", "المحور 3: التعلم العميق وتدرج الانحدار (Deep Learning)", "3Blue1Brown"],
-                ["wjZofJX0v4M", "المحور 4: الذكاء الاصطناعي التوليدي والمحوّلات (GenAI)", "3Blue1Brown"],
-                ["eMlx5fFNoYc", "المحور 5: التحليل المقارن وآلية الانتباه (Attention)", "3Blue1Brown"]
+                ["U3aXWizDbQ4", isEnSec ? "Axis 1: Traditional Programming & Explicit Rules (C / Logic)" : "المحور 1: البرمجة التقليدية والقواعد الصريحة (C / Logic)", "Fireship"],
+                ["aircAruvnKk", isEnSec ? "Axis 2: Machine Learning & Neural Networks (ML)" : "المحور 2: التعلم الآلي والشبكات العصبية (ML)", "3Blue1Brown"],
+                ["IHZwWFHWa-w", isEnSec ? "Axis 3: Deep Learning & Gradient Descent" : "المحور 3: التعلم العميق وتدرج الانحدار (Deep Learning)", "3Blue1Brown"],
+                ["wjZofJX0v4M", isEnSec ? "Axis 4: Generative AI & Transformers (GenAI)" : "المحور 4: الذكاء الاصطناعي التوليدي والمحوّلات (GenAI)", "3Blue1Brown"],
+                ["eMlx5fFNoYc", isEnSec ? "Axis 5: Comparative Analysis & Attention Mechanism" : "المحور 5: التحليل المقارن وآلية الانتباه (Attention)", "3Blue1Brown"]
             ];
             window.openResearchModal = function (idx) {
                 origOpen.apply(this, arguments);
@@ -13519,7 +13648,7 @@ window.startSmartVoiceTour = async function () {
         document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(inp => {
             const ph = inp.getAttribute("placeholder") || "";
             if (!/[\u0600-\u06FF]/.test(ph)) return;
-            if (inp.id === "jDrawerSearch") {
+            if (inp.id === "botInput") { inp.setAttribute("placeholder", "Ask AI anything..."); } else if (inp.id === "jDrawerSearch") {
                 inp.setAttribute("placeholder", "🔍 Search 83+ tools (Quantum, Robotics, Python, PDF...)");
             } else if (ph.includes("اسأل المساعد الذكي")) {
                 inp.setAttribute("placeholder", "Ask Smart AI (Cloud AI Gemini 2.5) any question or code request...");
@@ -13590,6 +13719,21 @@ window.startSmartVoiceTour = async function () {
             document.addEventListener("click", (e) => { if (e.target && e.target.closest && e.target.closest("#jOptSidebarFab")) setTimeout(runFullEnSweepV110, 80); });
     }
     window.runFullEnSweepV110 = runFullEnSweepV110;
+    if (!window.__proEnMutationObs && typeof MutationObserver !== "undefined") {
+        let sweepDebounce = null;
+        window.__proEnMutationObs = new MutationObserver(() => {
+            if (window.__proActiveLang !== "en" && document.documentElement.lang !== "en") return;
+            clearTimeout(sweepDebounce);
+            sweepDebounce = setTimeout(runFullEnSweepV110, 90);
+        });
+        const attachObs = () => {
+            if (document.body) {
+                window.__proEnMutationObs.observe(document.body, { childList: true, subtree: true });
+            }
+        };
+        if (document.body) attachObs();
+        else document.addEventListener("DOMContentLoaded", attachObs);
+    }
 })();
 
 // =========================================================================
