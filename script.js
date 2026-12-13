@@ -917,7 +917,15 @@ function injectProChatbotUI() {
         const toolbar = document.createElement('div');
         toolbar.id = 'proAiToolbar';
         toolbar.className = 'pro-ai-toolbar';
-        toolbar.innerHTML = `
+        const _isEnAiTb = (window.__proActiveLang === 'en' || document.documentElement.lang === 'en');
+        toolbar.innerHTML = _isEnAiTb ? `
+            <span class="pro-ai-status"><span class="pro-ai-dot"></span> AI Assistant Online</span>
+            <div class="pro-ai-tools-btns">
+                <button type="button" class="pro-tool-btn" onclick="toggleChatFullscreen()" title="Toggle Fullscreen">⛶</button>
+                <button type="button" class="pro-tool-btn" onclick="clearProChat()" title="New Chat">🗑️</button>
+                <button type="button" class="pro-tool-btn" onclick="toggleProSettingsDrawer()" title="More Options">⚙️</button>
+            </div>
+        ` : `
             <span class="pro-ai-status"><span class="pro-ai-dot"></span> المساعد الذكي متصل</span>
             <div class="pro-ai-tools-btns">
                 <button type="button" class="pro-tool-btn" onclick="toggleChatFullscreen()" title="تكبير أو تصغير">⛶</button>
@@ -930,7 +938,12 @@ function injectProChatbotUI() {
         const settingsDrawer = document.createElement('div');
         settingsDrawer.id = 'proSettingsDrawer';
         settingsDrawer.className = 'pro-settings-drawer';
-        settingsDrawer.innerHTML = `
+        settingsDrawer.innerHTML = _isEnAiTb ? `
+            <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()">🖼️ Assistant Avatar</button>
+            <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()">📄 Export Chat</button>
+            <button type="button" class="pro-tool-btn" onclick="testLiveCloudServers()">🌐 Check Servers</button>
+            <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()">🔒 API Key</button>
+        ` : `
             <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()">🖼️ صورة المساعد</button>
             <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()">📄 تصدير المحادثة</button>
             <button type="button" class="pro-tool-btn" onclick="testLiveCloudServers()">🌐 فحص السيرفرات</button>
@@ -11679,19 +11692,19 @@ window.stopSmartVoiceTour = function () {
 
 window.startSmartVoiceTour = async function () {
     window.stopSmartVoiceTour();
+    const isEnTour = (window.__proActiveLang === 'en' || document.documentElement.lang === 'en');
     const runId = (window.__tourRunId = (window.__tourRunId || 0) + 1);
     window.__tourActive = true;
     let skipStepRequested = false;
     let activeResolve = null;
 
-    // شريط تحكم مصغر جداً بدون أي نص شرح على الشاشة
     const hud = document.createElement('div');
     hud.id = 'smartTourHud';
-    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100020;background:rgba(15,23,42,0.95);color:#f8fafc;border:1.5px solid #fbbf24;border-radius:999px;padding:7px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.55);backdrop-filter:blur(12px);display:flex;align-items:center;gap:10px;direction:rtl;';
+    hud.style.cssText = `position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100020;background:rgba(15,23,42,0.95);color:#f8fafc;border:1.5px solid #fbbf24;border-radius:999px;padding:7px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.55);backdrop-filter:blur(12px);display:flex;align-items:center;gap:10px;direction:${isEnTour ? 'ltr' : 'rtl'};`;
     hud.innerHTML = `
         <span id="tourStepBadge" style="font-size:.78rem;font-weight:900;color:#fbbf24;white-space:nowrap;">🎙️ 1 / 14</span>
-        <button type="button" id="tourNextBtn" style="padding:4px 10px;border-radius:999px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;">⏭️ التالي</button>
-        <button type="button" id="tourStopBtn" style="padding:4px 10px;border-radius:999px;border:1px solid #f43f5e;background:rgba(244,63,94,0.2);color:#fda4af;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;">⏹ إيقاف</button>
+        <button type="button" id="tourNextBtn" style="padding:4px 10px;border-radius:999px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;">${isEnTour ? '⏭️ Next' : '⏭️ التالي'}</button>
+        <button type="button" id="tourStopBtn" style="padding:4px 10px;border-radius:999px;border:1px solid #f43f5e;background:rgba(244,63,94,0.2);color:#fda4af;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;">${isEnTour ? '⏹ Stop' : '⏹ إيقاف'}</button>
     `;
     document.body.appendChild(hud);
     document.getElementById('tourStopBtn').onclick = () => window.stopSmartVoiceTour();
@@ -11705,7 +11718,7 @@ window.startSmartVoiceTour = async function () {
         if (activeResolve) { const fn = activeResolve; activeResolve = null; fn(); }
     };
 
-    const getArabicVoice = async () => {
+    const getTourVoice = async () => {
         if (!('speechSynthesis' in window)) return null;
         let voices = window.speechSynthesis.getVoices();
         if (!voices.length) {
@@ -11715,12 +11728,17 @@ window.startSmartVoiceTour = async function () {
             });
             voices = window.speechSynthesis.getVoices();
         }
+        if (isEnTour) {
+            return voices.find(v => /^en/i.test(v.lang) && /google|microsoft|natural|jenny|aria|guy|samantha/i.test(v.name))
+                || voices.find(v => /^en/i.test(v.lang))
+                || null;
+        }
         return voices.find(v => /^ar/i.test(v.lang) && /google|microsoft|natural|hoda|salma|tarik|naayf/i.test(v.name))
             || voices.find(v => /^ar/i.test(v.lang))
             || null;
     };
 
-    const speakWithBrowserTTS = (sentence, arVoice) => new Promise((resolve) => {
+    const speakWithBrowserTTS = (sentence, tourVoice) => new Promise((resolve) => {
         if (!window.__tourActive || window.__tourRunId !== runId || skipStepRequested) {
             resolve();
             return;
@@ -11733,9 +11751,9 @@ window.startSmartVoiceTour = async function () {
         if ('speechSynthesis' in window) {
             try {
                 const u = new SpeechSynthesisUtterance(sentence);
-                u.lang = arVoice ? arVoice.lang : 'ar-SA';
-                if (arVoice) u.voice = arVoice;
-                u.rate = 0.96;
+                u.lang = tourVoice ? tourVoice.lang : (isEnTour ? 'en-US' : 'ar-SA');
+                if (tourVoice) u.voice = tourVoice;
+                u.rate = isEnTour ? 0.98 : 0.96;
                 u.pitch = 1.0;
                 u.onend = () => {
                     clearTimeout(safetyTimer);
@@ -11751,13 +11769,13 @@ window.startSmartVoiceTour = async function () {
         }
     });
 
-    const speakSingleSentence = async (sentence, arVoice) => {
+    const speakSingleSentence = async (sentence, tourVoice) => {
         if (!window.__tourActive || window.__tourRunId !== runId || skipStepRequested) return;
-        // استخدام الصوت العربي الطبيعي السحابي أولاً لضمان دقة التشكيل والنطق 100%
+        const ttsLang = isEnTour ? 'en' : 'ar';
         const playedCloud = await new Promise((resolve) => {
             if (!navigator.onLine) { resolve(false); return; }
             try {
-                const url = 'https://translate.google.com/translate_tts?ie=UTF-8&q=' + encodeURIComponent(sentence) + '&tl=ar&client=tw-ob';
+                const url = 'https://translate.google.com/translate_tts?ie=UTF-8&q=' + encodeURIComponent(sentence) + '&tl=' + ttsLang + '&client=tw-ob';
                 const audio = new Audio(url);
                 window.__tourAudio = audio;
                 let settled = false;
@@ -11782,15 +11800,14 @@ window.startSmartVoiceTour = async function () {
         });
 
         if (!playedCloud && window.__tourActive && window.__tourRunId === runId && !skipStepRequested) {
-            await speakWithBrowserTTS(sentence, arVoice);
+            await speakWithBrowserTTS(sentence, tourVoice);
         }
     };
 
-    const speakFullText = async (fullText, arVoice) => {
+    const speakFullText = async (fullText, tourVoice) => {
         skipStepRequested = false;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        // تقسيم إلى جمل قصيرة (< 160 حرف) لضمان نطق دقيق وسلس بدون أي تقطيع
-        const rawParts = fullText.split(/(?<=[.،!؟])\s+/).map(s => s.trim()).filter(Boolean);
+        const rawParts = fullText.split(/(?<=[.،!؟?])\s+/).map(s => s.trim()).filter(Boolean);
         const chunks = [];
         let buf = '';
         for (const p of rawParts) {
@@ -11805,12 +11822,12 @@ window.startSmartVoiceTour = async function () {
 
         for (const c of chunks) {
             if (!window.__tourActive || window.__tourRunId !== runId || skipStepRequested) break;
-            await speakSingleSentence(c, arVoice);
+            await speakSingleSentence(c, tourVoice);
             await new Promise(r => setTimeout(r, 120));
         }
     };
 
-    const arVoice = await getArabicVoice();
+    const tourVoice = await getTourVoice();
     const drawer = document.getElementById('jaafariaOptionalSidebar');
     const backdrop = document.getElementById('jOptBackdrop');
     const setDrawerOpen = (open) => {
@@ -11822,59 +11839,73 @@ window.startSmartVoiceTour = async function () {
     const steps = [
         {
             sel: '.navbar', tab: 'home',
-            text: 'أهلاً بكم في بوابة أبحاث البكالوريا ألفين وسبعة وعشرين، بمدرسة الجعفرية الثانوية المشتركة، إدارة أبو حماد التعليمية. في الشريط العلوي توجد أزرار التنقل بين الأقسام الخمسة: الرئيسية، فريق البحث، الإحصاءات، الخلاصة، وعن المنصة. وبجانبها زر الميكروفون الذي يشغل هذه الجولة الصوتية، وزر الوضع الليلي والنهاري، وأزرار تكبير وتصغير الخط، وزر الترجمة الفورية، وزر الإعدادات.'
+            text: 'أهلاً بكم في بوابة أبحاث البكالوريا ألفين وسبعة وعشرين، بمدرسة الجعفرية الثانوية المشتركة، إدارة أبو حماد التعليمية. في الشريط العلوي توجد أزرار التنقل بين الأقسام الخمسة: الرئيسية، فريق البحث، الإحصاءات، الخلاصة، وعن المنصة. وبجانبها زر الميكروفون الذي يشغل هذه الجولة الصوتية، وزر الوضع الليلي والنهاري، وأزرار تكبير وتصغير الخط، وزر الترجمة الفورية، وزر الإعدادات.',
+            enText: 'Welcome to the Baccalaureate Research Portal 2027 at El-Gaafaria Secondary School, Abu Hammad Educational Directorate. In the top bar, you can navigate across the five main sections: Overview, Research Axes, Analytics, Conclusion, and About. Next to them are the Voice Tour button, Dark and Light theme toggle, instant Arabic-English language switcher, and global settings.'
         },
         {
             sel: '.hero-cta', tab: 'home',
-            text: 'في واجهة الترحيب توجد ثلاثة أزرار أساسية: زر استكشاف البحث وطباعته لفتح ملف البحث الكامل، وزر تصفح الأبحاث الفردية الخمسة، وزر العرض التقديمي السينمائي المكون من اثنتي عشرة شريحة بالصوت التلقائي.'
+            text: 'في واجهة الترحيب توجد ثلاثة أزرار أساسية: زر استكشاف البحث وطباعته لفتح ملف البحث الكامل، وزر تصفح الأبحاث الفردية الخمسة، وزر العرض التقديمي السينمائي المكون من اثنتي عشرة شريحة بالصوت التلقائي.',
+            enText: 'In the hero section, there are three primary actions: Official Research Summary PDF to open and print the full document, Browse Individual Research across the five axes, and Start Presentation for the twelve-slide interactive briefing.'
         },
         {
             sel: '.gemini-spotlight-wrap', tab: 'home',
-            text: 'أسفلها يوجد شريط الذكاء الاصطناعي الفوري، حيث يمكنكم كتابة أي سؤال أو التحدث بالصوت ليرد عليكم المساعد السحابي مباشرة. وتحته أربعة أزرار للوصول السريع إلى المساعد الذكي، والمختبر الفائق، وبطاقات الاستذكار، وشهادة البحث، مع شريط إحصاءات العينة الميدانية.'
+            text: 'أسفلها يوجد شريط الذكاء الاصطناعي الفوري، حيث يمكنكم كتابة أي سؤال أو التحدث بالصوت ليرد عليكم المساعد السحابي مباشرة. وتحته أربعة أزرار للوصول السريع إلى المساعد الذكي، والمختبر الفائق، وبطاقات الاستذكار، وشهادة البحث، مع شريط إحصاءات العينة الميدانية.',
+            enText: 'Right below is the instant Smart AI bar, where you can type or speak any question for an immediate Gemini 2.5 response, alongside quick-launch buttons for the AI Assistant, Super Mega Lab, Flashcards, Research Certificate, and field sample counters.'
         },
         {
             sel: '[data-home-group="intro"]', tab: 'home',
-            text: 'في بطاقات المقدمة نعرض سؤال البحث الرئيس حول الفرق بين كتابة القواعد الثابتة في البرمجة التقليدية وبين تدريب نماذج التعلم الآلي لتصنيف البريد المزعج، ثم المنهجية العلمية، والأبعاد الأربعة: الذكاء الاصطناعي، والتعلم الآلي، والتعلم العميق، والذكاء التوليدي، وتكامل المحاور الخمسة.'
+            text: 'في بطاقات المقدمة نعرض سؤال البحث الرئيس حول الفرق بين كتابة القواعد الثابتة في البرمجة التقليدية وبين تدريب نماذج التعلم الآلي لتصنيف البريد المزعج، ثم المنهجية العلمية، والأبعاد الأربعة: الذكاء الاصطناعي، والتعلم الآلي، والتعلم العميق، والذكاء التوليدي، وتكامل المحاور الخمسة.',
+            enText: 'In the introduction cards, we present the core research question comparing explicit rules in Traditional Programming with training Machine Learning models for spam classification, followed by our scientific methodology and the four AI hierarchy layers.'
         },
         {
             sel: '#unifiedToolsHub', tab: 'home',
-            text: 'هذا هو مركز الأدوات والمختبرات الموحد، ويجمع أكثر من خمس وثلاثين أداة في أربعة تبويبات مرتبة: الذكاء والتفوق، والعتاد والتقنية، ولغات البرمجة العشر، والمعامل والمصادر، مع شريط يوضح حالة الشبكة والسيرفر لحظياً.'
+            text: 'هذا هو مركز الأدوات والمختبرات الموحد، ويجمع أكثر من خمس وثلاثين أداة في أربعة تبويبات مرتبة: الذكاء والتفوق، والعتاد والتقنية، ولغات البرمجة العشر، والمعامل والمصادر، مع شريط يوضح حالة الشبكة والسيرفر لحظياً.',
+            enText: 'This is the Unified Tools Hub, organizing over eighty-three engineering labs into four structured tabs: AI and Mastery, Hardware and Tech, Ten Programming Languages, and Live Labs and Sources.'
         },
         {
             sel: '#hierarchyExplorerCard', tab: 'home',
-            text: 'بعد المركز الموحد يوجد المستكشف التفاعلي للطبقات الأربع ودور المبرمج في كل طبقة، وأسفله مختبر مقارنة الكود الحي لاختبار رسائل البريد عملياً.'
+            text: 'بعد المركز الموحد يوجد المستكشف التفاعلي للطبقات الأربع ودور المبرمج في كل طبقة، وأسفله مختبر مقارنة الكود الحي لاختبار رسائل البريد عملياً.',
+            enText: 'Next is the interactive four-layer Hierarchy Explorer showing the developer role at each stage, followed by the live Spam Filter Code Comparison lab.'
         },
         {
             sel: '#team', tab: 'team',
-            text: 'نفتح الآن قسم فريق البحث الذي يضم خمسة محاور متكاملة: المحور الأول لقائد الفريق ومطور المنصة المبرمج محمد عماد عباس، والمحور الثاني لفوزي حسين، والمحور الثالث لمازن أبو صابر، والمحور الرابع لمحمد أحمد، والمحور الخامس لمحمد عماد. وبالضغط على أي بطاقة يفتح البحث الكامل لها.'
+            text: 'نفتح الآن قسم فريق البحث الذي يضم خمسة محاور متكاملة: المحور الأول لقائد الفريق ومطور المنصة المبرمج محمد عماد عباس، والمحور الثاني لفوزي حسين، والمحور الثالث لمازن أبو صابر، والمحور الرابع لمحمد أحمد، والمحور الخامس لمحمد عماد. وبالضغط على أي بطاقة يفتح البحث الكامل لها.',
+            enText: 'We now open the Research Axes section featuring five integrated papers led by team lead and developer Mohamed Emad Abbas, alongside Fawzy Hussein, Mazen Abu Saber, Mohamed Ahmed, and Mohamed Emad. Click any card to inspect its full research.'
         },
         {
             sel: '#analytics', tab: 'analytics',
-            text: 'في قسم الإحصاءات التفاعلية نشاهد الرسوم البيانية لعينة مئة طالب، ومقارنة الشعبة العلمية والأدبية، والمقارنة الرادارية، مع إمكانية المشاركة في الاستبيان الحي وتجربة محاكي التحقق من الهلوسة.'
+            text: 'في قسم الإحصاءات التفاعلية نشاهد الرسوم البيانية لعينة مئة طالب، ومقارنة الشعبة العلمية والأدبية، والمقارنة الرادارية، مع إمكانية المشاركة في الاستبيان الحي وتجربة محاكي التحقق من الهلوسة.',
+            enText: 'In Analytics and Simulation, you can explore charts for our one-hundred-student field sample, Scientific versus Literary track comparisons, radar analysis, the live survey, and the Hallucination Verification simulator.'
         },
         {
             sel: '#conclusion', tab: 'conclusion',
-            text: 'في قسم الخلاصة نجد التوصيات النهائية، والاختبار التفاعلي السريع، وقائمة المراجع العلمية الموثقة، وبوابة تقييم لجنة التحكيم لإصدار شهادة الاعتماد الرسمية.'
+            text: 'في قسم الخلاصة نجد التوصيات النهائية، والاختبار التفاعلي السريع، وقائمة المراجع العلمية الموثقة، وبوابة تقييم لجنة التحكيم لإصدار شهادة الاعتماد الرسمية.',
+            enText: 'In the Conclusion section, you will find our final recommendations, interactive quiz, verified scientific references, and the Jury Evaluation portal for issuing official certificates.'
         },
         {
             sel: '#about', tab: 'about',
-            text: 'وفي قسم عن المنصة نتعرف على قيادة الفريق وأعضائه بمدرسة الجعفرية الثانوية المشتركة ودور كل باحث.'
+            text: 'وفي قسم عن المنصة نتعرف على قيادة الفريق وأعضائه بمدرسة الجعفرية الثانوية المشتركة ودور كل باحث.',
+            enText: 'In the About section, you can meet the research leadership and team members from El-Gaafaria Secondary School and see each researcher role.'
         },
         {
             sel: '.qr-box', tab: 'home',
-            text: 'هنا في الأسفل توجد البطاقة الرقمية السريعة للرمز المربع. فائدتها أن أي زائر أو محكم يمسح الرمز بكاميرا هاتفه ليفتح ملف ملخص البحث الرسمي فوراً على جهازه دون كتابة أي رابط.'
+            text: 'هنا في الأسفل توجد البطاقة الرقمية السريعة للرمز المربع. فائدتها أن أي زائر أو محكم يمسح الرمز بكاميرا هاتفه ليفتح ملف ملخص البحث الرسمي فوراً على جهازه دون كتابة أي رابط.',
+            enText: 'At the bottom is the Quick QR Digital Card, allowing any visitor or reviewer to scan the code with their phone camera and immediately open the official English Research Summary PDF.'
         },
         {
             sel: '#jaafariaOptionalSidebar', tab: 'home', openDrawer: true,
-            text: 'نفتح الآن القائمة الجانبية الذكية. في أعلاها شريط بحث فوري لتصفية الأدوات أثناء الكتابة، ثم زر المختبر الفائق ثلاثي الأبعاد. وفي قسم الذكاء والتفوق نجد المساعد الذكي، وتدريب الشبكة العصبية الحي، ومعركة تصنيف البريد، وبطاقات الاستذكار، وهندسة الأوامر، ومولد الشهادات.'
+            text: 'نفتح الآن القائمة الجانبية الذكية. في أعلاها شريط بحث فوري لتصفية الأدوات أثناء الكتابة، ثم زر المختبر الفائق ثلاثي الأبعاد. وفي قسم الذكاء والتفوق نجد المساعد الذكي، وتدريب الشبكة العصبية الحي، ومعركة تصنيف البريد، وبطاقات الاستذكار، وهندسة الأوامر، ومولد الشهادات.',
+            enText: 'Now opening the smart side drawer. At the top is an instant search bar and the Super Mega Lab 3D launcher, followed by AI tools including the Neural Network Trainer, Spam Battle, Flashcards, Prompt Engineering, and Certificate Generator.'
         },
         {
             sel: '#jaafariaOptionalSidebar', tab: 'home', openDrawer: true,
-            text: 'كما تضم القائمة ستة عشر مختبراً للتكنولوجيا والعتاد، مثل تركيب الحاسوب، ومجالات التقنية، والحاسوب الكمي، والذراع الروبوتية، وترانزستور اثنين نانومتر، وتصنيع الشرائح، والبوابات المنطقية، والإنترنت والفضاء، مع محررات عشر لغات برمجة حقيقية.'
+            text: 'كما تضم القائمة ستة عشر مختبراً للتكنولوجيا والعتاد، مثل تركيب الحاسوب، ومجالات التقنية، والحاسوب الكمي، والذراع الروبوتية، وترانزستور اثنين نانومتر، وتصنيع الشرائح، والبوابات المنطقية، والإنترنت والفضاء، مع محررات عشر لغات برمجة حقيقية.',
+            enText: 'The drawer also includes sixteen hardware and technology labs—such as PC Builder, Quantum Computing, Robotic Arm Kinematics, 2nm Transistors, Silicon Fab, and NASA Space labs—plus editors for ten real programming languages.'
         },
         {
             sel: '#aiChatFab, .chat-fab, #proAiFab', tab: 'home', openDrawer: false,
-            text: 'وأخيراً زر المساعد الذكي السحابي في أسفل الشاشة، يجيب عن أي سؤال طويل أو قصير، ويدعم الإدخال الصوتي وتحليل الصور وتبسيط الإجابات وتلخيصها. نتمنى لكم جولة ممتعة داخل المنصة!'
+            text: 'وأخيراً زر المساعد الذكي السحابي في أسفل الشاشة، يجيب عن أي سؤال طويل أو قصير، ويدعم الإدخال الصوتي وتحليل الصور وتبسيط الإجابات وتلخيصها. نتمنى لكم جولة ممتعة داخل المنصة!',
+            enText: 'Finally, the Cloud AI Assistant button at the bottom of the screen answers any short or detailed question, with voice input, image analysis, and instant summaries. Enjoy exploring the portal!'
         }
     ];
 
@@ -11901,7 +11932,7 @@ window.startSmartVoiceTour = async function () {
         const badgeEl = document.getElementById('tourStepBadge');
         if (badgeEl) badgeEl.textContent = `🎙️ ${i + 1} / ${steps.length}`;
 
-        await speakFullText(s.text, arVoice);
+        await speakFullText(isEnTour ? (s.enText || s.text) : s.text, tourVoice);
         if (!window.__tourActive || window.__tourRunId !== runId) return;
     }
 
@@ -11956,64 +11987,65 @@ window.startSmartVoiceTour = async function () {
     }
 
     const COMMAND_ITEMS = [
-        { title: "🎭 تتبع الوجه 468 نقطة + Blendshapes (Google MediaPipe)", cat: "الرؤية الحاسوبية", run: () => openDevToolModal("faceMesh468Lab") },
-        { title: "💎 محرك تتبع الأشعة الحقيقي GPU Raytracing (60 FPS)", cat: "الجرافيكس", run: () => openDevToolModal("gpuRaytracingLab") },
-        { title: "🔎 استخراج النصوص العربية والإنجليزية من الصور (OCR)", cat: "الذكاء الاصطناعي", run: () => openDevToolModal("ocrTesseractLab") },
-        { title: "🛰️ خريطة أقمار ناسا الصناعية الحية (NASA GIBS + GPS)", cat: "الفضاء والخرائط", run: () => openDevToolModal("nasaGibsEarthLab") },
-        { title: "🖐️ تتبع مفاصل اليد الـ 21 بالذكاء الاصطناعي (Google MediaPipe)", cat: "الرؤية الحاسوبية", run: () => openDevToolModal("mediaPipeVisionLab") },
-        { title: "🔭 أرشيف صور وفيديو وكالة ناسا الرسمي (James Webb / Mars)", cat: "الفضاء", run: () => openDevToolModal("nasaJwstArchiveLab") },
-        { title: "🎛️ مختبر معالجة الإشارات الصوتية DSP (BiquadFilter)", cat: "الصوتيات", run: () => openDevToolModal("audioDspFilterLab") },
-        { title: "✨ مركز Google AI & Gemini الرسمي (2.5 Pro + Search)", cat: "الذكاء الاصطناعي", run: () => openDevToolModal("googleAiStudioLab") },
-        { title: "⚗️ مختبر الكيمياء والجزيئات 3D الحقيقي (PubChem API)", cat: "العلوم والـ 3D", run: () => openDevToolModal("pubchemMolLab") },
-        { title: "🎙️ مختبر الطيف الصوتي الحراري وتحويل الكلام لنص", cat: "الصوت والذكاء", run: () => openDevToolModal("speechSpectrogramLab") },
-        { title: "🖼️ مختبر ضغط وهندسة الصور WebP/JPEG بالمقارنة المباشرة", cat: "الوسائط", run: () => openDevToolModal("imageCompressLab") },
-        { title: "🕵️ مختبر إخفاء البيانات داخل الصور وقراءة EXIF", cat: "الأمن والـ Forensics", run: () => openDevToolModal("stegoExifLab") },
-        { title: "🌊 مختبر ديناميكا الموائع Navier-Stokes على GPU", cat: "الجرافيكس والفيزياء", run: () => openDevToolModal("fluidGpuLab") },
-        { title: "📑 مختبر فحص بنية ملفات PDF واستخراج النصوص محلياً", cat: "التحقيق الرقمي", run: () => openDevToolModal("pdfForensicsLab") },
-        { title: "📡 مختبر شفرة مورس ونغمات DTMF + فك التشفير بالميكروفون", cat: "الاتصالات والصوت", run: () => openDevToolModal("morseDtmfLab") },
-        { title: "⚡ اختبار إجهاد المعالج متعدد الأنوية (Web Workers)", cat: "العتاد والأداء", run: () => openDevToolModal("cpuBenchLab") },
-        { title: "💻 محاكي المعالج الدقيق 8-bit ولغة التجميع Assembly", cat: "معمارية الحاسوب", run: () => openDevToolModal("asmCpuLab") },
-        { title: "⛓️ مختبر البلوكشين والتعدين الحقيقي SHA-256", cat: "الأنظمة الموزعة", run: () => openDevToolModal("blockchainPowLab") },
-        { title: "🧬 مختبر المعلوماتية الحيوية (DNA → mRNA → Protein)", cat: "البيولوجيا الحاسوبية", run: () => openDevToolModal("dnaBioLab") },
-        { title: "🌋 مرصد الزلازل الحي USGS ومؤشر الشمس NOAA", cat: "البيانات الحية", run: () => openDevToolModal("usgsEarthquakeLab") },
-        { title: "🌐 مختبر فحص سجلات DNS الحقيقية وقياس Latency", cat: "الشبكات", run: () => openDevToolModal("dnsLatencyLab") },
-        { title: "🌍 مدار محطة الفضاء ISS 3D + فيديو NASA الحي", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("issEarth3dLab") },
-        { title: "👁️ كاميرا الذكاء الاصطناعي الحية (Sobel + Thermal)", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("liveCamVisionLab") },
-        { title: "🛡️ فحص كرت الشاشة WebGL GPU + التوقيع ECDSA P-256", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("cyberGpuLab") },
-        { title: "⚛️ مصادم الهدرونات CERN 3D + فيديو تصادم فعلي", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("cernParticleLab") },
-        { title: "🏛️ المختبر الفائق الشامل (3D + Labs)", cat: "مركز القيادة", run: () => typeof openMegaTechLab === "function" && openMegaTechLab("pc") },
-        { title: "🔊 مختبر الصوت والميكروفون FFT (Web Audio)", cat: "التجارب الفائقة", run: () => openDevToolModal("audioWaveLab") },
-        { title: "🔐 مختبر التشفير SHA-256 و AES-GCM 256-bit", cat: "التجارب الفائقة", run: () => openDevToolModal("cryptoHashLab") },
-        { title: "🔦 مختبر البصريات والليزر والألياف الضوئية", cat: "التجارب الفائقة", run: () => openDevToolModal("opticsLaserLab") },
-        { title: "📶 مختبر إشارات 5G والرادار وفقد المسار", cat: "التجارب الفائقة", run: () => openDevToolModal("rf5gRadarLab") },
-        { title: "🪐 مختبر الجاذبية والمدارات الفلكية (Verlet)", cat: "التجارب الفائقة", run: () => openDevToolModal("gravityOrbitLab") },
-        { title: "🏭 مصنع الشرائح السيليكونية 300mm + فيديو التصنيع + EUV", cat: "الهاردوير", run: () => openDevToolModal("chipFab") },
-        { title: "🌍 مجالات التكنولوجيا الحقيقية (فيديو 480p + صور HD)", cat: "التكنولوجيا", run: () => openDevToolModal("techDomains") },
-        { title: "⚛️ مختبر الحاسوب الكمي والبوابات", cat: "التكنولوجيا", run: () => openDevToolModal("quantumGateLab") },
-        { title: "🦾 مختبر الذراع الروبوتية (Inverse Kinematics)", cat: "التكنولوجيا", run: () => openDevToolModal("roboticsIkLab") },
-        { title: "🔋 مختبر ترانزستور السيليكون 2nm", cat: "الهاردوير", run: () => openDevToolModal("siliconTransistorLab") },
-        { title: "🖥️ تجميع الكيسة الحقيقية", cat: "الهاردوير", run: () => openDevToolModal("pcBuilder") },
-        { title: "📡 مختبر الحوسبة الطرفية vs السحابية الحقيقي", cat: "الشبكات", run: () => openDevToolModal("edgeCloud") },
-        { title: "🌐 مختبر الإنترنت والأقمار والـ GeoIP الحقيقي", cat: "الشبكات", run: () => openDevToolModal("internetLab") },
-        { title: "🐍 محرر بايثون الحقيقي (Pyodide + NumPy)", cat: "البرمجة", run: () => openDevToolModal("pythonEditor") },
-        { title: "🗄️ محرر SQL الحقيقي (SQLite WebAssembly)", cat: "البرمجة", run: () => openDevToolModal("sqlEditor") },
-        { title: "🧬 تدريب الشبكة العصبية (Backpropagation)", cat: "الذكاء الاصطناعي", run: () => openDevToolModal("nnPlaygroundLab") },
-        { title: "🤖 المساعد الذكي (Cloud AI Gemini 2.5)", cat: "الذكاء الاصطناعي", run: () => typeof toggleChatBot === "function" && toggleChatBot() }
+        { title: "🎭 تتبع الوجه 468 نقطة + Blendshapes (Google MediaPipe)", enTitle: "🎭 468-Point Face Mesh + Blendshapes (Google MediaPipe)", cat: "الرؤية الحاسوبية", enCat: "Computer Vision", run: () => openDevToolModal("faceMesh468Lab") },
+        { title: "💎 محرك تتبع الأشعة الحقيقي GPU Raytracing (60 FPS)", enTitle: "💎 Real-Time GPU Raytracing Engine (60 FPS)", cat: "الجرافيكس", enCat: "Graphics", run: () => openDevToolModal("gpuRaytracingLab") },
+        { title: "🔎 استخراج النصوص العربية والإنجليزية من الصور (OCR)", enTitle: "🔎 Bilingual Arabic & English OCR Text Extractor", cat: "الذكاء الاصطناعي", enCat: "AI", run: () => openDevToolModal("ocrTesseractLab") },
+        { title: "🛰️ خريطة أقمار ناسا الصناعية الحية (NASA GIBS + GPS)", enTitle: "🛰️ Live NASA Satellite Map (NASA GIBS + GPS)", cat: "الفضاء والخرائط", enCat: "Space & Maps", run: () => openDevToolModal("nasaGibsEarthLab") },
+        { title: "🖐️ تتبع مفاصل اليد الـ 21 بالذكاء الاصطناعي (Google MediaPipe)", enTitle: "🖐️ 21-Joint AI Hand Tracking (Google MediaPipe)", cat: "الرؤية الحاسوبية", enCat: "Computer Vision", run: () => openDevToolModal("mediaPipeVisionLab") },
+        { title: "🔭 أرشيف صور وفيديو وكالة ناسا الرسمي (James Webb / Mars)", enTitle: "🔭 Official NASA Image & Video Archive (James Webb / Mars)", cat: "الفضاء", enCat: "Space", run: () => openDevToolModal("nasaJwstArchiveLab") },
+        { title: "🎛️ مختبر معالجة الإشارات الصوتية DSP (BiquadFilter)", enTitle: "🎛️ Audio DSP Signal Processing Lab (BiquadFilter)", cat: "الصوتيات", enCat: "Audio", run: () => openDevToolModal("audioDspFilterLab") },
+        { title: "✨ مركز Google AI & Gemini الرسمي (2.5 Pro + Search)", enTitle: "✨ Official Google AI & Gemini Hub (2.5 Pro + Search)", cat: "الذكاء الاصطناعي", enCat: "AI", run: () => openDevToolModal("googleAiStudioLab") },
+        { title: "⚗️ مختبر الكيمياء والجزيئات 3D الحقيقي (PubChem API)", enTitle: "⚗️ 3D Chemistry & Molecules Lab (PubChem API)", cat: "العلوم والـ 3D", enCat: "Science & 3D", run: () => openDevToolModal("pubchemMolLab") },
+        { title: "🎙️ مختبر الطيف الصوتي الحراري وتحويل الكلام لنص", enTitle: "🎙️ Thermal Audio Spectrogram & Speech-to-Text Lab", cat: "الصوت والذكاء", enCat: "Audio & AI", run: () => openDevToolModal("speechSpectrogramLab") },
+        { title: "🖼️ مختبر ضغط وهندسة الصور WebP/JPEG بالمقارنة المباشرة", enTitle: "🖼️ WebP/JPEG Image Compression & Comparison Lab", cat: "الوسائط", enCat: "Media", run: () => openDevToolModal("imageCompressLab") },
+        { title: "🕵️ مختبر إخفاء البيانات داخل الصور وقراءة EXIF", enTitle: "🕵️ Image Steganography & EXIF Forensics Lab", cat: "الأمن والـ Forensics", enCat: "Security & Forensics", run: () => openDevToolModal("stegoExifLab") },
+        { title: "🌊 مختبر ديناميكا الموائع Navier-Stokes على GPU", enTitle: "🌊 GPU Navier-Stokes Fluid Dynamics Lab", cat: "الجرافيكس والفيزياء", enCat: "Graphics & Physics", run: () => openDevToolModal("fluidGpuLab") },
+        { title: "📑 مختبر فحص بنية ملفات PDF واستخراج النصوص محلياً", enTitle: "📑 Local PDF Structure Inspector & Text Extractor", cat: "التحقيق الرقمي", enCat: "Digital Forensics", run: () => openDevToolModal("pdfForensicsLab") },
+        { title: "📡 مختبر شفرة مورس ونغمات DTMF + فك التشفير بالميكروفون", enTitle: "📡 Morse Code & DTMF Lab + Mic Decoder", cat: "الاتصالات والصوت", enCat: "Comms & Audio", run: () => openDevToolModal("morseDtmfLab") },
+        { title: "⚡ اختبار إجهاد المعالج متعدد الأنوية (Web Workers)", enTitle: "⚡ Multi-Core CPU Stress Benchmark (Web Workers)", cat: "العتاد والأداء", enCat: "Hardware & Perf", run: () => openDevToolModal("cpuBenchLab") },
+        { title: "💻 محاكي المعالج الدقيق 8-bit ولغة التجميع Assembly", enTitle: "💻 8-Bit Microprocessor & Assembly Simulator", cat: "معمارية الحاسوب", enCat: "Architecture", run: () => openDevToolModal("asmCpuLab") },
+        { title: "⛓️ مختبر البلوكشين والتعدين الحقيقي SHA-256", enTitle: "⛓️ Real SHA-256 Blockchain & Mining Lab", cat: "الأنظمة الموزعة", enCat: "Distributed Systems", run: () => openDevToolModal("blockchainPowLab") },
+        { title: "🧬 مختبر المعلوماتية الحيوية (DNA → mRNA → Protein)", enTitle: "🧬 Bioinformatics Lab (DNA → mRNA → Protein)", cat: "البيولوجيا الحاسوبية", enCat: "Bioinformatics", run: () => openDevToolModal("dnaBioLab") },
+        { title: "🌋 مرصد الزلازل الحي USGS ومؤشر الشمس NOAA", enTitle: "🌋 Live USGS Earthquake & NOAA Solar Monitor", cat: "البيانات الحية", enCat: "Live Telemetry", run: () => openDevToolModal("usgsEarthquakeLab") },
+        { title: "🌐 مختبر فحص سجلات DNS الحقيقية وقياس Latency", enTitle: "🌐 Real DNS Records & Latency Diagnostics Lab", cat: "الشبكات", enCat: "Networking", run: () => openDevToolModal("dnsLatencyLab") },
+        { title: "🌍 مدار محطة الفضاء ISS 3D + فيديو NASA الحي", enTitle: "🌍 3D ISS Orbit Tracker + Live NASA Video", cat: "مختبرات الذروة 3D", enCat: "Peak 3D Labs", run: () => openDevToolModal("issEarth3dLab") },
+        { title: "👁️ كاميرا الذكاء الاصطناعي الحية (Sobel + Thermal)", enTitle: "👁️ Live AI Vision Camera (Sobel + Thermal)", cat: "مختبرات الذروة 3D", enCat: "Peak 3D Labs", run: () => openDevToolModal("liveCamVisionLab") },
+        { title: "🛡️ فحص كرت الشاشة WebGL GPU + التوقيع ECDSA P-256", enTitle: "🛡️ WebGL GPU Inspector + ECDSA P-256 Signing", cat: "مختبرات الذروة 3D", enCat: "Peak 3D Labs", run: () => openDevToolModal("cyberGpuLab") },
+        { title: "⚛️ مصادم الهدرونات CERN 3D + فيديو تصادم فعلي", enTitle: "⚛️ CERN Hadron Collider 3D + Collision Video", cat: "مختبرات الذروة 3D", enCat: "Peak 3D Labs", run: () => openDevToolModal("cernParticleLab") },
+        { title: "🏛️ المختبر الفائق الشامل (3D + Labs)", enTitle: "🏛️ Super Mega Lab (3D + Labs)", cat: "مركز القيادة", enCat: "Command Hub", run: () => typeof openMegaTechLab === "function" && openMegaTechLab("pc") },
+        { title: "🔊 مختبر الصوت والميكروفون FFT (Web Audio)", enTitle: "🔊 Live Audio & Mic FFT Lab (Web Audio)", cat: "التجارب الفائقة", enCat: "Super Labs", run: () => openDevToolModal("audioWaveLab") },
+        { title: "🔐 مختبر التشفير SHA-256 و AES-GCM 256-bit", enTitle: "🔐 SHA-256 & AES-GCM 256-bit Crypto Lab", cat: "التجارب الفائقة", enCat: "Super Labs", run: () => openDevToolModal("cryptoHashLab") },
+        { title: "🔦 مختبر البصريات والليزر والألياف الضوئية", enTitle: "🔦 Optics, Laser & Fiber Optics Lab", cat: "التجارب الفائقة", enCat: "Super Labs", run: () => openDevToolModal("opticsLaserLab") },
+        { title: "📶 مختبر إشارات 5G والرادار وفقد المسار", enTitle: "📶 5G RF Signals, Radar & Path Loss Lab", cat: "التجارب الفائقة", enCat: "Super Labs", run: () => openDevToolModal("rf5gRadarLab") },
+        { title: "🪐 مختبر الجاذبية والمدارات الفلكية (Verlet)", enTitle: "🪐 Gravity & Orbital Mechanics Lab (Verlet)", cat: "التجارب الفائقة", enCat: "Super Labs", run: () => openDevToolModal("gravityOrbitLab") },
+        { title: "🏭 مصنع الشرائح السيليكونية 300mm + فيديو التصنيع + EUV", enTitle: "🏭 300mm Silicon Chip Fab + EUV Lithography", cat: "الهاردوير", enCat: "Hardware", run: () => openDevToolModal("chipFab") },
+        { title: "🌍 مجالات التكنولوجيا الحقيقية (فيديو 480p + صور HD)", enTitle: "🌍 Real-World Tech Domains (480p Video + HD)", cat: "التكنولوجيا", enCat: "Technology", run: () => openDevToolModal("techDomains") },
+        { title: "⚛️ مختبر الحاسوب الكمي والبوابات", enTitle: "⚛️ Quantum Computer & Gates Lab", cat: "التكنولوجيا", enCat: "Technology", run: () => openDevToolModal("quantumGateLab") },
+        { title: "🦾 مختبر الذراع الروبوتية (Inverse Kinematics)", enTitle: "🦾 Robotic Arm Lab (Inverse Kinematics)", cat: "التكنولوجيا", enCat: "Technology", run: () => openDevToolModal("roboticsIkLab") },
+        { title: "🔋 مختبر ترانزستور السيليكون 2nm", enTitle: "🔋 2nm Silicon Transistor Lab", cat: "الهاردوير", enCat: "Hardware", run: () => openDevToolModal("siliconTransistorLab") },
+        { title: "🖥️ تجميع الكيسة الحقيقية", enTitle: "🖥️ Real PC Hardware Builder", cat: "الهاردوير", enCat: "Hardware", run: () => openDevToolModal("pcBuilder") },
+        { title: "📡 مختبر الحوسبة الطرفية vs السحابية الحقيقي", enTitle: "📡 Edge vs Cloud Computing Lab", cat: "الشبكات", enCat: "Networking", run: () => openDevToolModal("edgeCloud") },
+        { title: "🌐 مختبر الإنترنت والأقمار والـ GeoIP الحقيقي", enTitle: "🌐 Internet, Satellites & GeoIP Lab", cat: "الشبكات", enCat: "Networking", run: () => openDevToolModal("internetLab") },
+        { title: "🐍 محرر بايثون الحقيقي (Pyodide + NumPy)", enTitle: "🐍 Real Python Editor (Pyodide + NumPy)", cat: "البرمجة", enCat: "Coding", run: () => openDevToolModal("pythonEditor") },
+        { title: "🗄️ محرر SQL الحقيقي (SQLite WebAssembly)", enTitle: "🗄️ Real SQL Editor (SQLite WebAssembly)", cat: "البرمجة", enCat: "Coding", run: () => openDevToolModal("sqlEditor") },
+        { title: "🧬 تدريب الشبكة العصبية (Backpropagation)", enTitle: "🧬 Neural Network Training (Backpropagation)", cat: "الذكاء الاصطناعي", enCat: "AI", run: () => openDevToolModal("nnPlaygroundLab") },
+        { title: "🤖 المساعد الذكي (Cloud AI Gemini 2.5)", enTitle: "🤖 Smart AI Assistant (Cloud AI Gemini 2.5)", cat: "الذكاء الاصطناعي", enCat: "AI", run: () => typeof toggleChatBot === "function" && toggleChatBot() }
     ];
 
     window.openCommandPalette = function () {
+        const isEnCmd = (window.__proActiveLang === "en" || document.documentElement.lang === "en");
         let pal = document.getElementById("proCommandPalette");
         if (!pal) {
             pal = document.createElement("div");
             pal.id = "proCommandPalette";
             pal.className = "modal-overlay";
             pal.innerHTML = `
-                <div class="modal-box" style="max-width:640px;padding:18px;">
+                <div class="modal-box" style="max-width:640px;padding:18px;direction:${isEnCmd ? "ltr" : "rtl"};">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                        <strong style="font-size:.95rem;color:#38bdf8;">⚡ لوحة الأوامر السريعة — الوصول الفوري لكل مختبرات المنصة</strong>
+                        <strong id="cmdHeaderTitle" style="font-size:.95rem;color:#38bdf8;">${isEnCmd ? "⚡ Quick Command Palette — Instant Access to All Labs" : "⚡ لوحة الأوامر السريعة — الوصول الفوري لكل مختبرات المنصة"}</strong>
                         <button type="button" class="modal-close" style="position:static;" id="cmdCloseBtn">✕</button>
                     </div>
-                    <input type="search" id="cmdSearchInp" placeholder="ابحث عن أي مختبر: فضاء، كاميرا، شرائح، تشفير، بايثون، كمي، 5G..." style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #38bdf8;background:#020617;color:#f8fafc;font-family:inherit;font-size:.9rem;outline:none;margin-bottom:10px;">
+                    <input type="search" id="cmdSearchInp" placeholder="${isEnCmd ? "Search any lab: space, camera, silicon, crypto, Python, quantum, 5G..." : "ابحث عن أي مختبر: فضاء، كاميرا، شرائح، تشفير، بايثون، كمي، 5G..."}" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #38bdf8;background:#020617;color:#f8fafc;font-family:inherit;font-size:.9rem;outline:none;margin-bottom:10px;">
                     <div id="cmdList" style="max-height:340px;overflow-y:auto;display:grid;gap:6px;"></div>
                 </div>
             `;
@@ -12026,13 +12058,20 @@ window.startSmartVoiceTour = async function () {
             const list = document.getElementById("cmdList");
             if (!list) return;
             const term = (q || "").trim().toLowerCase();
-            const matched = COMMAND_ITEMS.filter(it => !term || it.title.toLowerCase().includes(term) || it.cat.toLowerCase().includes(term));
+            const matched = COMMAND_ITEMS.filter(it => {
+                if (!term) return true;
+                return it.title.toLowerCase().includes(term) || it.cat.toLowerCase().includes(term)
+                    || (it.enTitle && it.enTitle.toLowerCase().includes(term))
+                    || (it.enCat && it.enCat.toLowerCase().includes(term));
+            });
             list.innerHTML = "";
             matched.forEach(it => {
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.style.cssText = "display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-align:right;";
-                btn.innerHTML = `<span>${it.title}</span><span style="font-size:.7rem;color:#38bdf8;background:rgba(56,189,248,0.12);padding:3px 8px;border-radius:999px;">${it.cat}</span>`;
+                btn.style.cssText = `display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-align:${isEnCmd ? "left" : "right"};`;
+                const tLabel = isEnCmd ? (it.enTitle || it.title) : it.title;
+                const cLabel = isEnCmd ? (it.enCat || it.cat) : it.cat;
+                btn.innerHTML = `<span>${tLabel}</span><span style="font-size:.7rem;color:#38bdf8;background:rgba(56,189,248,0.12);padding:3px 8px;border-radius:999px;">${cLabel}</span>`;
                 btn.onclick = () => { pal.classList.remove("open"); it.run(); };
                 list.appendChild(btn);
             });
@@ -13496,6 +13535,42 @@ window.startSmartVoiceTour = async function () {
         if (hw && hw.innerHTML.includes("متصل")) {
             hw.innerHTML = hw.innerHTML.replace(/متصل/g, "Online");
         }
+
+        // 4. Translate ALL Arabic title= and aria-label= tooltips on hover!
+        const TITLE_MAP = {
+            "لوحة الأوامر والبحث الشامل (Ctrl+K)": "Quick Command Palette & Search (Ctrl+K)",
+            "جولة صوتية شاملة بالمنصة": "Full Audio Guided Tour",
+            "تبديل اللغة عربي / إنجليزي": "Switch Language (AR / EN)",
+            "تبديل الوضع الليلي والنهاري": "Toggle Dark / Light Theme",
+            "وضع العرض التقديمي السينمائي": "Cinematic Presentation Mode",
+            "دليل المنصة الذكية ووظائف الأزرار": "Platform Guide & Button Directory",
+            "إعدادات المنصة العالمية 🌐": "Global Platform Settings 🌐",
+            "اسأل مساعد البحث الذكي": "Ask Smart Research AI",
+            "إعادة العينة إلى 100 طالب": "Reset Sample to 100 Students",
+            "استكشاف البحث الكامل وطباعته (research.pdf)": "Explore & Print Full Research (research-en.pdf)",
+            "وثيقة البحث الكاملة research.pdf": "Full Research Document (research-en.pdf)",
+            "تحدث بالصوت": "Voice Input",
+            "تكبير أو تصغير": "Toggle Fullscreen",
+            "محادثة جديدة": "New Chat",
+            "خيارات إضافية": "More Options",
+            "فتح دليل المنصة والأدوات السريع": "Open Quick Platform & Tools Drawer"
+        };
+        document.querySelectorAll("[title],[aria-label]").forEach(el => {
+            ["title", "aria-label"].forEach(attr => {
+                const val = el.getAttribute(attr);
+                if (!val || !/[\u0600-\u06FF]/.test(val)) return;
+                if (TITLE_MAP[val]) {
+                    el.setAttribute(attr, TITLE_MAP[val]);
+                } else {
+                    const txt = (el.textContent || "").trim();
+                    if (txt && !/[\u0600-\u06FF]/.test(txt)) {
+                        el.setAttribute(attr, txt);
+                    } else {
+                        el.removeAttribute(attr);
+                    }
+                }
+            });
+        });
 
     }
 
