@@ -11993,19 +11993,38 @@ window.startSmartVoiceTour = async function () {
             } catch (_) {}
         }
 
+        const isEnSpecs = (window.__proActiveLang === "en" || document.documentElement.lang === "en");
+        const enRam = isEnSpecs ? (navigator.deviceMemory ? navigator.deviceMemory + " GB" : "Protected") : ram;
+        const enCores = isEnSpecs ? (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " Cores" : "N/A") : (cores + " أنوية");
+        const enTouch = isEnSpecs ? ((navigator.maxTouchPoints > 0) ? `Touchscreen (${navigator.maxTouchPoints} pts)` : "Mouse & Keyboard") : touch;
+        const enNet = isEnSpecs ? (conn ? `${(conn.effectiveType || "net").toUpperCase()} • ${conn.downlink || "?"} Mbps` : (navigator.onLine ? "Online" : "Offline")) : netTxt;
+        const enBat = isEnSpecs ? (batTxt.replace("غير متاح على هذا المتصفح", "Unavailable").replace("⚡ يشحن", "⚡ Charging").replace("🔋 على البطارية", "🔋 On Battery")) : batTxt;
+
         const box = document.createElement("div");
         box.id = "proVisitorSpecsToast";
-        box.style.cssText = "position:fixed;bottom:18px;left:18px;z-index:99990;width:min(360px,calc(100vw - 36px));background:rgba(15,23,42,0.94);backdrop-filter:blur(14px);border:1.5px solid #38bdf8;border-radius:16px;padding:12px 14px;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.55);font-family:inherit;direction:rtl;pointer-events:none;transition:opacity .45s ease,transform .45s ease;";
-        box.innerHTML = `
+        box.style.cssText = `position:fixed;bottom:18px;left:18px;z-index:99990;width:min(360px,calc(100vw - 36px));background:rgba(15,23,42,0.94);backdrop-filter:blur(14px);border:1.5px solid #38bdf8;border-radius:16px;padding:12px 14px;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.55);font-family:inherit;direction:${isEnSpecs ? "ltr" : "rtl"};pointer-events:auto;transition:opacity .45s ease,transform .45s ease;`;
+        box.innerHTML = isEnSpecs ? `
+            <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#38bdf8;font-size:.84rem;">💻 Your Connected Device Specs</strong>
+            </div>
+            <div style="font-family:monospace;font-size:.72rem;line-height:1.65;color:#e2e8f0;background:#020617;padding:8px 10px;border-radius:10px;border:1px solid #1e293b;">
+                <div>📱 <b>OS &amp; Browser:</b> <span style="color:#fbbf24;">${os} • ${br}</span></div>
+                <div>⚙️ <b>CPU:</b> <span style="color:#38bdf8;">${enCores}</span> | 🧠 <b>RAM:</b> <span style="color:#34d399;">${enRam}</span></div>
+                <div>🎮 <b>GPU:</b> <span style="color:#c084fc;">${gpu}</span></div>
+                <div>🖥️ <b>Display:</b> ${scr} • ${enTouch}</div>
+                <div>🔋 <b>Battery:</b> ${enBat} | 🌐 ${enNet}</div>
+                <div>🕒 <b>Timezone:</b> ${tz}</div>
+            </div>
+        ` : `
             <div style="margin-bottom:6px;">
                 <strong style="color:#38bdf8;font-size:.84rem;">💻 مواصفات جهازك المتصل بالمنصة</strong>
             </div>
             <div style="font-family:monospace;font-size:.72rem;line-height:1.65;color:#e2e8f0;background:#020617;padding:8px 10px;border-radius:10px;border:1px solid #1e293b;">
                 <div>📱 <b>النظام والمتصفح:</b> <span style="color:#fbbf24;">${os} • ${br}</span></div>
-                <div>⚙️ <b>المعالج (CPU):</b> <span style="color:#38bdf8;">${cores} أنوية</span> | 🧠 <b>RAM:</b> <span style="color:#34d399;">${ram}</span></div>
+                <div>⚙️ <b>المعالج (CPU):</b> <span style="color:#38bdf8;">${enCores}</span> | 🧠 <b>RAM:</b> <span style="color:#34d399;">${enRam}</span></div>
                 <div>🎮 <b>كرت الشاشة:</b> <span style="color:#c084fc;">${gpu}</span></div>
-                <div>🖥️ <b>الشاشة:</b> ${scr} • ${touch}</div>
-                <div>🔋 <b>البطارية:</b> ${batTxt} | 🌐 ${netTxt}</div>
+                <div>🖥️ <b>الشاشة:</b> ${scr} • ${enTouch}</div>
+                <div>🔋 <b>البطارية:</b> ${enBat} | 🌐 ${enNet}</div>
                 <div>🕒 <b>المنطقة الزمنية:</b> ${tz}</div>
             </div>
         `;
