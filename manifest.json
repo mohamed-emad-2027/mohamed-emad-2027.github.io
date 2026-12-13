@@ -1,0 +1,27 @@
+{
+  "name": "بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية",
+  "short_name": "أبحاث البكالوريا",
+  "description": "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI) — الصف الثاني البكالوريا",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "theme_color": "#0f2942",
+  "background_color": "#050c17",
+  "icons": [
+    {
+      "src": "./icon-192.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-192.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
