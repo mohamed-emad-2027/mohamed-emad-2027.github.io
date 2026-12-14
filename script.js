@@ -2993,7 +2993,7 @@ function selectReviewKeyword(kwKey, btn) {
             modal.className = "modal-overlay";
             modal.innerHTML = `
                 <div class="modal-box" style="max-width:1060px;">
-                    <div style="display:flex;gap:6px;align-items:center;position:absolute;top:14px;left:14px;">
+                    <div id="proDevModalWinBtns" style="display:flex;gap:6px;align-items:center;position:absolute;top:14px;${(typeof isSiteEnMode==='function'&&isSiteEnMode())?'right:14px;':'left:14px;'}">
                         <button type="button" class="modal-close" style="position:static;" onclick="document.querySelector('#proDevToolModal .modal-box').classList.toggle('pro-ide-full')" title="ملء الشاشة" aria-label="تكبير">⛶</button>
                         <button type="button" class="modal-close" style="position:static;" onclick="if(window.__proDevModalCleanup){try{window.__proDevModalCleanup();}catch(_){}}document.getElementById('proDevToolModal').classList.remove('open')" aria-label="إغلاق">✕</button>
                     </div>
@@ -8497,6 +8497,11 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
         }
 
         if (document.documentElement.lang === "en" && typeof window.translateAllPageNodes === "function") window.translateAllPageNodes("en");
+        const _wb = document.getElementById("proDevModalWinBtns");
+        if (_wb && typeof isSiteEnMode === "function" && isSiteEnMode()) {
+            _wb.style.left = "auto";
+            _wb.style.right = "14px";
+        }
         modal.classList.add("open");
     }
     window.openDevToolModal = openDevToolModal;
@@ -13671,7 +13676,7 @@ window.startSmartVoiceTour = async function () {
         document.querySelectorAll(".modal-box, #modalBody, #megaTechLabModal .modal-box").forEach(box => {
             box.style.direction = "ltr";
         });
-        const modalRoots = document.querySelectorAll("#modalBody, #megaTechLabModal, #researchModal, #devToolModal");
+        const modalRoots = document.querySelectorAll("#proDevToolModal, #devToolBody, #modalBody, #megaTechLabModal, #researchModal, #devToolModal");
         modalRoots.forEach(mRoot => {
             const mw = document.createTreeWalker(mRoot, NodeFilter.SHOW_TEXT, null);
             let mn;
