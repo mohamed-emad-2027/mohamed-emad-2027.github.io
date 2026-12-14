@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=2027129">
+    <link rel="stylesheet" href="style.css?v=2027133">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1166,7 +1166,7 @@
         </div>
     </div>
 
-    <script defer src="script.js?v=2027129"></script>
+    <script defer src="script.js?v=2027133"></script>
 
     <script>
     (function () {
@@ -1459,14 +1459,14 @@
         const preloader = document.createElement("div");
         preloader.id = "jaafariaInteractivePreloader";
         preloader.setAttribute("role", "status");
-        preloader.setAttribute("aria-label", "جاري تحميل منصة الأبحاث");
+        preloader.setAttribute("aria-label", isEnPreloader ? "Loading NexusLab AI Portal" : "جاري تحميل منصة الأبحاث");
 
         preloader.innerHTML = `
           <div class="jp-stage" id="jpInteractiveStage">
             <button type="button" class="jp-paper-badge jp-paper-1" data-msg="${isEnPreloader ? "Preparing AI, ML, DL & GenAI Hierarchy..." : "تجهيز التسلسل الهيكلي (AI, ML, DL, GenAI)..."}">${isEnPreloader ? "📄 Research Papers" : "📄 أوراق الأبحاث"}</button>
             <button type="button" class="jp-paper-badge jp-paper-2" data-msg="${isEnPreloader ? "Reviewing scientific sources & papers..." : "مراجعة المصادر والمراجع..."}">${isEnPreloader ? "📚 Scientific Refs" : "📚 المراجع العلمية"}</button>
             <button type="button" class="jp-paper-badge jp-paper-3" data-msg="${isEnPreloader ? "Booting interactive developer labs..." : "تشغيل المحرك الذكي للمنصة..."}">${isEnPreloader ? "⚡ Smart Indexing" : "⚡ فهرسة المحتوى"}</button>
-            <img class="jp-hero-art" fetchpriority="high" decoding="async" src="images/7795.jpeg" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='7795.jpeg';}" alt="AI Research Platform" />
+            <img class="jp-hero-art" fetchpriority="high" decoding="async" src="${isEnPreloader ? 'images/7795-en.jpeg' : 'images/7795.jpeg'}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='7795.jpeg';}" alt="AI Research Platform" />
           </div>
           <div class="jp-hud-box">
             <div class="jp-status-row">
@@ -1507,7 +1507,7 @@
             e.stopPropagation();
             badges.forEach((b) => b.classList.remove("is-active"));
             btn.classList.add("is-active");
-            statusText.textContent = btn.getAttribute("data-msg") || "جاري تحميل منصة الأبحاث...";
+            statusText.textContent = btn.getAttribute("data-msg") || (isEnPreloader ? "Loading NexusLab AI Portal..." : "جاري تحميل منصة الأبحاث...");
           });
         });
 
@@ -1521,7 +1521,7 @@
           cancelAnimationFrame(rafId);
           barFill.style.width = "100%";
           percentText.textContent = "100%";
-          statusText.textContent = "اكتمل تحميل منصة الأبحاث";
+          statusText.textContent = isEnPreloader ? "Portal Loaded" : "اكتمل تحميل منصة الأبحاث";
           setTimeout(() => {
             preloader.classList.add("is-hidden");
             setTimeout(() => {

@@ -1522,6 +1522,8 @@ function appendSystemNotice(msg) {
 
 function clearProChat() {
     stopActiveAiGeneration();
+    window.__lastGeminiGrounds = null;
+    window.__lastGeminiThoughts = '';
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     aiChatHistory = [];
     try { localStorage.removeItem(CHAT_HISTORY_STORAGE_KEY); } catch (_) {}
@@ -1837,6 +1839,31 @@ function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
     actionsBar.appendChild(sumBtn);
     actionsBar.appendChild(regenBtn);
     actionsBar.appendChild(badge);
+    if (window.__lastGeminiGrounds && Array.isArray(window.__lastGeminiGrounds) && window.__lastGeminiGrounds.length) {
+        const seen = new Set();
+        const pills = [];
+        window.__lastGeminiGrounds.forEach(c => {
+            const uri = c?.web?.uri || c?.uri;
+            const title = c?.web?.title || c?.title || 'Source';
+            if (uri && !seen.has(uri)) {
+                seen.add(uri);
+                pills.push('<a class="pro-ground-pill" href="' + String(uri).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">🌐 ' + String(title).replace(/</g, '&lt;') + '</a>');
+            }
+        });
+        if (pills.length) {
+            const gw = document.createElement('div');
+            gw.className = 'pro-grounds-wrap';
+            gw.innerHTML = '<span class="pro-grounds-label">🔍 Sources:</span>' + pills.join('');
+            botDiv.appendChild(gw);
+        }
+    }
+    if (window.__lastGeminiThoughts && window.__lastGeminiThoughts.trim()) {
+        const det = document.createElement('details');
+        det.className = 'pro-think-details';
+        const safeT = String(window.__lastGeminiThoughts).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        det.innerHTML = '<summary>💭 Thinking Process</summary><div class="pro-think-body">' + safeT + '</div>';
+        botDiv.prepend(det);
+    }
     botDiv.appendChild(actionsBar);
 
     const chipsRow = document.createElement('div');
@@ -1904,12 +1931,25 @@ function buildOpenAiMessages(systemPrompt, historyMessages, userQuestion, imageA
 }
 
 function extractAiChunkText(parsed) {
-    return (
-        parsed?.choices?.[0]?.delta?.content ||
-        parsed?.choices?.[0]?.message?.content ||
-        parsed?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        ''
-    );
+    if (parsed?.choices?.[0]?.delta?.content) return parsed.choices[0].delta.content;
+    if (parsed?.choices?.[0]?.message?.content) return parsed.choices[0].message.content;
+    const cand = parsed?.candidates?.[0];
+    if (cand?.groundingMetadata?.groundingChunks) {
+        window.__lastGeminiGrounds = cand.groundingMetadata.groundingChunks;
+    }
+    const parts = cand?.content?.parts;
+    if (Array.isArray(parts)) {
+        let out = '';
+        for (const pt of parts) {
+            if (pt?.thought && pt?.text) {
+                window.__lastGeminiThoughts = (window.__lastGeminiThoughts || '') + pt.text;
+            } else if (pt?.text) {
+                out += pt.text;
+            }
+        }
+        return out;
+    }
+    return '';
 }
 
 function buildDirectGeminiPayload(messages) {
@@ -1956,6 +1996,14 @@ async function sendOpenAiRequest(modelName, apiKey, payload, stream, signal) {
         };
         const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':' + action;
         let res = await fetch(url, { method: 'POST', signal, headers: gHeaders, body: gBody });
+        if (!res.ok && res.status === 400 && gBody.includes('google_search')) {
+            try {
+                const parsedBody = JSON.parse(gBody);
+                delete parsedBody.tools;
+                if (parsedBody.generationConfig) parsedBody.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                res = await fetch(url, { method: 'POST', signal, headers: gHeaders, body: JSON.stringify(parsedBody) });
+            } catch (_) {}
+        }
         if (!res.ok && apiKey.startsWith('AQ.') && (res.status === 401 || res.status === 403 || res.status === 404)) {
             const vertexUrl = 'https://aiplatform.googleapis.com/v1beta1/publishers/google/models/' + encodeURIComponent(gModel) + ':' + action;
             res = await fetch(vertexUrl, { method: 'POST', signal, headers: gHeaders, body: gBody });
@@ -2359,6 +2407,14 @@ async function askBot(question, imageAttachment) {
         'والمبرمج محمد عماد (المحور الخامس: تغير دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة). ' +
         'أجب بإجابات نموذجية عالمية المستوى: ابدأ بالإجابة المباشرة فوراً، ونظّم الشرح بعناوين فرعية (###) ونقاط مركزة، واستخدم جداول Markdown (| ... |) عند المقارنة بين المفاهيم، واكتب أكواداً كاملة مشروحة داخل ``` عند طلب البرمجة، مع الالتزام باللغة العربية الواضحة (أو المصرية المهذبة إذا سُئلت بالعامية) وذكر الروابط الموثوقة إن وجدت.';
 
+    try {
+        const pSel = document.getElementById('proPersonaSelect');
+        const pVal = pSel ? pSel.value : (JSON.parse(localStorage.getItem(document.documentElement.lang === 'en' ? 'nexuslab_ai_prefs_v1' : 'bac2027_ai_prefs_v1') || '{}').persona || 'general');
+        if (pVal === 'coder') systemPrompt = 'ROLE: Senior Staff Software Architect. Write clean, complete, runnable code with edge-case handling. ' + systemPrompt;
+        else if (pVal === 'tutor') systemPrompt = 'ROLE: Patient Academic Tutor. Explain step-by-step with clear analogies and a quick check question. ' + systemPrompt;
+        else if (pVal === 'researcher') systemPrompt = 'ROLE: Deep Research Analyst. Provide thorough synthesis with trade-offs and verified mechanisms. ' + systemPrompt;
+        else if (pVal === 'concise') systemPrompt = 'ROLE: Ultra-concise assistant. Answer directly in tight bullet points with zero fluff. ' + systemPrompt;
+    } catch (_) {}
     const toolbar = document.getElementById('proAiToolbar');
     if (toolbar && !document.getElementById('proStopAiBtn')) {
         const stopBtn = document.createElement('button');
@@ -2382,7 +2438,14 @@ async function askBot(question, imageAttachment) {
     // 1) Try Gemini / OpenAI Models (Direct Key or Cloudflare Worker Proxy - supports Text & External Images!)
     if (hasOpenAiAccess) {
         const streamTextEl = document.createElement('div');
-        const activeModels = (isGeminiApiKey(activeApiKey) || (!activeApiKey && AI_PROXY_URL)) ? GEMINI_MODELS : OPENAI_MODELS;
+        let activeModels = (isGeminiApiKey(activeApiKey) || (!activeApiKey && AI_PROXY_URL)) ? [...GEMINI_MODELS] : [...OPENAI_MODELS];
+        try {
+            const p = JSON.parse(localStorage.getItem(document.documentElement.lang === 'en' ? 'nexuslab_ai_prefs_v1' : 'bac2027_ai_prefs_v1') || '{}');
+            if (p.model && p.model !== 'auto' && isGeminiApiKey(activeApiKey)) {
+                const chosen = activeModels.find(m => m.id === p.model);
+                if (chosen) activeModels = [chosen, ...activeModels.filter(m => m.id !== p.model)];
+            }
+        } catch (_) {}
 
         for (const om of activeModels) {
             try {
@@ -5735,8 +5798,8 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             body.innerHTML = `
                 <div style="display:grid;gap:10px;">
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                        <input id="certNameInput" type="text" placeholder="اكتب اسمك الثلاثي هنا..." value="طالب متفوق - مدرسة الجعفرية" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
-                        <input id="certClassInput" type="text" placeholder="الصف / الشعبة" value="الثاني الثانوي - بكالوريا 2027" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
+                        <input id="certNameInput" type="text" placeholder="اكتب اسمك الثلاثي هنا..." value="${(typeof isSiteEnMode==='function'&&isSiteEnMode())?'Outstanding Researcher — NexusLab AI':'طالب متفوق - مدرسة الجعفرية'}" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
+                        <input id="certClassInput" type="text" placeholder="الصف / الشعبة" value="${(typeof isSiteEnMode==='function'&&isSiteEnMode())?'Applied AI & STEM Track 2027':'الثاني الثانوي - بكالوريا 2027'}" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
                     </div>
                     <div id="certCardPreview" style="padding:20px;border-radius:16px;background:linear-gradient(135deg,#0f172a,#1e293b);border:3px double #fbbf24;color:#f8fafc;text-align:center;display:grid;gap:8px;">
                         <div style="color:#fbbf24;font-weight:900;font-size:.85rem;">🇪🇬 إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة</div>
@@ -7563,7 +7626,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             body.innerHTML = `
                 <div style="display:grid;gap:10px;">
                     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                        <input type="text" id="bcData" value="تحويل 50 نقطة بحثية لمدرسة الجعفرية" style="flex:1;min-width:200px;padding:9px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:#f8fafc;">
+                        <input type="text" id="bcData" value="${(typeof isSiteEnMode==='function'&&isSiteEnMode())?'Transfer 50 NexusLab AI credits':'تحويل 50 نقطة بحثية لمدرسة الجعفرية'}" style="flex:1;min-width:200px;padding:9px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:#f8fafc;">
                         <select id="bcDiff" style="padding:9px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid var(--border);">
                             <option value="2">صعوبة: 00 (سريع)</option>
                             <option value="3" selected>صعوبة: 000 (متوسط)</option>
@@ -8393,17 +8456,20 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             }
         };
         if (HW_ORIGINS_DB[toolType]) {
-            const info = HW_ORIGINS_DB[toolType];
+            const _enHw = typeof isSiteEnMode === "function" && isSiteEnMode();
+            const HW_ORIGINS_EN = {"pcBuilder": {"origin": "The personal computer (PC) began with the Altair 8800 (1975) and IBM PC (1981), introducing an open modular architecture.", "materials": "FR-4 fiberglass & copper motherboard, pure monocrystalline silicon (Si) CPU, gold-plated (Au) contacts, and steel/aluminum chassis.", "how": "Components communicate over high-speed copper lanes (PCIe 5.0 & DDR5) regulated by the chipset and PSU converting AC 220V to 12V/5V/3.3V."}, "chipFab": {"origin": "The Integrated Circuit (IC) was invented in 1958 by Jack Kilby and Robert Noyce, scaling from a few transistors to 100B+ today.", "materials": "Quartz sand (SiO2) refined to 99.9999999% pure silicon, plasma etch gases, Hafnium Oxide (HfO2) dielectrics, and copper/cobalt interconnects.", "how": "Circuits are patterned with 13.5nm ZEISS EUV lithography inside dust-free cleanrooms down to 2nm precision."}, "zeroOneLab": {"origin": "George Boole formulated Boolean Algebra (1847), and Claude Shannon proved in 1937 that electrical switches (on/off) represent 0 and 1.", "materials": "CMOS transistors built from silicon doped with phosphorus (N-type) and boron (P-type) to pass or block voltage.", "how": "High voltage (0.8V–1.1V) reads as (1) and low voltage (0V) as (0); 8 bits form a byte encoding text, colors, and AI weights."}, "techDomains": {"origin": "The digital revolution started with Turing's machine (1936) and the transistor (1947), becoming the backbone of medicine, space, and industry.", "materials": "Titanium alloys and carbon fiber for aerospace/robotics, superconducting niobium for quantum chips, and silicon sensors.", "how": "Modern systems fuse physical sensors with Edge NPUs and AI models to execute sub-millisecond decisions."}, "edgeCloud": {"origin": "Cloud computing launched around 2006 (AWS), followed by Edge AI to eliminate network latency in autonomous vehicles and robotics.", "materials": "Steel & fiber-optic data center servers paired with low-power Edge NPU chips embedded in phones and cameras.", "how": "Edge processes frames locally in ~4 ms, while the Cloud handles massive model training and petabyte storage."}, "logicGates": {"origin": "Logic gates grew from Claude Shannon's 1937 switching theory, shrinking from room-sized vacuum tubes to billions per fingernail-sized chip.", "materials": "Ultra-pure silicon, silicon dioxide insulators, and microscopic metal gate stacks (FinFET / GAAFET).", "how": "The universal NAND gate alone can construct any digital circuit on Earth, from adders to SSD flash memory."}, "techInventions": {"origin": "An unbroken chain from the Transistor (1947) → Internet (1969/1989) → Transformers (2017) → Quantum Processors (2027).", "materials": "From ultra-pure silica glass in fiber optics to gold and cryogenically cooled niobium in quantum processors.", "how": "Each breakthrough builds on the last: transistors built CPUs, CPUs enabled neural networks, and neural nets unlocked GenAI."}, "neuralSim": {"origin": "Frank Rosenblatt designed the first artificial neuron (Perceptron) in 1958, inspired by biological brain synapses.", "materials": "Executed mathematically via matrix operations inside GPU Tensor Cores and silicon NPU accelerators.", "how": "Inputs are multiplied by weights, added to bias, and passed through an activation function (Sigmoid/ReLU) to output a decision."}, "cpuArchLab": {"origin": "John von Neumann proposed the stored-program architecture (1945), and Intel shipped the first microprocessor (4004) in 1971.", "materials": "Silicon die, ultra-fast SRAM cache memory, and a nickel-plated copper Integrated Heat Spreader (IHS).", "how": "The Control Unit (CU), ALU, and Registers run the Fetch-Decode-Execute cycle billions of times per second."}, "visionAiLab": {"origin": "Modern computer vision was pioneered by Yann LeCun (LeNet CNN 1989) and accelerated by the AlexNet breakthrough in 2012.", "materials": "CMOS camera sensors capture photons and convert them into digital pixel grids processed by GPUs and NPUs.", "how": "Images become numeric matrices (0–255), convolution kernels extract edges/shapes, and Softmax classifies the final object."}, "binaryLab": {"origin": "Gottfried Leibniz formalized the binary number system in 1679, which became the universal language of all modern computers.", "materials": "Binary states are stored as electrical charges (DRAM/SSD) or light pulses inside optical fibers.", "how": "Every ASCII or Unicode character maps to a unique sequence of 0s and 1s processed by the CPU."}, "quantumGateLab": {"origin": "Richard Feynman and David Deutsch laid quantum computing foundations in the 1980s, leading to superconducting chips by IBM & Google.", "materials": "Pure silicon wafer with superconducting aluminum/niobium circuits inside a helium dilution refrigerator (-273.13°C).", "how": "Precision microwave pulses rotate qubit states on the Bloch sphere to create quantum superposition and entanglement."}, "roboticsIkLab": {"origin": "Industrial robotics began with Unimate (1961) and evolved into precision 6-DoF arms in factories and surgical suites.", "materials": "Aerospace-grade aluminum & titanium alloys, high-torque servo motors, and zero-backlash Harmonic Drive gears.", "how": "The controller solves Inverse Kinematics trigonometry to convert target (X,Y) coordinates into exact joint angles."}, "siliconTransistorLab": {"origin": "Bardeen, Brattain, and Shockley invented the transistor at Bell Labs (1947), evolving today into 2nm GAAFET nanosheets.", "materials": "Monocrystalline silicon (99.9999999%) doped with boron and phosphorus, HfO2 gate dielectric, and copper.", "how": "Gate voltage controls an electric field that opens or closes the electron channel to switch 1 and 0 billions of times/sec."}, "internetLab": {"origin": "The Internet began with ARPANET (1969), Charles Kao pioneered fiber optics (1966), and Tim Berners-Lee invented the Web (1989).", "materials": "Subsea fiber-optic cables (SiO2 glass, copper, steel armor) and LEO satellites built from aluminum alloys and solar arrays.", "how": "Data is split into TCP/IP packets traveling as laser pulses under oceans or RF/laser links between orbital satellites."}, "audioWaveLab": {"origin": "Digital signal processing took off with the Fast Fourier Transform (FFT) algorithm in 1965 for frequency spectrum analysis.", "materials": "Silicon MEMS/electromagnetic microphone sensors and ADC converters turning air pressure waves into digital samples.", "how": "The browser captures 48kHz audio via the Web Audio API and computes its live frequency spectrum in real time."}, "cryptoHashLab": {"origin": "NIST standardized SHA-256 and AES-256 to protect banking, internet traffic, and government infrastructure.", "materials": "AES-NI and SHA hardware instructions are etched directly into modern smartphone and server silicon CPUs.", "how": "Block ciphers apply 14 nonlinear mixing rounds with a 256-bit key so flipping 1 bit changes half the output."}, "opticsLaserLab": {"origin": "Willebrord Snell formulated the law of refraction in 1621, laying the foundation for modern lasers and fiber optics.", "materials": "Ultra-pure silica glass (SiO2) with a germanium-doped core to raise the refractive index and trap light.", "how": "When laser light hits above the critical angle, it undergoes total internal reflection at ~200,000 km/s."}, "rf5gRadarLab": {"origin": "Radar emerged in the 1930s and evolved into Phased Array beamforming antennas powering 5G and modern automotive radar.", "materials": "Gallium Nitride (GaN) and Gallium Arsenide semiconductors engineered for high millimeter-wave frequencies (28–77 GHz).", "how": "Antennas steer electromagnetic beams and measure round-trip time and Doppler shift for range and velocity."}, "gravityOrbitLab": {"origin": "Isaac Newton formulated universal gravitation (1687) and orbital mechanics that later launched Sputnik 1 (1957).", "materials": "Satellites built from aerospace aluminum/titanium alloys with silicon and gallium-arsenide solar panels.", "how": "Free-fall toward Earth balances tangential orbital velocity (~7.8 km/s in LEO) to maintain a stable orbit."}};
+            const infoAr = HW_ORIGINS_DB[toolType];
+            const info = (_enHw && HW_ORIGINS_EN[toolType]) ? { ...infoAr, ...HW_ORIGINS_EN[toolType] } : infoAr;
             const extra = document.createElement("div");
             extra.style.cssText = "margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #fbbf24;color:#f8fafc;display:grid;gap:8px;font-size:.8rem;line-height:1.6;";
             extra.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                    <strong style="color:#fbbf24;font-size:.9rem;">📜 النشأة التاريخية والمواد الخام المصنوعة منها</strong>
-                    <button type="button" class="btn btn-primary" style="padding:5px 11px;font-size:.74rem;" onclick="document.getElementById('proDevToolModal').classList.remove('open'); openMegaTechLab('${info.megaTab}');">🏛️ افتح في المختبر الفائق</button>
+                    <strong style="color:#fbbf24;font-size:.9rem;">${_enHw ? "📜 Historical Origin & Raw Materials" : "📜 النشأة التاريخية والمواد الخام المصنوعة منها"}</strong>
+                    <button type="button" class="btn btn-primary" style="padding:5px 11px;font-size:.74rem;" onclick="document.getElementById('proDevToolModal').classList.remove('open'); openMegaTechLab('${info.megaTab}');">${_enHw ? "🏛️ Open in Super Mega Lab" : "🏛️ افتح في المختبر الفائق"}</button>
                 </div>
-                <div><b style="color:#38bdf8;">🕰️ كيف نشأت:</b> ${info.origin}</div>
-                <div><b style="color:#34d399;">⚗️ المادة المصنوعة منها:</b> ${info.materials}</div>
-                <div><b style="color:#c084fc;">🏭 كيف تُصنع وتعمل:</b> ${info.how}</div>
+                <div><b style="color:#38bdf8;">${_enHw ? "🕰️ Origin:" : "🕰️ كيف نشأت:"}</b> ${info.origin}</div>
+                <div><b style="color:#34d399;">${_enHw ? "⚗️ Raw Materials:" : "⚗️ المادة المصنوعة منها:"}</b> ${info.materials}</div>
+                <div><b style="color:#c084fc;">${_enHw ? "🏭 How It's Made & Works:" : "🏭 كيف تُصنع وتعمل:"}</b> ${info.how}</div>
             `;
             body.appendChild(extra);
         }
@@ -12613,7 +12679,7 @@ window.startSmartVoiceTour = async function () {
             btn.type = "button";
             btn.className = "btn btn-outline v100-vid-sum-btn";
             btn.style.cssText = "font-size:.76rem;padding:6px 10px;border-color:#a855f7;color:#e9d5ff;justify-self:start;";
-            btn.textContent = "✨ لخّص موضوع هذا الفيديو بالعربية (Gemini)";
+            btn.textContent = (typeof isSiteEnMode === "function" && isSiteEnMode()) ? "✨ Summarize This Video (Gemini)" : "✨ لخّص موضوع هذا الفيديو بالعربية (Gemini)";
             const box = document.createElement("div");
             box.className = "v100-ai-reply";
             btn.onclick = async () => {
@@ -13690,7 +13756,7 @@ window.startSmartVoiceTour = async function () {
         }
 
         // 3b. Translate ALL 83+ Labs, MegaLab, and Research Modals dynamically in EN mode
-        const LABS_PHRASE_EN = [["تدور محطة الفضاء على ارتفاع ~420 كم بسرعة ~27,600 كم/س (تُكمل دورة كاملة حول الأرض كل 92 دقيقة)، وتُرسل هذه الإحداثيات الحية مباشرة من مدارها الآن.", "The International Space Station orbits at ~420 km altitude at ~27,600 km/h (completing a full orbit every 92 minutes), transmitting these live coordinates directly from orbit."], ["اسحب على المشهد لتغيير زاوية الكاميرا — كل بكسل يحسب تقاطع الأشعة والانعكاسات والظلال لحظياً على الـ GPU.", "Drag on the scene to orbit the camera — every pixel computes ray intersections, reflections, and shadows live on the GPU."], ["حرّك الماوس أو إصبعك فوق الحوض لضخ السرعة والصبغة وحل معادلات الضغط والدوامات لحظياً على الـ GPU.", "Move your mouse or finger over the tank to inject dye and solve Navier-Stokes vortices live on the GPU."], ["لتثبيت المنصة كتطبيق: افتح قائمة المتصفح (⋮) واختر (إضافة إلى الشاشة الرئيسية / Install App).", "To install as an app: open your browser menu (⋮) and select (Add to Home Screen / Install App)."], ["ارسم وشاهد كيف تحلّل الشبكة العصبية الصورة بالرياضيات الحقيقية (Sobel + MaxPool + Softmax)", "Draw and watch a CNN analyze pixels with real math (Sobel + MaxPool + Softmax)"], ["جاري إرسال طلب حقيقي عبر الإنترنت إلى خوادم Google Cloud وقياس زمن الاستجابة الفعلي...", "Sending live request to Google Cloud and measuring real RTT latency..."], ["البحث المباشر في أرشيف وكالة ناسا الرسمي (جيمس ويب، هابل، المريخ، الثقوب السوداء)", "Search the official NASA media archive (James Webb, Hubble, Mars, Black Holes)"], ["اضغط على المربعات لبناء جدران (عوائق) بين نقطة البداية الخضراء والنهاية الحمراء:", "Click cells to build obstacle walls between the green start and red goal:"], ["اختبار أداء حقيقي: معالجة محلية على جهازك (Edge) مقابل اتصال سحابي فعلي (Cloud)", "Real performance benchmark: local Edge processing vs live Cloud HTTP/TLS"], ["اضغط أحد الزرين لقياس الزمن الفعلي بالميكرو/مللي ثانية على جهازك وشبكتك الآن.", "Click either button to benchmark real micro/millisecond latency now."], ["مختبر تصنيع الشرائح السيليكونية الحقيقي (فيديو التصنيع + Wafer Die Map + EUV)", "Real silicon chip manufacturing lab (Fab Video + Wafer Die Map + EUV)"], ["اضغط أو حرّك المؤشر داخل مساحة العمل وشاهد الذراع تحل معادلات المثلثات لحظياً", "Click or drag inside the workspace to solve 2-link inverse kinematics live"], ["خوارزمية البحث عن أقصر مسار (A* / Dijkstra) وقياس سرعة الترتيب بالميكروثانية", "A* / Dijkstra shortest-path finder & microsecond sorting benchmark"], ["🏭 مصنع أشباه الموصلات الحقيقي • فيديو التصنيع + خريطة رقاقة 300mm + صور EUV", "🏭 Real Semiconductor Fab • 300mm Wafer Map + EUV Lithography"], ["خريطة الأرض الحية بطبقات أقمار ناسا (الضوء الحقيقي + أضواء الليل + الخرائط)", "Interactive Earth map with live NASA satellite layers (True Color, Night, Map)"], ["ارفع صورة لقراءة بيانات EXIF الحقيقية (الكاميرا، التاريخ، الأبعاد، ISO)...", "Upload an image to read real EXIF metadata (Camera, Date, Dimensions, ISO)..."], ["مصفوفات وحدوية حقيقية (2×2 Complex Matrices) وإحداثيات بلوخ ثلاثية الأبعاد", "Real 2×2 complex unitary matrices & 3D Bloch sphere coordinates"], ["مختبر الشبكات والإنترنت الحقيقي (Real DNS-over-HTTPS + GeoIP + Live Ping)", "Real networking diagnostics lab (DNS-over-HTTPS + GeoIP + Live Ping)"], ["🎭 تتبع الوجه 468 نقطة بالذكاء الاصطناعي • Google MediaPipe FaceLandmarker", "🎭 468-Point AI Face Mesh • Google MediaPipe FaceLandmarker"], ["اضغط \"▶ تنفيذ SQL الحقيقي\" لتشغيل قاعدة بيانات SQLite حقيقية في المتصفح.", "Click \"▶ Run Real SQL\" to run a real in-browser SQLite database."], ["📡 مختبر الحوسبة الطرفية vs السحابة الحقيقي (Real Benchmark & Live Fetch)", "📡 Edge vs Cloud Computing Lab (Real Benchmark & Live Fetch)"], ["الكرة الأرضية 3D وبث محطة الفضاء الدولية الحية (Live Orbital Telemetry)", "3D Earth & International Space Station Live Orbital Telemetry"], ["اضغط الزر لتوليد مفتاح عشوائي 256-bit وتنفيذ التشفير الفعلي في المتصفح.", "Click the button to generate a 256-bit key and encrypt in-browser."], ["ورشة تجميع الكمبيوتر الحقيقية (ركّب القطع على الكيسة + الكابلات + BIOS)", "Interactive PC assembly workshop (CPU, GPU, RAM, cables & BIOS POST)"], ["موسوعة التكنولوجيا الحقيقية (فيديو سريع بدون تقطيع + تصوير حراري وأشعة)", "Real-world technology encyclopedia (480p stream + Thermal IR & X-Ray)"], ["الكرة الأرضية 3D الحية وبث محطة الفضاء الدولية (Live Orbital Telemetry)", "Interactive 3D Earth & International Space Station Live Orbital Telemetry"], ["مسارات الجسيمات في المجال المغناطيسي (Lorentz Force) + فيديو تصادم فعلي", "Charged particle tracks in magnetic fields (Lorentz Force) + collision video"], ["الاتصال المباشر بنماذج Google Gemini مع البحث الحي وعروض Google الرسمية", "Direct access to Google Gemini models with live Search Grounding"], ["محرك تتبع الأشعة والانعكاسات والظلال الفيزيائية بالزمن الحقيقي (60 FPS)", "Real-time physical raymarching, reflections, and soft shadows engine (60 FPS)"], ["تشغيل بايثون ومكتبة NumPy ومشاريع الذكاء الاصطناعي فعلياً داخل المتصفح", "Run real Python, NumPy, and AI scripts directly inside your browser"], ["🦾 مختبر الروبوتات الحقيقي (Interactive Inverse Kinematics + Workspace)", "🦾 Real Robotics Lab (Interactive Inverse Kinematics + Workspace)"], ["🎙️ الطيف الصوتي وتحويل الكلام لنص • Waterfall Spectrogram + Web Speech", "🎙️ Audio Spectrogram & Speech-to-Text • Waterfall FFT + Web Speech"], ["رسم شبكة الوجه الـ 468 نقطة ثلاثية الأبعاد وتحليل تعبيرات الوجه لحظياً", "Render 468 3D facial landmarks & analyze live Blendshapes expressions"], ["تفاعلي 3D مجسم + NASA/NORAD تتبع حي من • (ISS) محطة الفضاء الدولية 🛰️", "Interactive 3D Globe + Live NASA/NORAD Tracking • International Space Station (ISS) 🛰️"], ["اضغط \"▶ تشغيل Python الحقيقي\" للتنفيذ عبر محرك Pyodide WebAssembly...", "Click \"▶ Run Real Python\" to execute via Pyodide WebAssembly..."], ["🛰️ محطة الفضاء الدولية (ISS) • تتبع حي من NASA/NORAD + مجسم 3D تفاعلي", "🛰️ International Space Station (ISS) • Live NASA/NORAD + 3D Globe"], ["🧠 تصنيف الأشياء الحقيقي بالذكاء الاصطناعي • TensorFlow.js + MobileNet", "🧠 Real AI Object Classification • TensorFlow.js + MobileNet"], ["⚡ اختبار قوة المعالج متعدد الأنوية • Multi-Thread WebWorker Benchmark", "⚡ Multi-Core CPU Stress Test • WebWorker Benchmark"], ["🔎 قراءة النصوص من الصور بالذكاء الاصطناعي • Client-Side Tesseract OCR", "🔎 AI Image Text Extraction (OCR) • Client-Side Tesseract OCR"], ["🎬 الفيديوهات الرسمية: Microsoft Majorana 1 + Google Quantum AI Willow", "🎬 Official Videos: Microsoft Majorana 1 + Google Quantum AI Willow"], ["خوارزمية انتشار الخطأ العكسي الحقيقية (2 → 4 → 1) تتعلم حل مسألة XOR", "Real 2→4→1 backpropagation neural network learning the XOR boundary"], ["اختبار RegExp الفوري مع تلوين المجموعات (Groups) والاستبدال المباشر", "Instant RegExp tester with highlighted capture groups & live replace"], ["🌍 مركز التكنولوجيا الحقيقي 100% • بث سريع 480p + فلاتر حرارية وأشعة", "🌍 Real-World Tech Hub • 480p Video Stream + Thermal & X-Ray Filters"], ["تعديل أكواد الرسوميات ثلاثية الأبعاد وتشغيلها مباشرة على كرت الشاشة", "Edit 3D fragment shaders and run them live at 60 FPS on your GPU"], ["كشف مفاصل اليد الـ 21 لحظياً عبر الكاميرا باستخدام Google MediaPipe", "Detect 21 3D hand landmarks in real time via webcam using MediaPipe"], ["اختر صورة ورقة أو شاشة لاستخراج نصها محلياً بدون إرسالها لأي خادم.", "Select an image of a document or screen to extract text locally with zero server upload."], ["بث مباشر لآخر الزلازل العالمية (USGS) ومؤشر العواصف الشمسية (NOAA)", "Live feed of global earthquakes (USGS) & geomagnetic storms (NOAA)"], ["عرض وتدوير التركيب الذري ثلاثي الأبعاد لأي مركب كيميائي من PubChem", "View and rotate 3D atomic structures for any compound via PubChem"], ["اشتقاق المفاتيح PBKDF2، توقيع HMAC-SHA256، وحساب زمن الكسر الفعلي", "PBKDF2 key derivation, HMAC-SHA256 signing & real crack-time estimator"], ["إخفاء الرسائل داخل بكسلات الصور وقراءة بيانات EXIF المخفية محلياً", "Hide secret messages in image pixels & inspect hidden EXIF metadata locally"], ["محاكاة فيزياء الموائع والدوامات الحقيقية على كارت الشاشة (60 FPS)", "Real-time fluid vortices and Navier-Stokes physics on your GPU (60 FPS)"], ["🎛️ هندسة الإشارات الصوتية DSP • BiquadFilter + Frequency Response", "🎛️ Audio DSP Engineering • BiquadFilter + Frequency Response"], ["استخراج النصوص العربية والإنجليزية من أي صورة محلياً داخل المتصفح", "Extract Arabic & English text from any image locally in your browser"], ["تشريح رقم عشري 32-بت بنظام IEEE-754 (Sign | Exponent | Mantissa)", "32-Bit IEEE-754 Float Anatomy (Sign | Exponent | Mantissa)"], ["مفاتيح البتات الحقيقية، وحدة ALU المنطقية، وتشريح أرقام IEEE-754", "Interactive bit toggles, bitwise ALU operations & IEEE-754 float anatomy"], ["معادلات Shichman-Hodges الحقيقية لرسم منحنى التيار (I_D vs V_DS)", "Real Shichman-Hodges equations plotting MOSFET I_D vs V_DS curves"], ["👁️ مختبر الرؤية الحاسوبية الحية • كاميرا حقيقية + مرشح Sobel 3×3", "👁️ Live Computer Vision Lab • Real Camera + Sobel 3×3 Kernel"], ["معالجة الفيديو والصور بالذكاء الاصطناعي لحظياً (Live CV Kernels)", "Real-time AI video and image kernel processing"], ["اختبار الأداء الحقيقي للنواة الواحدة وتعدد الأنوية (Web Workers)", "Benchmark real single-core vs multi-core performance using Web Workers"], ["تنفيذ لغة التجميع (Assembly) ومراقبة السجلات والذاكرة خطوة بخطوة", "Execute Assembly instructions and inspect CPU registers & RAM step by step"], ["🖐️ تتبع اليد بالذكاء الاصطناعي • Google MediaPipe 21-Landmark 3D", "🖐️ AI Hand Tracking • Google MediaPipe 21-Landmark 3D"], ["💎 تتبع الأشعة الحقيقي على GPU • WebGL Raymarching + Soft Shadows", "💎 Real-Time GPU Raytracing • WebGL Raymarching + Soft Shadows"], ["التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI ← ML ← DL ← GenAI)", "Hierarchical Evolution of AI Technologies (AI ← ML ← DL ← GenAI)"], ["تعذر جلب البث الحي الآن — تحقق من اتصال الإنترنت ثم اضغط تحديث.", "Unable to fetch live telemetry right now — check your connection and click Refresh."], ["تنفيذ استعلامات قواعد البيانات SQL الحقيقية مباشرة داخل المتصفح", "Execute real SQL database queries directly inside your browser"], ["⚛️ مختبر الحوسبة الكمية الحقيقي (Complex Unitary Matrix Engine)", "⚛️ Real Quantum Computing Lab (Complex Unitary Matrix Engine)"], ["📶 مختبر إشارات 5G والرادار الحقيقي • معادلات الموجات المليمترية", "📶 Real 5G RF & Radar Lab • Millimeter-Wave Equations"], ["محاكاة مدارات الأقمار الصناعية وسرعة الإفلات بالفيزياء الحقيقية", "Simulate satellite orbits and escape velocity with real physics"], ["حساب البصمة الرقمية SHA-256 وعشوائية البيانات (Entropy) لأي ملف", "Compute cryptographic SHA-256 hashes & Shannon entropy for any file"], ["استعلام سجلات DNS الحقيقية وقياس زمن الاستجابة (Latency/Jitter)", "Query real DNS records and measure live latency/jitter"], ["اكتب رسالتك السرية هنا لإخفائها داخل أقل بت (LSB) في الصورة...", "Enter your secret message here to hide in the image LSB..."], ["اسم المركب بالإنجليزية (aspirin, glucose, ethanol, benzene...)", "Compound name (aspirin, glucose, ethanol, benzene...)"], ["إزاي الكمبيوتر بيفهم 0 و 1؟ (من الكهرباء إلى الذكاء الاصطناعي)", "How do computers understand 0 and 1? (From Voltage to AI)"], ["مختبر الموجات الصوتية والميكروفون الحقيقي (Oscilloscope + FFT)", "Real-time audio waveform & microphone FFT analyzer"], ["حساب مدى الرادار، الطول الموجي، وفقد المسار اللاسلكي (5G FSPL)", "Calculate radar range, wavelength & 5G free-space path loss (FSPL)"], ["توليد نغمات الهاتف (DTMF) وشفرة مورس وفك التشفير من الميكروفون", "Generate phone DTMF tones & Morse code and decode live via microphone"], ["⛓️ البلوكشين والتعدين الحقيقي • SHA-256 Proof-of-Work + Merkle", "⛓️ Real Blockchain & Mining Lab • SHA-256 Proof-of-Work"], ["ضغط الصور وتحويل صيغها محلياً مع مقارنة الحجم بالبايت قبل وبعد", "Compress images & convert formats locally with exact byte-size comparison"], ["🛰️ أقمار ناسا الصناعية الحية • NASA GIBS + OpenStreetMap + GPS", "🛰️ Live NASA Satellites • NASA GIBS + OpenStreetMap + GPS"], ["🛡️ معركة الذكاء الاصطناعي الحية: If-Else ضد التعلم الآلي (ML)", "🛡️ Live AI Battle: Rule-Based If-Else vs Machine Learning"], ["📑 تحليل ملفات PDF محلياً • Binary Stream & Metadata Forensics", "📑 Local PDF Forensics • Binary Stream & Metadata Inspector"], ["💻 محاكي المعالج الدقيق 8-bit • Assembly & Registers + RAM Hex", "💻 8-Bit Microprocessor Simulator • Assembly & Registers + RAM Hex"], ["✨ مركز Google AI & Gemini الرسمي • Search Grounding + 2.5 Pro", "✨ Official Google AI & Gemini Hub • Search Grounding + 2.5 Pro"], ["🔭 أرشيف ناسا للصور والفيديو HD • NASA Images & Video Live API", "🔭 NASA HD Image & Video Archive • NASA Images & Video Live API"], ["تطبيق مرشحات الصوت الرقمية ورسم منحنى الاستجابة الترددية (dB)", "Apply digital audio filters and plot live frequency response curves (dB)"], ["اسحب الكرة الأرضية بالماوس أو الإصبع لتدويرها 360° في الفضاء", "Drag the globe with mouse or finger to rotate 360° in space"], ["اختر تشغيل الكاميرا الحية أو رفع صورة لتحليل البكسلات لحظياً", "Start live camera or upload an image for real-time pixel analysis"], ["🎨 مختبر علم الألوان • WCAG Contrast + CMYK + Color-Blindness", "🎨 Color Science Lab • WCAG Contrast + CMYK + Color-Blindness"], ["🔢 مختبر البايتات و IEEE-754 • Binary + Bitwise ALU + Float32", "🔢 Binary & IEEE-754 Lab • Bitwise ALU + Float32 Anatomy"], ["📖 موسوعة الذكاء الاصطناعي والتكنولوجيا • نطق صوتي + بحث فوري", "📖 AI & Technology Encyclopedia • Voice Synthesis + Instant Search"], ["🪐 مختبر الجاذبية والمدارات الفلكية • Velocity-Verlet Physics", "🪐 Gravity & Orbital Mechanics Lab • Velocity-Verlet Physics"], ["🌤️ مختبر الطقس والأقمار الجوية الحقيقي • Open-Meteo Live API", "🌤️ Live Weather & Atmospheric Lab • Open-Meteo Live API"], ["بيانات الطقس والضغط الجوي والرياح لحظياً لأي مدينة أو لموقعك", "Real-time weather, pressure, and wind telemetry for any city or GPS"], ["أسعار العملات والبيتكوين لحظياً مقابل الجنيه المصري والدولار", "Live forex & cryptocurrency prices (BTC, ETH, USD, EUR)"], ["تتبع مفاصل اليد الـ 21 بالذكاء الاصطناعي (Google MediaPipe)", "21-Joint AI Hand Tracking (Google MediaPipe)"], ["إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة", "Abu Hammad Directorate • El-Gaafaria Secondary School"], ["🔐 مختبر الأمن السيبراني • WebCrypto PBKDF2 + HMAC + Entropy", "🔐 Cybersecurity Lab • WebCrypto PBKDF2 + HMAC + Entropy"], ["⚡ مختبر الخوارزميات • A* Shortest-Path + 10K Sort Benchmark", "⚡ Algorithms Lab • A* Shortest-Path + 10K Sort Benchmark"], ["⚛️ مصادم الهدرونات (CERN) وفيزياء الجسيمات 3D + فيديو حقيقي", "⚛️ CERN Hadron Collider & 3D Particle Physics + Real Video"], ["🕵️ التحقيق الجنائي الرقمي • LSB Steganography + EXIF Parser", "🕵️ Digital Forensics Lab • LSB Steganography + EXIF Parser"], ["فحص بنية ملفات PDF والبيانات الوصفية واستخراج النصوص محلياً", "Inspect PDF internal structure, metadata, and extract text locally"], ["تعدين الكتل الحقيقي (Mining Nonce) واكتشاف التلاعب بالسلسلة", "Mine real SHA-256 blocks (Proof-of-Work Nonce) and detect chain tampering"], ["🖼️ مختبر هندسة وضغط الصور • WebP/JPEG + Split-Screen Slider", "🖼️ Image Compression & Engineering Lab • WebP/JPEG + Split-Screen"], ["🔍 مختبر التعبيرات القياسية • Live Capture Groups & Replace", "🔍 Regex Lab • Live Capture Groups & Replace"], ["تحليل تسلسل الحمض النووي وترجمة الكودونات للأحماض الأمينية", "Analyze DNA sequences, transcribe mRNA, and translate amino acid codons"], ["بيانات اتصالك الحقيقية الآن (Real Connection & Public IP)", "Your Real Connection & Public IP Telemetry"], ["مصفوفة الأرقام التي يراها الكمبيوتر (0 = أسود، 1 = مضيء):", "Pixel Matrix Seen by Computer (0 = Dark, 1 = Lit):"], ["3) فك تشفير نغمات DTMF من الميكروفون بالزمن الحقيقي (FFT)", "3) Real-Time Mic DTMF Decoder (FFT)"], ["اكتب كود HTML أو CSS أو JavaScript وشاهد النتيجة مباشرة:", "Write HTML, CSS, or JavaScript and preview live:"], ["🐍 محرر Python 3.12 + NumPy الحقيقي (Pyodide WebAssembly)", "🐍 Real Python 3.12 + NumPy Editor (Pyodide WebAssembly)"], ["فحص وتنسيق JSON، فك توكنات JWT، وتحويل CSV/Base64 محلياً", "Inspect & format JSON, decode JWT tokens, and convert CSV/Base64 locally"], ["حاسبة تباين WCAG 2.1، محاكاة عمى الألوان، ومولد التدرجات", "WCAG 2.1 contrast calculator, color-blindness simulator & gradient generator"], ["🌐 مختبر الإنترنت الحقيقي • فحص DNS + IP + قياس Ping فعلي", "🌐 Real Internet Diagnostics Lab • DNS + GeoIP + Live Ping"], ["🔋 مختبر فيزياء أشباه الموصلات الحقيقي (MOSFET I-V Curve)", "🔋 Real Semiconductor Physics Lab (MOSFET I-V Curve)"], ["انكسار الليزر والانعكاس الكلي الداخلي في الألياف الضوئية", "Laser refraction & total internal reflection in optical fibers"], ["🛡️ مركز العتاد الفائق WebGL + التوقيع الرقمي ECDSA P-256", "🛡️ WebGL GPU Benchmark & ECDSA P-256 Digital Signature"], ["📡 شفرة مورس ونغمات الاتصال • Web Audio + Mic FFT Decoder", "📡 Morse Code & DTMF Tones • Web Audio + Mic FFT Decoder"], ["⚗️ الكيمياء والجزيئات 3D الحقيقية • PubChem NIH Live API", "⚗️ Real 3D Chemistry & Molecules • PubChem NIH Live API"], ["اختبار المعالجة الطرفية الحقيقي (Local Edge Benchmark):", "Real Local Edge Benchmark:"], ["تشفير AES-GCM 256-bit وبصمات SHA-256 / SHA-512 الحقيقية", "Real AES-GCM 256-bit encryption and SHA-256 / SHA-512 hashing"], ["فحص كرت الشاشة الحقيقي (GPU Benchmark) + التوقيع الرقمي", "Real WebGL GPU hardware audit & cryptographic ECDSA P-256 signing"], ["🔬 فاحص سلامة الملفات • SHA-256 + Shannon Entropy محلياً", "🔬 Local File Integrity Inspector • SHA-256 + Shannon Entropy"], ["🌊 ديناميكا الموائع على GPU • WebGL Navier-Stokes Solver", "🌊 GPU Fluid Dynamics • WebGL Navier-Stokes Solver"], ["⚗️ الكيمياء والجزيئات 3D الحقيقي • PubChem NIH Live API", "⚗️ Real 3D Chemistry & Molecules • PubChem NIH Live API"], ["أرشيف صور وفيديو وكالة ناسا الرسمي (James Webb / Mars)", "Official NASA Image & Video Archive (James Webb / Mars)"], ["اضغط \"فحص حي\" للاستعلام عبر Cloudflare DNS-over-HTTPS.", "Click \"Live Check\" to query via Cloudflare DNS-over-HTTPS."], ["محاكي الخلية العصبية الاصطناعية (Perceptron & Sigmoid)", "Artificial Neuron Simulator (Perceptron & Sigmoid)"], ["🔐 مختبر التشفير الكمي والرقمي • Web Crypto API الحقيقي", "🔐 Quantum & Digital Cryptography Lab • Real Web Crypto API"], ["🔦 مختبر البصريات والليزر والفايبر • قانون سنيل الحقيقي", "🔦 Optics, Laser & Fiber Lab • Real Snell's Law Physics"], ["نموذج رؤية حاسوبية حقيقي يتعرف على الأشياء داخل متصفحك", "Real neural network recognizing objects locally in your browser"], ["رسم الطيف الترددي الحراري المتحرك وتفريغ الكلام لحظياً", "Real-time thermal frequency waterfall & live speech transcription"], ["👁️ مختبر الرؤية الحاسوبية الحقيقية (Real CNN Pipeline)", "👁️ Real Computer Vision Lab (CNN Pipeline)"], ["👁️ مختبر الرؤية الحاسوبية الحقيقي (Real CNN Pipeline)", "👁️ Real Computer Vision Lab (CNN Pipeline)"], ["القاموس التفاعلي لمصطلحات AI والعتاد والأمن السيبراني", "Interactive glossary of AI, hardware, and cybersecurity terms"], ["📈 مختبر الأسواق والعملات الحقيقي • أسعار لحظية مباشرة", "📈 Live Markets & Currency Lab • Real-Time Exchange Rates"], ["🌋 مرصد الزلازل والطقس الفضائي الحي • USGS + NOAA Live", "🌋 Live Earthquake & Space Weather Monitor • USGS + NOAA"], ["🌐 فحص DNS والشبكات الحقيقي • Cloudflare DoH + Latency", "🌐 Real DNS & Network Diagnostics • Cloudflare DoH + Latency"], ["تتبع الوجه 468 نقطة + Blendshapes (Google MediaPipe)", "468-Point Face Mesh + Blendshapes (Google MediaPipe)"], ["مختبر شفرة مورس ونغمات DTMF + فك التشفير بالميكروفون", "Morse Code & DTMF Lab + Mic FFT Decoder"], ["مصنع الشرائح السيليكونية 300mm + فيديو التصنيع + EUV", "300mm Silicon Chip Fab + EUV Lithography"], ["تشهد منصة أبحاث البكالوريا 2027 بأن الطالب / الباحث:", "The Baccalaureate Research Portal 2027 certifies that student / researcher:"], ["اضغط \"اسأل Google AI\" للاتصال المباشر بنموذج Gemini.", "Click \"Ask Google AI\" to connect directly to Gemini."], ["كيف ينفذ المعالج الأوامر؟ (Fetch → Decode → Execute)", "How does a CPU execute instructions? (Fetch → Decode → Execute)"], ["🧬 شبكة عصبية حقيقية (Real Backpropagation on 2D XOR)", "🧬 Real Neural Network (Backpropagation on 2D XOR)"], ["جاهز لتحميل نموذج Google MediaPipe HandLandmarker...", "Ready to load Google MediaPipe HandLandmarker..."], ["مختبر ضغط وهندسة الصور WebP/JPEG بالمقارنة المباشرة", "WebP/JPEG Image Compression & Comparison Lab"], ["جاري جلب عنوان الـ IP الحقيقي ومزود الخدمة (ISP)...", "Fetching real Public IP & ISP..."], ["اضغط تحميل النموذج ثم ارفع أي صورة أو افتح الكاميرا", "Click Load Model, then upload an image or open the camera"], ["اكتب أي موقع حقيقي لفحص الـ DNS والـ Ping الخاص به:", "Enter any real domain to inspect its DNS & Ping:"], ["📦 مختبر البيانات الشامل • JSON + JWT + CSV + Base64", "📦 Universal Data Lab • JSON + JWT + CSV + Base64"], ["كيف تفكر شريحة الكمبيوتر؟ (البوابات المنطقية 0 و 1)", "How does a microchip think? (0 & 1 Digital Logic Gates)"], ["يتم الفحص 100% داخل متصفحك دون رفع الملف لأي خادم.", "100% local in-browser inspection with zero server upload."], ["معاينة التباين الفعلي — البكالوريا 2027 (WCAG 2.1)", "Live Contrast Preview — Baccalaureate 2027 (WCAG 2.1)"], ["⚙️ محاكي معمارية المعالج الحقيقي (Von Neumann CPU)", "⚙️ Real Von Neumann CPU Architecture Simulator"], ["اكتب أي رسالة ودرّب نموذج التعلم الآلي داخل متصفحك", "Type any message and train a live Naive Bayes ML classifier in-browser"], ["🎓 شهادة الإتمام وبطاقة البحث الرسمية (PDF / طباعة)", "🎓 Official Completion Certificate (PDF / Print)"], ["🔊 مختبر الصوت والطيف الحقيقي • Web Audio API + FFT", "🔊 Real Audio & Spectrum Lab • Web Audio API + FFT"], ["🧬 المعلوماتية الحيوية • DNA → mRNA → Protein & GC%", "🧬 Bioinformatics Lab • DNA → mRNA → Protein & GC%"], ["استخراج النصوص العربية والإنجليزية من الصور (OCR)", "Bilingual Arabic & English Image OCR Extractor"], ["خريطة أقمار ناسا الصناعية الحية (NASA GIBS + GPS)", "Live NASA Satellite Map (NASA GIBS + GPS)"], ["مركز Google AI & Gemini الرسمي (2.5 Pro + Search)", "Official Google AI & Gemini Hub (2.5 Pro + Search)"], ["مختبر الكيمياء والجزيئات 3D الحقيقي (PubChem API)", "3D Chemistry & Molecules Lab (PubChem API)"], ["مجالات التكنولوجيا الحقيقية (فيديو 480p + صور HD)", "Real-World Tech Domains (480p Video + HD)"], ["مؤشر العواصف المغناطيسية الشمسية (NOAA Kp-Index):", "Solar Geomagnetic Storm Index (NOAA Kp-Index):"], ["جاري تشغيل اختبار النواة الواحدة (Single-Core)...", "Running Single-Core benchmark..."], ["مراجعة المحاور الخمسة ببطاقات الاستذكار التفاعلية", "Review all 5 AI research pillars with interactive 3D flip cards"], ["صمّم أمراً احترافياً وتجنب هلوسة الذكاء الاصطناعي", "Craft structured prompts and prevent AI hallucinations"], ["محرك تتبع الأشعة الحقيقي GPU Raytracing (60 FPS)", "Real-Time GPU Raytracing Engine (60 FPS)"], ["مختبر معالجة الإشارات الصوتية DSP (BiquadFilter)", "Audio DSP Signal Processing Lab (BiquadFilter)"], ["اختبار إجهاد المعالج متعدد الأنوية (Web Workers)", "Multi-Core CPU Stress Benchmark (Web Workers)"], ["محاكي المعالج الدقيق 8-bit ولغة التجميع Assembly", "8-Bit Microprocessor & Assembly Simulator"], ["مختبر المعلوماتية الحيوية (DNA → mRNA → Protein)", "Bioinformatics Lab (DNA → mRNA → Protein)"], ["انقر أو اسحب بالماوس/الإصبع داخل الدائرة الزرقاء", "Click or drag inside the blue circle"], ["هكذا تسافر بيانات الإنترنت داخل الألياف الضوئية.", "This is how internet data travels through optical fibers."], ["🔍 ابحث في الأدوات (كمي، روبوت، بايثون، شهادة...)", "🔍 Search 83+ tools (Quantum, Robotics, Python, PDF...)"], ["مختبر فحص بنية ملفات PDF واستخراج النصوص محلياً", "Local PDF Structure Inspector & Text Extractor"], ["كاميرا الذكاء الاصطناعي الحية (Sobel + Thermal)", "Live AI Vision Camera (Sobel + Thermal)"], ["اضغط على البطاقة لقلبها ورؤية الإجابة النموذجية", "Click the card to flip and see the model answer"], ["توقيع HMAC-SHA256 واشتقاق PBKDF2 (100,000 دورة)", "HMAC-SHA256 Signing & PBKDF2 (100,000 iterations)"], ["🧠 مختبر هندسة الأوامر وكشف الهلوسة (Prompt Lab)", "🧠 Prompt Engineering & Hallucination Lab"], ["فحص كرت الشاشة WebGL GPU + التوقيع ECDSA P-256", "WebGL GPU Inspector + ECDSA P-256 Signing"], ["تعبيرات الوجه الحية (Blendshapes) ستظهر هنا...", "Live facial expressions (Blendshapes) will appear here..."], ["اضغط أي زر لتوليد التردد المزدوج الحقيقي (Hz).", "Press any key to generate real dual-tone frequencies (Hz)."], ["تعذر جلب تفاصيل الـ IP العام من المزود حاليًا.", "Unable to fetch public IP details right now."], ["تعذر جلب بيانات الطقس الآن — تحقق من الإنترنت.", "Unable to fetch live weather — check internet."], ["تعذر تحميل نموذج MobileNet (تأكد من الإنترنت).", "Failed to load MobileNet model (check internet)."], ["🖥️ الكيسة الحقيقية • تركيب وفك بالصور الحقيقية", "🖥️ Real 3D PC Builder • Interactive Hardware Assembly"], ["1) لوحة نغمات الهاتف الحقيقية (DTMF Dual-Tone)", "1) Real Phone Keypad (DTMF Dual-Tone)"], ["جاهز لتحميل Google MediaPipe FaceLandmarker...", "Ready to load Google MediaPipe FaceLandmarker..."], ["📜 النشأة التاريخية والمواد الخام المصنوعة منها", "📜 Historical Origin & Raw Materials"], ["جاري جلب الأسعار الحية من البورصة العالمية...", "Fetching live market prices..."], ["الرادار والرؤية الحرارية (AESA + Thermal IR):", "AESA Radar & Thermal IR:"], ["انعكاس كلي داخلي (Total Internal Reflection)!", "Total Internal Reflection!"], ["خريطة القرار الحية (XOR 2D Decision Boundary)", "Live Decision Boundary (XOR 2D)"], ["🎨 مختبر WebGL / GLSL Shader الحي • 60 FPS GPU", "🎨 Live WebGL / GLSL Shader Lab • 60 FPS GPU"], ["✅ تم تنفيذ أوامر SQL بنجاح (بدون صفوف مرجعة).", "✅ SQL commands executed successfully (0 rows returned)."], ["مختبر الطيف الصوتي الحراري وتحويل الكلام لنص", "Thermal Audio Spectrogram & Speech-to-Text Lab"], ["مختبر ديناميكا الموائع Navier-Stokes على GPU", "GPU Navier-Stokes Fluid Dynamics Lab"], ["تشفير وفك تشفير حقيقي بمفتاح AES-GCM 256-bit", "Real AES-GCM 256-bit Encrypt & Decrypt"], ["استجابة سحابية حقيقية (Live Cloud HTTP/TLS):", "Live Cloud HTTP/TLS Response:"], ["🃏 بطاقات الاستذكار الذكية 3D • المنهج الكامل", "🃏 3D Interactive Study Flashcards • Full Curriculum"], ["🎬 فيديو: من السيليكون إلى الشريحة (480p VP9)", "🎬 Video: From Silicon to Microchip (480p VP9)"], ["مختبر إخفاء البيانات داخل الصور وقراءة EXIF", "Image Steganography & EXIF Forensics Lab"], ["مختبر الذراع الروبوتية (Inverse Kinematics)", "Robotic Arm Lab (Inverse Kinematics)"], ["النتائج ستظهر هنا مع نسبة الثقة الحقيقية...", "Results will appear here with real confidence scores..."], ["النصوص المستخرجة من تدفقات PDF ستظهر هنا...", "Extracted text from PDF streams will appear here..."], ["التوقيع الرقمي ECDSA (Elliptic Curve P-256)", "ECDSA Digital Signature (Elliptic Curve P-256)"], ["حرّك الماوس لتدوير الكيسة 3D • اضغط للتركيب", "Drag to rotate 3D PC Case • Click to install"], ["جولة تقنية في علوم الفضاء والحوسبة المتقدمة", "Technical Tour in Space Science & Advanced Computing"], ["غير متصل بالإنترنت أو تم حظر استعلام GeoIP.", "Offline or GeoIP query blocked."], ["أعظم اختراعات التكنولوجيا والذكاء الاصطناعي", "Greatest breakthroughs in technology & artificial intelligence"], ["2) إخفاء / استخراج رسالة سرية (LSB 24-bit):", "2) Hide / Extract Secret Message (LSB 24-bit):"], ["⚡ تنفيذ WebCrypto (SHA-256 + HMAC + PBKDF2)", "⚡ Run WebCrypto (SHA-256 + HMAC + PBKDF2)"], ["مختبر فحص سجلات DNS الحقيقية وقياس Latency", "Real DNS Records & Latency Diagnostics Lab"], ["مصادم الهدرونات CERN 3D + فيديو تصادم فعلي", "CERN Hadron Collider 3D + Collision Video"], ["مختبر الإنترنت والأقمار والـ GeoIP الحقيقي", "Internet, Satellites & GeoIP Lab"], ["اختر صورة لحساب التوفير الحقيقي بالبايت...", "Choose an image to compute exact byte savings..."], ["ارسم بالماوس أو الإصبع (14×14 Input Layer)", "Draw with mouse or finger (14×14 Input Layer)"], ["أصدر شهادة بحث البكالوريا 2027 باسمك فوراً", "Generate your personalized 2027 completion certificate instantly"], ["🤖 اسأل المساعد الذكي عن مستقبل التكنولوجيا", "🤖 Ask AI Assistant about the future of tech"], ["🌐 1989 — الشبكة العنكبوتية العالمية (WWW):", "🌐 1989 — World Wide Web (WWW):"], ["🧠 2017 — معمارية المحوّلات (Transformers):", "🧠 2017 — Transformers Architecture:"], ["مختبر الجاذبية والمدارات الفلكية (Verlet)", "Gravity & Orbital Mechanics Lab (Verlet)"], ["مختبر الحوسبة الطرفية vs السحابية الحقيقي", "Edge vs Cloud Computing Lab"], ["جاري تحميل محرك الخرائط الفضائية الحية...", "Loading live space mapping engine..."], ["جاري جلب البيانات الحية من USGS و NOAA...", "Fetching live USGS & NOAA telemetry..."], ["مبروك ربحت جائزة مجاناً اضغط الرابط فوراً", "Congratulations! You won a free prize, click now"], ["إعادة اختبار الرقاقة (Re-run Wafer Probe)", "Re-run Wafer Probe"], ["راسم الذبذبات والطيف الترددي الحي (60fps)", "Live 60fps Oscilloscope & FFT Spectrum"], ["اختبر هذا الأمر الآن على Cloud AI الحقيقي", "Test This Prompt Live on Cloud AI"], ["🧬 مختبرات التكنولوجيا والـ Forensics (10)", "🧬 Tech & Forensics Labs (10)"], ["محرر HTML كامل مع معاينة حية وتحميل الملف", "Full HTML5 editor with live preview & file download"], ["محرر ومُشغّل أكواد HTML / CSS / JS الفوري", "Instant HTML / CSS / JS live code editor & runner"], ["🤖 اسأل المساعد الذكي عن تفاصيل هذا المجال", "🤖 Ask AI Assistant about this domain"], ["مختبر البلوكشين والتعدين الحقيقي SHA-256", "Real SHA-256 Blockchain & Mining Lab"], ["جاري الاتصال بقمر محطة الفضاء الدولية...", "Connecting to ISS satellite telemetry..."], ["خريطة قرص السيليكون الحي (Wafer Die Map)", "Live Silicon Wafer Die Map"], ["تجربة الألياف الضوئية (انعكاس كلي داخلي)", "Fiber Optics Experiment (Total Internal Reflection)"], ["كيف تعمل التكنولوجيا الحديثة والمعالجات؟", "How Does Modern Technology & Processors Work?"], ["تعذر الاتصال بمزود الأسعار اللحظية الآن.", "Unable to reach live market price provider."], ["🗄️ محرك SQL الحقيقي (SQLite WebAssembly)", "🗄️ Real SQL Engine (SQLite WebAssembly)"], ["2) مرسل ومستقبل شفرة مورس (650Hz + فلاش)", "2) Morse Code Transmitter & Receiver (650Hz + Flash)"], ["مرصد الزلازل الحي USGS ومؤشر الشمس NOAA", "Live USGS Earthquake & NOAA Solar Monitor"], ["مختبر الصوت والميكروفون FFT (Web Audio)", "Live Audio & Mic FFT Lab (Web Audio)"], ["مختبر التشفير SHA-256 و AES-GCM 256-bit", "SHA-256 & AES-GCM 256-bit Crypto Lab"], ["مختبر البصريات والليزر والألياف الضوئية", "Optics, Laser & Fiber Optics Lab"], ["النص المفرغ من صوتك سيظهر هنا لحظياً...", "Your live speech transcription will appear here..."], ["أدخل كلمة سر لاختبارها أو ولّد واحدة...", "Enter a password to test or generate one..."], ["تشغيل اختبار Cloud الحقيقي (عبر الشبكة)", "Run Real Cloud Test (Network)"], ["محرر JavaScript حقيقي مع Console تفاعلي", "Real JavaScript editor with interactive console"], ["اسأل أي سؤال حول هذا المعمل أو الكود...", "Ask any question about this lab or code..."], ["تدريب الشبكة العصبية (Backpropagation)", "Neural Network Training (Backpropagation)"], ["خريطة العالم التفصيلية (OpenStreetMap)", "Detailed World Map (OpenStreetMap)"], ["منحنى الخطأ الرياضي الحقيقي (MSE Loss)", "Real MSE Loss Curve"], ["🔌 1947 — الترانزستور وشرائح السيليكون:", "🔌 1947 — Transistor & Silicon Chips:"], ["⚛️ الحوسبة الكمية (Quantum Computing):", "⚛️ Quantum Computing:"], ["محرر بايثون الحقيقي (Pyodide + NumPy)", "Real Python Editor (Pyodide + NumPy)"], ["محرر SQL الحقيقي (SQLite WebAssembly)", "Real SQL Editor (SQLite WebAssembly)"], ["تحميل شبكة MobileNet العصبية الحقيقية", "Load Real MobileNet Neural Network"], ["🔬 مختبرات التكنولوجيا والهاردوير (16)", "🔬 Tech & Hardware Labs (16)"], ["🪐 الجاذبية والمدارات الفلكية (Verlet)", "🪐 Gravity & Orbits (Verlet)"], ["📝 النص المعدّل (B) لاختبار Avalanche:", "📝 Modified Text (B) for Avalanche Test:"], ["⚡ وحدات المعالجة العصبية (NPU / TPU):", "⚡ Neural Processing Units (NPU / TPU):"], ["🟦 Microsoft Majorana 1 (الشرح الكامل)", "🟦 Microsoft Majorana 1 (Full Explainer)"], ["بيانات التتبع الحية (wheretheiss.at)", "Live Tracking Telemetry (wheretheiss.at)"], ["مختبر إشارات 5G والرادار وفقد المسار", "5G RF Signals, Radar & Path Loss Lab"], ["ومختبرات الهاردوير والشبكات العصبية.", "and the Hardware & Neural Network Labs."], ["اختر ملف PDF من جهازك لتحليله محلياً", "Choose a PDF file from your device to analyze locally"], ["أضواء المدن ليلاً (NASA VIIRS Night)", "City Lights at Night (NASA VIIRS)"], ["تشغيل اختبار إجهاد WebGL GPU الحقيقي", "Run Real WebGL GPU Stress Test"], ["🏛️ المختبر الفائق الشامل (3D + Labs)", "🏛️ Super Mega Lab (3D + Labs)"], ["🛰️ مختبرات الذروة 3D والبث الحي (19)", "🛰️ Peak 3D & Live Labs (19)"], ["⚡ معامل التجارب الفائقة الحقيقية (5)", "⚡ Super Experiment Labs (5)"], ["🔬 مختبر تصنيف البريد (If-Else vs ML)", "🔬 Email Classifier (If-Else vs ML)"], ["محرر CSS احترافي مع معاينة حية فورية", "Professional CSS3 editor with instant live preview"], ["مشاهدة فيديو مايكروسوفت على YouTube", "Watch Microsoft Video on YouTube"], ["قمر ناسا Terra (صورة فضائية حقيقية)", "NASA Terra Satellite (True Color)"], ["برنامج 2: مضاعفة القيمة (7 + 7 + 7)", "Program 2: Multiply Value (7 + 7 + 7)"], ["🤖 مساعد Gemini التفاعلي لهذا المعمل", "🤖 Interactive Gemini Lab Copilot"], ["تشغيل الكاميرا وتتبع اليد 21-Point", "Start Camera & 21-Point Hand Tracking"], ["تشغيل اختبار Edge الحقيقي (محليًا)", "Run Real Edge Test (Local)"], ["نواة المعالجة (Convolution / LUT):", "Processing Kernel (Convolution / LUT):"], ["💻 المحررات البرمجية + VS Code (11)", "💻 Code Editors + VS Code (11)"], ["المختبر الفائق الشامل (3D + Labs)", "Super Mega Lab (3D + Labs)"], ["جاري الاتصال بخوادم وكالة ناسا...", "Connecting to NASA servers..."], ["اختر أي ملف من جهازك لفحصه محلياً", "Choose any file from your device to inspect locally"], ["درّب ML: هذه الرسالة مزعجة (Spam)", "Train ML: Mark as Spam"], ["منحنى I_D مقابل V_DS الحقيقي (mA)", "Real I_D vs V_DS Curve (mA)"], ["تصنيف Softmax (النتيجة النهائية):", "Softmax Classification (Final Output):"], ["🛠️ المعامل البرمجية التفاعلية (7)", "🛠️ Interactive Code Labs (7)"], ["🚀 فحص DNS وقياس Ping الحقيقي الآن", "🚀 Run Live DNS & Ping Check Now"], ["كيف يعمل هذا المختبر بشكل حقيقي؟", "How Does This Lab Actually Work?"], ["🖨️ طباعة الشهادة أو حفظها كـ PDF", "🖨️ Print or Save Certificate as PDF"], ["شهادة إتمام ومراجعة البحث العلمي", "Scientific Research Completion Certificate"], ["قد أتم دراسة وتجربة محاور مشروع:", "has completed studying and testing the project:"], ["جاري جلب بيانات الأرصاد الحية...", "Fetching live weather telemetry..."], ["الاستقرار الجوي (Gimbal 3-Axis):", "3-Axis Gimbal Stabilization:"], ["درّب ML: هذه الرسالة سليمة (Ham)", "Train ML: Mark as Safe (Ham)"], ["السرعة المماسية الابتدائية (v₀):", "Initial Tangential Velocity (v₀):"], ["شدة المجال المغناطيسي (Tesla B):", "Magnetic Field Strength (Tesla B):"], ["غلاف الفايبر Cladding (n = 1.46)", "Fiber Cladding (n = 1.46)"], ["✨ مركز Google AI & Gemini الرسمي", "✨ Official Google AI & Gemini Hub"], ["⏳ جارٍ تحليل المعمل مع Gemini...", "⏳ Analyzing lab with Gemini..."], ["الاستطلاع والتتبع بالـ Edge AI:", "Edge AI Recon & Tracking:"], ["التتبع الذاتي (ActiveTrack AI):", "ActiveTrack AI:"], ["أداء النواة الواحدة (1 Thread):", "Single-Core Perf (1 Thread):"], ["تعديل وضع الكوع (Elbow Up/Down)", "Toggle Elbow Up/Down"], ["تبديل وضع الكوع (Elbow Up/Down)", "Toggle Elbow Up/Down"], ["الفيديو العلمي الخاص بهذا القسم", "Section Scientific Video"], ["📡 الحافة vs السحابة (اختبار حي)", "📡 Edge vs Cloud (Live Test)"], ["توليد مفتاح وتوقيع والتحقق منه", "Generate Key, Sign & Verify"], ["مسجلات المعالج (CPU Registers)", "CPU Registers"], ["🤖 الذكاء الاصطناعي والتفوق (7)", "🤖 AI & Mastery Labs (7)"], ["💙 فتح Visual Studio Code (Web)", "💙 Open Visual Studio Code (Web)"], ["🧠 مختبر التعلم العميق التفاعلي", "🧠 Interactive Deep Learning Lab"], ["مختبر الحاسوب الكمي والبوابات", "Quantum Computer & Gates Lab"], ["مختبر ترانزستور السيليكون 2nm", "2nm Silicon Transistor Lab"], ["أهلاً بك في مختبر برمجتهالك 🚀", "Welcome to Pro-2027 Lab 🚀"], ["🟦 Majorana 1 (الإعلان الرسمي)", "🟦 Majorana 1 (Official Launch)"], ["تحليل الشبكات العصبية (CNN):", "CNN Neural Analysis:"], ["مواصفات جهازك الحقيقية الآن:", "Your Real Device Specs Now:"], ["عرض Visual Studio Code (Web)", "Open Visual Studio Code (Web)"], ["فتح Visual Studio Code (Web)", "Open Visual Studio Code (Web)"], ["فشل الاتصال السحابي الحقيقي!", "Live Cloud Connection Failed!"], ["🤖 مصنّف البريد (Naive Bayes)", "🤖 Email Classifier (Naive Bayes)"], ["🔄 إعادة إطلاق القمر الصناعي", "🔄 Relaunch Satellite"], ["درجة الحرارة (Temperature):", "Temperature:"], ["عدّل هذا الكود وجرّب بنفسك!", "Edit this code and try it yourself!"], ["تشغيل Shader على كرت الشاشة", "Run GPU Shader"], ["رسالة مخادعة (تخفي الكلمات)", "Obfuscated Scam Message"], ["تحذير: لا يوجد معجون حراري!", "Warning: No thermal paste applied!"], ["قلب الليف الضوئي (n = 1.48)", "Fiber Core (n = 1.48)"], ["📲 تثبيت المنصة كتطبيق (PWA)", "📲 Install App (PWA)"], ["🧠 الخلية العصبية Perceptron", "🧠 Perceptron Neuron Lab"], ["🚀 موسوعة الاختراعات التقنية", "🚀 Encyclopedia of Tech Inventions"], ["برنامج 1: جمع رقمين (5 + 9)", "Program 1: Add Two Numbers (5 + 9)"], ["النص المستخرج سيظهر هنا...", "Extracted text will appear here..."], ["تشغيل شبكة الوجه 468-Point", "Start 468-Point Face Mesh"], ["أنوية المعالج (CPU Cores):", "CPU Cores:"], ["الأنوية المنطقية المكتشفة:", "Logical Cores Detected:"], ["الأذرع الروبوتية (6-Axis):", "6-Axis Robotic Arms:"], ["بدء اختبار الإجهاد الحقيقي", "Start Real Stress Benchmark"], ["نسبة التباين (WCAG Ratio):", "WCAG Contrast Ratio:"], ["⏱️ اختبار سرعة 10,000 عنصر", "⏱️ 10,000-Item Sort Benchmark"], ["☁️ Gemini 2.5 Flash (سريع)", "☁️ Gemini 2.5 Flash (Fast)"], ["الحي ISS مدار + مجسم 3D 🌍", "3D Globe + Live ISS Orbit 🌍"], ["المسح الليزري (LiDAR QC):", "LiDAR QC Scanning:"], ["إطلاق حزمة بروتونات جديدة", "Launch New Proton Bunch"], ["مضاعفة القيمة (7 + 7 + 7)", "Multiply Value (7 + 7 + 7)"], ["القائمة الجانبية الإضافية", "Extended Tools Drawer"], ["⚡ محرر JavaScript المستقل", "⚡ Standalone JavaScript Editor"], ["🌍 مجسم 3D + مدار ISS الحي", "🌍 3D Globe + Live ISS Orbit"], ["👑 Gemini 2.5 Pro (الأقوى)", "👑 Gemini 2.5 Pro (Pro)"], ["📊 تحليل العينة (100 طالب)", "📊 Sample Analysis (100 Students)"], ["الحي ISS مدار + 3 مجسم 🌍", "3D Globe + Live ISS Orbit 🌍"], ["إيقاف الصوت / الميكروفون", "Stop Audio / Mic"], ["مشاهدة فيديو جوجل Willow", "Watch Google Willow Video"], ["تطوير: م. محمد عماد عباس", "Developed by: Eng. Mohamed Emad Abbas"], ["زمن الاستجابة (DoH RTT):", "DoH Latency (RTT):"], ["اكتب اسمك الثلاثي هنا...", "Enter your full name here..."], ["إسقاط كرة بلوخ (x, y, z)", "Bloch Sphere Projection (x, y, z)"], ["كتلة الجرم المركزي (GM):", "Central Body Mass (GM):"], ["الزجاج البصري (n = 1.52)", "Optical Glass (n = 1.52)"], ["تشغيل نغمة اختبار مفلترة", "Play Filtered Test Tone"], ["نطاق الرؤية (Footprint):", "Visibility Footprint:"], ["🛰️ أقمار ناسا الحية GIBS", "🛰️ NASA GIBS Satellites"], ["لتدويرها 360° في الفضاء", "to rotate it 360° in space"], ["بدء الميكروفون والتفريغ", "Start Mic & Transcription"], ["الموقع الجغرافي للشبكة:", "Network Geolocation:"], ["التقييم الهندسي لجهازك:", "Device Engineering Score:"], ["الدولار الأمريكي (USD):", "US Dollar (USD):"], ["في انتظار اختيار ملف...", "Waiting for file selection..."], ["التشفير والقفز الترددي:", "Frequency Hopping & Crypto:"], ["البث المباشر (OcuSync):", "OcuSync Live Link:"], ["ولّد مفتاح وشفّر النص A", "Generate Key & Encrypt Text A"], ["الذاكرة العشوائية (RAM)", "Random Access Memory (RAM)"], ["تمرير الترددات المنخفضة", "Low-Pass"], ["⚡ محاكي الدوائر الرقمية", "⚡ Digital Logic Gate Simulator"], ["1) اختر صورة (PNG/JPG):", "1) Choose Image (PNG/JPG):"], ["❄️ مختبر التبريد الفائق", "❄️ Cryogenic Cooling Lab"], ["🎞️ من السيليكون للشريحة", "🎞️ From Silicon to Chip"], ["⚛️ محاكاة Lorentz الحية", "⚛️ Live Lorentz Simulation"], ["🎤 تحليل الميكروفون الحي", "🎤 Live Mic Analysis"], ["المبلغ بالدولار (USD):", "Amount (USD):"], ["تشغيل A* للمسار الأقصر", "Run A* Shortest Path"], ["دورة ساعة واحدة (Step)", "1 Clock Cycle (Step)"], ["شكل الموجة (Waveform):", "Waveform:"], ["تمرير الترددات العالية", "High-Pass"], ["افتح في المختبر الفائق", "Open in Super Mega Lab"], ["🏛️ مركز القيادة السريع", "🏛️ Quick Command Hub"], ["📚 المصادر والوسائط (4)", "📚 Resources & Media (4)"], ["🔬 فاحص الملفات SHA-256", "🔬 SHA-256 File Audit"], ["🖼️ ضغط الصور والمقارنة", "🖼️ Image Compression"], ["🖐️ تتبع اليد MediaPipe", "🖐️ MediaPipe Hand 3D"], ["🕵️ إخفاء البيانات EXIF", "🕵️ EXIF & Steganography"], ["⚡ اختبار المعالج Multi", "⚡ Multi-Core CPU Test"], ["💻 معالج Assembly 8-bit", "💻 8-Bit Assembly CPU"], ["🛡️ معركة If-Else vs ML", "🛡️ If-Else vs ML"], ["🌐 فحص الشبكة GeoIP/DNS", "🌐 GeoIP / DNS Check"], ["🏫 جدول طلاب البكالوريا", "🏫 Students Demo Table"], ["✨ اشرح المعمل والنتيجة", "✨ Explain Lab & Result"], ["خط الطول (Longitude):", "Longitude:"], ["تجميع الكيسة الحقيقية", "Real PC Hardware Builder"], ["متصفحك لا يدعم WebGL.", "Your browser does not support WebGL."], ["الريال السعودي (SAR):", "Saudi Riyal (SAR):"], ["التوجيه الذاتي (GNC):", "Autonomous Guidance (GNC):"], ["معاينة التنسيق الحي 🎨", "Live Style Preview 🎨"], ["قدرة البث (Tx Power):", "Tx Power:"], ["🎭 شبكة الوجه 468 نقطة", "🎭 468-Point Face Mesh"], ["⛓️ بلوكشين وتعدين SHA", "⛓️ SHA-256 Blockchain"], ["🏭 تصنيع الشرائح 300mm", "🏭 300mm Chip Fab"], ["🔗 استعلام JOIN وتحليل", "🔗 JOIN & Analytics Query"], ["خط العرض (Latitude):", "Latitude:"], ["الارتفاع (Altitude):", "Altitude:"], ["الكرة الأرضية 3D وبث", "3D Earth & Live"], ["العربية + الإنجليزية", "Arabic + English"], ["تشغيل Python الحقيقي", "Run Real Python"], ["درّب 250 Epoch حقيقي", "Train 250 Real Epochs"], ["📍 موقعي الحالي (GPS)", "📍 My Location (GPS)"], ["في انتظار ملف PDF...", "Waiting for PDF file..."], ["اختبار المعالج Multi", "Multi-Core CPU Test"], ["فاحص الملفات SHA-256", "SHA-256 File Inspector"], ["لون النص / الأمامية:", "Foreground / Text Color:"], ["حقائق هندسية حقيقية:", "Real Engineering Facts:"], ["📈 العملات والبيتكوين", "📈 Markets & Bitcoin"], ["⚗️ جزيئات PubChem 3D", "⚗️ PubChem 3D Molecules"], ["🎙️ الطيف والكلام لنص", "🎙️ Spectrogram & STT"], ["📶 إشارات 5G والرادار", "📶 5G RF & Radar"], ["🌐 محرر HTML5 المستقل", "🌐 Standalone HTML5 Editor"], ["📡 أشعة X-Ray / رادار", "📡 X-Ray / Radar Scan"], ["رادار سيارات (77GHz)", "Automotive Radar (77GHz)"], ["🧠 شبكة عصبية (NumPy)", "🧠 Neural Net (NumPy)"], ["فيديو المدار (NASA)", "Orbit Video (NASA)"], ["محطة الفضاء الدولية", "International Space Station"], ["الكائنات (Objects):", "Objects:"], ["المسافة (Distance):", "Distance:"], ["ابحث عن أي مصطلح...", "Search any term..."], ["يعمل على GPU مباشرة", "Running Directly on GPU"], ["توليد 20 رمز CSPRNG", "Generate 20 CSPRNG Tokens"], ["بث فيديو حقيقي 480p", "Real 480p Video Stream"], ["فيديو تصنيع الشريحة", "Chip Fab Video"], ["خريطة الرقاقة 300mm", "300mm Wafer Map"], ["الألماس (n = 2.417)", "Diamond (n = 2.417)"], ["الهواء (n = 1.0003)", "Air (n = 1.0003)"], ["التردد (Frequency):", "Frequency:"], ["تشغيل الصوت الحقيقي", "Play Real Audio"], ["🎛️ مرشحات الصوت DSP", "🎛️ Audio DSP Filters"], ["🧬 تحليل DNA وبروتين", "🧬 DNA & Protein Lab"], ["🌋 زلازل USGS و NOAA", "🌋 USGS Quakes & NOAA"], ["🌐 فحص DNS و Latency", "🌐 DNS & Latency Check"], ["👁️ مرشحات CNN للصور", "👁️ CNN Vision Filters"], ["🎙️ جولة صوتية كاملة", "🎙️ Full Voice Tour"], ["🎨 محرر CSS3 المستقل", "🎨 Standalone CSS3 Editor"], ["📝 السؤال أو المهمة:", "📝 Question or Task:"], ["السرعة (Velocity):", "Velocity:"], ["اسحب الكرة الأرضية", "Drag the Earth globe"], ["تشغيل الفيديو الآن", "Play Video Now"], ["الكلمات المستخرجة:", "Extracted Words:"], ["الانحياز Bias (b):", "Bias (b):"], ["الجراحة الروبوتية:", "Robotic Surgery:"], ["رسالة مدرسية سليمة", "Safe School Message"], ["اضغط لتبديل التيار", "Click to Toggle Current"], ["الشرقية / أبو حماد", "Sharkia / Abu Hammad"], ["فيديو تصادم (NASA)", "Collision Video (NASA)"], ["صور مصنع ZEISS EUV", "ZEISS EUV Fab Photos"], ["صعوبة: 000 (متوسط)", "Difficulty: 000 (Medium)"], ["زاوية السقوط (θ₁):", "Angle of Incidence (θ₁):"], ["الوسط الثاني (n₂):", "Medium 2 (n₂):"], ["🌍 مدار ISS 3D الحي", "🌍 Live 3D ISS Orbit"], ["👁️ كاميرا AI الحية", "👁️ Live AI Camera"], ["🛡️ فحص GPU و ECDSA", "🛡️ GPU & ECDSA Audit"], ["🔎 قراءة النصوص OCR", "🔎 Local Image OCR"], ["📑 تحليل PDF محلياً", "📑 Local PDF Inspector"], ["🔊 الصوت والطيف FFT", "🔊 Audio & Mic FFT"], ["🧬 تدريب شبكة عصبية", "🧬 Train Neural Net"], ["🖥️ الكيسة الحقيقية", "🖥️ 3D PC Builder"], ["🦾 الذراع الروبوتية", "🦾 Robotic Arm IK"], ["📝 النص الأصلي (A):", "📝 Original Text (A):"], ["بوابة XOR (حصرياً)", "XOR Gate (Exclusive)"], ["استخراج النص الآن", "Extract Text Now"], ["تنفيذ SQL الحقيقي", "Run Real SQL"], ["⬇️ تنزيل المضغوطة", "⬇️ Download Compressed"], ["معدل التعلم (LR):", "Learning Rate (LR):"], ["النتيجة الحقيقية:", "Real Result:"], ["الصيانة التنبؤية:", "Predictive Maintenance:"], ["المعجون والكابلات", "Thermal Paste & Cables"], ["جمع رقمين (5 + 9)", "Add Two Numbers (5 + 9)"], ["تعدين وإضافة كتلة", "Mine & Add Block"], ["صعوبة: 0000 (قوي)", "Difficulty: 0000 (Hard)"], ["الوسط الأول (n₁):", "Medium 1 (n₁):"], ["الماء (n = 1.333)", "Water (n = 1.333)"], ["الزجاج (n = 1.52)", "Glass (n = 1.52)"], ["الارتفاع الحقيقي:", "Actual Altitude:"], ["برمجتهالك • أدوات", "Pro-2027 • Tools"], ["🧠 تصنيف MobileNet", "🧠 MobileNet Classifier"], ["🌤️ الطقس الحي GPS", "🌤️ Live GPS Weather"], ["🎨 محرر GLSL 60FPS", "🎨 60FPS GLSL Shader"], ["🔭 أرشيف ناسا JWST", "🔭 NASA JWST Archive"], ["💎 تتبع الأشعة GPU", "💎 GPU Raytracing"], ["🌊 موائع GPU 60FPS", "🌊 60FPS GPU Fluids"], ["📡 مورس و DTMF FFT", "📡 Morse & DTMF FFT"], ["🔐 التشفير AES/SHA", "🔐 AES/SHA Crypto Lab"], ["🔦 الليزر والفايبر", "🔦 Laser & Fiber Optics"], ["🚀 اختراعات عالمية", "🚀 Global Inventions"], ["أداء تعدد الأنوية", "Multi-Core Performance"], ["🧪 محرر الويب الحي", "🧪 Live Web Sandbox"], ["🔌 أسرار لغة الآلة", "🔌 Secrets of Machine Language"], ["🔬 الطباعة الضوئية", "🔬 EUV Lithography"], ["جولة داخل المحطة", "Tour Inside ISS"], ["✨ اسأل Google AI", "✨ Ask Google AI"], ["أشعة X-Ray / CT:", "X-Ray / CT Imaging:"], ["تصوير حراري (IR)", "Thermal Imaging (IR)"], ["حراري Thermal IR", "Thermal IR"], ["كشف الحواف Sobel", "Sobel Edge Detection"], ["تحميل index.html", "Download index.html"], ["جولة صوتية كاملة", "Full Voice Tour"], ["صعوبة: 00 (سريع)", "Difficulty: 00 (Fast)"], ["موجة مربعة رقمية", "Digital Square Wave"], ["تشغيل فك التشفير", "Start Decoding"], ["السرعة المدارية:", "Orbital Velocity:"], ["⚛️ مصادم CERN 3D", "⚛️ CERN 3D Collider"], ["🌍 مجالات التقنية", "🌍 Tech Domains"], ["⚛️ الحاسوب الكمي", "⚛️ Quantum Computer"], ["📡 حالة البث الحي", "📡 Live Stream Status"], ["📌 أساسيات بايثون", "📌 Python Basics"], ["فتح على YouTube", "Open on YouTube"], ["↺ تصفير الأوزان", "↺ Reset Weights"], ["التبريد الفائق:", "Cryogenic Cooling:"], ["رادار الارتفاع:", "Altitude Radar:"], ["تقطيع السيليكون", "Silicon Wafer Slicing"], ["رؤية ليلية Gain", "Night Vision Gain"], ["تصنيف بالكاميرا", "Classify via Camera"], ["تصنيف MobileNet", "MobileNet Classifier"], ["تحميل style.css", "Download style.css"], ["تحميل script.js", "Download script.js"], ["تحميل query.sql", "Download query.sql"], ["استخراج الرسالة", "Extract Message"], ["دورة ساعة واحدة", "1 Clock Cycle"], ["موجة جيبية نقية", "Pure Sine Wave"], ["موجة سن المنشار", "Sawtooth Wave"], ["تمرير نطاق محدد", "Band-Pass"], ["إرسال صوت + ضوء", "Transmit Audio + Light"], ["🤖 المساعد الذكي", "🤖 AI Assistant"], ["🧠 هندسة الأوامر", "🧠 Prompt Engineering"], ["🔋 ترانزستور 2nm", "🔋 2nm Transistor"], ["⚡ بوابات منطقية", "⚡ Logic Gates"], ["🔐 تشفير وباسورد", "🔐 Crypto & Password"], ["🎨 ألوان HEX/RGB", "🎨 HEX/RGB Colors"], ["خطأ في الاتصال:", "Connection Error:"], ["🔬 جلب الجزيء 3D", "🔬 Fetch 3D Molecule"], ["📧 بريد إلكتروني", "📧 Email Addresses"], ["🎭 الدور (Role):", "🎭 Role:"], ["تشغيل الكاميرا", "Start Camera"], ["إيقاف الكاميرا", "Stop Camera"], ["🧹 مسح المخرجات", "🧹 Clear Output"], ["📍 موقعي الحالي", "📍 My Location"], ["التراكب الكمي:", "Quantum Superposition:"], ["التشابك الكمي:", "Quantum Entanglement:"], ["شرائح السيارات", "Automotive Chips"], ["إخفاء وحفظ PNG", "Hide & Save PNG"], ["تصوير حقيقي HD", "Real HD Capture"], ["الغرفة النظيفة", "Cleanroom"], ["⚙️ معمارية CPU", "⚙️ CPU Architecture"], ["🧠 مختبر CNN 3D", "🧠 3D CNN Lab"], ["🧪 مدمج HTML/JS", "🧪 HTML/JS Sandbox"], ["💻 منصة + أدوات", "💻 Platform + Tools"], ["🔬 دقة التصنيع:", "🔬 Process Node:"], ["🏆 أكاديمي ذهبي", "🏆 Academic Gold"], ["🔐 Base64 تشفير", "🔐 Base64 Encode"], ["💿 قطر الرقاقة:", "💿 Wafer Size:"], ["🌀 مراوح Turbo:", "🌀 Turbo Fans:"], ["العربية (مصر)", "Arabic (Egypt)"], ["إغلاق القائمة", "Close Drawer"], ["🗑️ مسح اللوحة", "🗑️ Clear Canvas"], ["🧹 مسح الجدران", "🧹 Clear Walls"], ["🧹 تصفير الحوض", "🧹 Reset Fluid Tank"], ["ISP / الشبكة:", "ISP / Network:"], ["حجم البيانات:", "Data Size:"], ["اليورو (EUR):", "Euro (EUR):"], ["الدفع العكسي:", "Retro-Propulsion:"], ["مصانع 2nm/3nm", "2nm/3nm Fabs"], ["تحميل main.py", "Download main.py"], ["ألوان HEX/RGB", "HEX/RGB Colors"], ["تشفير وباسورد", "Crypto & Password"], ["المساعد الذكي", "AI Assistant"], ["🎓 الشهادة PDF", "🎓 PDF Certificate"], ["🔢 محول Binary", "🔢 Binary Converter"], ["🔍 مختبر Regex", "🔍 Regex Tester"], ["WebP (الأفضل)", "WebP (Best)"], ["بوابة AND (و)", "AND Gate"], ["بوابة OR (أو)", "OR Gate"], ["الصف / الشعبة", "Grade / Track"], ["📡 عناوين IPv4", "📡 IPv4 Addresses"], ["🗜️ ضغط Minify", "🗜️ Minify JSON"], ["🔭 بحث في ناسا", "🔭 Search NASA"], ["💻 أداة برمجية", "💻 Code Tool"], ["▶️ تشغيل الكل", "▶️ Run All"], ["✨ تنسيق JSON", "✨ Format JSON"], ["جاهز للتشغيل", "Ready to Run"], ["حالة الشبكة:", "Network Status:"], ["RTT المتصفح:", "Browser RTT:"], ["اقلب البطاقة", "Flip Card"], ["طبيعي + سطوع", "Natural + Brightness"], ["رسالة احتيال", "Phishing / Scam"], ["تبديل التيار", "Toggle Current"], ["وضع ليزر EUV", "EUV Laser Mode"], ["تشغيل الكيسة", "Power On PC"], ["مدار إهليلجي", "Elliptical Orbit"], ["سرعة الإفلات", "Escape Velocity"], ["معدّل التحقق", "Verification Rate"], ["مواقع القطع:", "Restriction Cut Sites:"], ["لون الخلفية:", "Background Color:"], ["📏 1000× قياس", "📏 1000× Benchmark"], ["🏭 كيف تُصنع؟", "🏭 How It's Made"], ["⚙️ كيف تعمل؟", "⚙️ How It Works"], ["العربية فقط", "Arabic Only"], ["تشغيل الكود", "Run Code"], ["📋 نسخ الكود", "📋 Copy Code"], ["🖼️ رفع صورة", "🖼️ Upload Image"], ["حفر وأيونات", "Etching & Ion Implantation"], ["فحص (Probe)", "Wafer Probe Testing"], ["محول Binary", "Binary Converter"], ["مختبر Regex", "Regex Tester"], ["مصر والدلتا", "Egypt & Nile Delta"], ["موجة مثلثية", "Triangle Wave"], ["تعزيز/تخفيض", "Boost/Cut"], ["🃏 بطاقات 3D", "🃏 3D Flashcards"], ["🔌 لغة 0 و 1", "🔌 Binary 0 & 1"], ["📦 فاحص JSON", "📦 JSON Validator"], ["⚡ خوارزميات", "⚡ Algorithms"], ["📄 ملف البحث", "📄 Research PDF"], ["تضاعف حقيقي", "Real Speedup"], ["خطأ Python:", "Python Error:"], ["المدخل A: 1", "Input A: 1"], ["المدخل B: 0", "Input B: 0"], ["🔓 Base64 فك", "🔓 Base64 Decode"], ["📱 هاتف مصري", "📱 Phone Numbers"], ["🌐 روابط URL", "🌐 URLs"], ["⚡ نيون داكن", "⚡ Dark Neon"], ["🧩 القطع (5)", "🧩 Parts (5)"], ["تحديث لحظي", "Live Refresh"], ["تتبع حي من", "Live Tracking from"], ["إصدار PDF:", "PDF Version:"], ["المدخل x₁:", "Input x₁:"], ["المدخل x₂:", "Input x₂:"], ["ملء الشاشة", "Fullscreen"], ["تصنيف صورة", "Classify Image"], ["الإسكندرية", "Alexandria"], ["مدار دائري", "Circular Orbit"], ["🎬 العرض 12", "🎬 12-Slide Deck"], ["📖 قاموس AI", "📖 AI Glossary"], ["مختبر تقني", "Tech Lab"], ["البكالوريا", "Pro 2027"], ["خطأ برمجي:", "JS Error:"], ["بوابة NAND", "NAND Gate"], ["التالي ⏭️", "Next ⏭️"], ["⏮️ السابق", "⏮️ Prev"], ["📋 نسخ CSS", "📋 Copy CSS"], ["100% محلي", "100% Local"], ["البيانات:", "Data:"], ["الوزن w₁:", "Weight w₁:"], ["الوزن w₂:", "Weight w₂:"], ["فاحص JSON", "JSON Validator"], ["بطاقات 3D", "3D Flashcards"], ["نسبة GC%:", "GC% Ratio:"], ["برمجتهالك", "Pro-2027"], ["جنيه مصري", "EGP"], ["🖼️ الصورة", "🖼️ Image"], ["زر تفاعلي", "Interactive Button"], ["0️⃣ رقم 0", "0️⃣ Digit 0"], ["1️⃣ رقم 1", "1️⃣ Digit 1"], ["3️⃣ رقم 3", "3️⃣ Digit 3"], ["7️⃣ رقم 7", "7️⃣ Digit 7"], ["خط العرض", "Latitude"], ["خط الطول", "Longitude"], ["الارتفاع", "Altitude"], ["تشغيل JS", "Run JS"], ["🔍 فحص حي", "🔍 Live Check"], ["التوفير:", "Savings:"], ["العنوان:", "Title:"], ["الصفحات:", "Pages:"], ["تم الحفظ", "Saved"], ["ليزر EUV", "EUV Lithography"], ["قاموس AI", "AI Glossary"], ["حذف تردد", "Notch"], ["الإضاءة:", "Illumination:"], ["أداة حية", "Live Tool"], ["خطأ SQL:", "SQL Error:"], ["غير متاح", "N/A"], ["⏸️ إيقاف", "⏸️ Pause"], ["🔥 ضغط AI", "🔥 AI Stress"], ["اضغط هنا", "Click Here"], ["مجسم 3D", "3D Model"], ["⏭️ خطوة", "⏭️ Step"], ["↺ تصفير", "↺ Reset"], ["🔄 إعادة", "🔄 Reset"], ["الجودة:", "Quality:"], ["الحالة:", "Status:"], ["الصيغة:", "Format:"], ["المنشئ:", "Creator:"], ["المحرك:", "Engine:"], ["التردد:", "Frequency:"], ["طلاء UV", "UV Photoresist Coating"], ["القاهرة", "Cairo"], ["✨ زجاجي", "✨ Glass"], ["❌ حرف X", "❌ Letter X"], ["السرعة", "Velocity"], ["تفاعلي", "Interactive"], ["معاينة", "Preview"], ["الرجوع", "Back"], ["الحجم:", "Size:"], ["الملف:", "File:"], ["الطول:", "Length:"], ["الاسم:", "Name:"], ["فك JWT", "JWT Decoder"], ["الرياض", "Riyadh"], ["الحية", "Live"], ["إغلاق", "Close"], ["📋 نسخ", "📋 Copy"], ["تكبير", "Zoom In"], ["طوكيو", "Tokyo"], ["متوقف", "Stopped"], ["🔊 نطق", "🔊 Speak"], ["إرسال", "Send"], ["لندن", "London"], ["دبي", "Dubai"], ["ج.م", "EGP"]];
+        const LABS_PHRASE_EN = [["تدور محطة الفضاء على ارتفاع ~420 كم بسرعة ~27,600 كم/س (تُكمل دورة كاملة حول الأرض كل 92 دقيقة)، وتُرسل هذه الإحداثيات الحية مباشرة من مدارها الآن.", "The International Space Station orbits at ~420 km altitude at ~27,600 km/h (completing a full orbit every 92 minutes), transmitting these live coordinates directly from orbit."], ["اسحب على المشهد لتغيير زاوية الكاميرا — كل بكسل يحسب تقاطع الأشعة والانعكاسات والظلال لحظياً على الـ GPU.", "Drag on the scene to orbit the camera — every pixel computes ray intersections, reflections, and shadows live on the GPU."], ["يستعلم مباشرة من خادم Google DNS-over-HTTPS (dns.google) لجلب عناوين الـ IP الحقيقية ومدة الـ TTL.", "Queries Google DNS-over-HTTPS (dns.google) directly for real IP records and TTL."], ["حرّك الماوس أو إصبعك فوق الحوض لضخ السرعة والصبغة وحل معادلات الضغط والدوامات لحظياً على الـ GPU.", "Move your mouse or finger over the tank to inject dye and solve Navier-Stokes vortices live on the GPU."], ["لتثبيت المنصة كتطبيق: افتح قائمة المتصفح (⋮) واختر (إضافة إلى الشاشة الرئيسية / Install App).", "To install as an app: open your browser menu (⋮) and select (Add to Home Screen / Install App)."], ["ارسم وشاهد كيف تحلّل الشبكة العصبية الصورة بالرياضيات الحقيقية (Sobel + MaxPool + Softmax)", "Draw and watch a CNN analyze pixels with real math (Sobel + MaxPool + Softmax)"], ["مدعوم فعلياً بـ Python (Pyodide WASM) + WebAssembly ثنائي + TypeScript • صور حقيقية 100%", "Powered by Real Python (Pyodide WASM) + WebAssembly + TypeScript • 100% Real Photos"], ["يقيس زمن الاستجابة الحقيقي (Real HTTP RTT) من جهازك إلى الموقع الآن بدون أي أرقام وهمية.", "Measures real HTTP RTT latency from your device with zero mock numbers."], ["🦾 محاكي الذراع الروبوتية الذكية (Inverse Kinematics 2-DOF) — انقر أو اسحب لتحريك الذراع", "🦾 Smart Robotic Arm Simulator (2-DOF IK) — Click or drag to move arm"], ["جاري إرسال طلب حقيقي عبر الإنترنت إلى خوادم Google Cloud وقياس زمن الاستجابة الفعلي...", "Sending live request to Google Cloud and measuring real RTT latency..."], ["البحث المباشر في أرشيف وكالة ناسا الرسمي (جيمس ويب، هابل، المريخ، الثقوب السوداء)", "Search the official NASA media archive (James Webb, Hubble, Mars, Black Holes)"], ["اضغط على المربعات لبناء جدران (عوائق) بين نقطة البداية الخضراء والنهاية الحمراء:", "Click cells to build obstacle walls between the green start and red goal:"], ["اختبار أداء حقيقي: معالجة محلية على جهازك (Edge) مقابل اتصال سحابي فعلي (Cloud)", "Real performance benchmark: local Edge processing vs live Cloud HTTP/TLS"], ["اضغط \"بدء اختبار الإجهاد\" لتشغيل حسابات الأعداد الأولية والمصفوفات بالتوازي على", "Click \"Start Real Stress Benchmark\" to run parallel prime & matrix workloads across"], ["اضغط أحد الزرين لقياس الزمن الفعلي بالميكرو/مللي ثانية على جهازك وشبكتك الآن.", "Click either button to benchmark real micro/millisecond latency now."], ["مختبر تصنيع الشرائح السيليكونية الحقيقي (فيديو التصنيع + Wafer Die Map + EUV)", "Real silicon chip manufacturing lab (Fab Video + Wafer Die Map + EUV)"], ["اضغط أو حرّك المؤشر داخل مساحة العمل وشاهد الذراع تحل معادلات المثلثات لحظياً", "Click or drag inside the workspace to solve 2-link inverse kinematics live"], ["خوارزمية البحث عن أقصر مسار (A* / Dijkstra) وقياس سرعة الترتيب بالميكروثانية", "A* / Dijkstra shortest-path finder & microsecond sorting benchmark"], ["🏭 مصنع أشباه الموصلات الحقيقي • فيديو التصنيع + خريطة رقاقة 300mm + صور EUV", "🏭 Real Semiconductor Fab • 300mm Wafer Map + EUV Lithography"], ["خريطة الأرض الحية بطبقات أقمار ناسا (الضوء الحقيقي + أضواء الليل + الخرائط)", "Interactive Earth map with live NASA satellite layers (True Color, Night, Map)"], ["ارفع صورة لقراءة بيانات EXIF الحقيقية (الكاميرا، التاريخ، الأبعاد، ISO)...", "Upload an image to read real EXIF metadata (Camera, Date, Dimensions, ISO)..."], ["مصفوفات وحدوية حقيقية (2×2 Complex Matrices) وإحداثيات بلوخ ثلاثية الأبعاد", "Real 2×2 complex unitary matrices & 3D Bloch sphere coordinates"], ["مختبر الشبكات والإنترنت الحقيقي (Real DNS-over-HTTPS + GeoIP + Live Ping)", "Real networking diagnostics lab (DNS-over-HTTPS + GeoIP + Live Ping)"], ["🎭 تتبع الوجه 468 نقطة بالذكاء الاصطناعي • Google MediaPipe FaceLandmarker", "🎭 468-Point AI Face Mesh • Google MediaPipe FaceLandmarker"], ["اضغط \"▶ تنفيذ SQL الحقيقي\" لتشغيل قاعدة بيانات SQLite حقيقية في المتصفح.", "Click \"▶ Run Real SQL\" to run a real in-browser SQLite database."], ["📡 مختبر الحوسبة الطرفية vs السحابة الحقيقي (Real Benchmark & Live Fetch)", "📡 Edge vs Cloud Computing Lab (Real Benchmark & Live Fetch)"], ["غرفة النظافة العالمية — اختر مرحلة من 1 إلى 5 لمشاهدة كيف تُصنع الشرائح!", "Global Cleanroom — Pick Stage 1 to 5 to see how chips are made!"], ["الكرة الأرضية 3D وبث محطة الفضاء الدولية الحية (Live Orbital Telemetry)", "3D Earth & International Space Station Live Orbital Telemetry"], ["اضغط الزر لتوليد مفتاح عشوائي 256-bit وتنفيذ التشفير الفعلي في المتصفح.", "Click the button to generate a 256-bit key and encrypt in-browser."], ["ورشة تجميع الكمبيوتر الحقيقية (ركّب القطع على الكيسة + الكابلات + BIOS)", "Interactive PC assembly workshop (CPU, GPU, RAM, cables & BIOS POST)"], ["موسوعة التكنولوجيا الحقيقية (فيديو سريع بدون تقطيع + تصوير حراري وأشعة)", "Real-world technology encyclopedia (480p stream + Thermal IR & X-Ray)"], ["الكرة الأرضية 3D الحية وبث محطة الفضاء الدولية (Live Orbital Telemetry)", "Interactive 3D Earth & International Space Station Live Orbital Telemetry"], ["مسارات الجسيمات في المجال المغناطيسي (Lorentz Force) + فيديو تصادم فعلي", "Charged particle tracks in magnetic fields (Lorentz Force) + collision video"], ["الاتصال المباشر بنماذج Google Gemini مع البحث الحي وعروض Google الرسمية", "Direct access to Google Gemini models with live Search Grounding"], ["محرك تتبع الأشعة والانعكاسات والظلال الفيزيائية بالزمن الحقيقي (60 FPS)", "Real-time physical raymarching, reflections, and soft shadows engine (60 FPS)"], ["تشغيل بايثون ومكتبة NumPy ومشاريع الذكاء الاصطناعي فعلياً داخل المتصفح", "Run real Python, NumPy, and AI scripts directly inside your browser"], ["🦾 مختبر الروبوتات الحقيقي (Interactive Inverse Kinematics + Workspace)", "🦾 Real Robotics Lab (Interactive Inverse Kinematics + Workspace)"], ["🎙️ الطيف الصوتي وتحويل الكلام لنص • Waterfall Spectrogram + Web Speech", "🎙️ Audio Spectrogram & Speech-to-Text • Waterfall FFT + Web Speech"], ["رسم شبكة الوجه الـ 468 نقطة ثلاثية الأبعاد وتحليل تعبيرات الوجه لحظياً", "Render 468 3D facial landmarks & analyze live Blendshapes expressions"], ["تفاعلي 3D مجسم + NASA/NORAD تتبع حي من • (ISS) محطة الفضاء الدولية 🛰️", "Interactive 3D Globe + Live NASA/NORAD Tracking • International Space Station (ISS) 🛰️"], ["اضغط \"▶ تشغيل Python الحقيقي\" للتنفيذ عبر محرك Pyodide WebAssembly...", "Click \"▶ Run Real Python\" to execute via Pyodide WebAssembly..."], ["🛰️ محطة الفضاء الدولية (ISS) • تتبع حي من NASA/NORAD + مجسم 3D تفاعلي", "🛰️ International Space Station (ISS) • Live NASA/NORAD + 3D Globe"], ["🧠 تصنيف الأشياء الحقيقي بالذكاء الاصطناعي • TensorFlow.js + MobileNet", "🧠 Real AI Object Classification • TensorFlow.js + MobileNet"], ["⚡ اختبار قوة المعالج متعدد الأنوية • Multi-Thread WebWorker Benchmark", "⚡ Multi-Core CPU Stress Test • WebWorker Benchmark"], ["🔎 قراءة النصوص من الصور بالذكاء الاصطناعي • Client-Side Tesseract OCR", "🔎 AI Image Text Extraction (OCR) • Client-Side Tesseract OCR"], ["🎬 الفيديوهات الرسمية: Microsoft Majorana 1 + Google Quantum AI Willow", "🎬 Official Videos: Microsoft Majorana 1 + Google Quantum AI Willow"], ["خوارزمية انتشار الخطأ العكسي الحقيقية (2 → 4 → 1) تتعلم حل مسألة XOR", "Real 2→4→1 backpropagation neural network learning the XOR boundary"], ["اختبار RegExp الفوري مع تلوين المجموعات (Groups) والاستبدال المباشر", "Instant RegExp tester with highlighted capture groups & live replace"], ["🌍 مركز التكنولوجيا الحقيقي 100% • بث سريع 480p + فلاتر حرارية وأشعة", "🌍 Real-World Tech Hub • 480p Video Stream + Thermal & X-Ray Filters"], ["تعديل أكواد الرسوميات ثلاثية الأبعاد وتشغيلها مباشرة على كرت الشاشة", "Edit 3D fragment shaders and run them live at 60 FPS on your GPU"], ["كشف مفاصل اليد الـ 21 لحظياً عبر الكاميرا باستخدام Google MediaPipe", "Detect 21 3D hand landmarks in real time via webcam using MediaPipe"], ["اختر صورة ورقة أو شاشة لاستخراج نصها محلياً بدون إرسالها لأي خادم.", "Select an image of a document or screen to extract text locally with zero server upload."], ["بث مباشر لآخر الزلازل العالمية (USGS) ومؤشر العواصف الشمسية (NOAA)", "Live feed of global earthquakes (USGS) & geomagnetic storms (NOAA)"], ["عرض وتدوير التركيب الذري ثلاثي الأبعاد لأي مركب كيميائي من PubChem", "View and rotate 3D atomic structures for any compound via PubChem"], ["اشتقاق المفاتيح PBKDF2، توقيع HMAC-SHA256، وحساب زمن الكسر الفعلي", "PBKDF2 key derivation, HMAC-SHA256 signing & real crack-time estimator"], ["إخفاء الرسائل داخل بكسلات الصور وقراءة بيانات EXIF المخفية محلياً", "Hide secret messages in image pixels & inspect hidden EXIF metadata locally"], ["محاكاة فيزياء الموائع والدوامات الحقيقية على كارت الشاشة (60 FPS)", "Real-time fluid vortices and Navier-Stokes physics on your GPU (60 FPS)"], ["🎛️ هندسة الإشارات الصوتية DSP • BiquadFilter + Frequency Response", "🎛️ Audio DSP Engineering • BiquadFilter + Frequency Response"], ["استخراج النصوص العربية والإنجليزية من أي صورة محلياً داخل المتصفح", "Extract Arabic & English text from any image locally in your browser"], ["تشريح رقم عشري 32-بت بنظام IEEE-754 (Sign | Exponent | Mantissa)", "32-Bit IEEE-754 Float Anatomy (Sign | Exponent | Mantissa)"], ["مفاتيح البتات الحقيقية، وحدة ALU المنطقية، وتشريح أرقام IEEE-754", "Interactive bit toggles, bitwise ALU operations & IEEE-754 float anatomy"], ["معادلات Shichman-Hodges الحقيقية لرسم منحنى التيار (I_D vs V_DS)", "Real Shichman-Hodges equations plotting MOSFET I_D vs V_DS curves"], ["👁️ مختبر الرؤية الحاسوبية الحية • كاميرا حقيقية + مرشح Sobel 3×3", "👁️ Live Computer Vision Lab • Real Camera + Sobel 3×3 Kernel"], ["معالجة الفيديو والصور بالذكاء الاصطناعي لحظياً (Live CV Kernels)", "Real-time AI video and image kernel processing"], ["اختبار الأداء الحقيقي للنواة الواحدة وتعدد الأنوية (Web Workers)", "Benchmark real single-core vs multi-core performance using Web Workers"], ["تنفيذ لغة التجميع (Assembly) ومراقبة السجلات والذاكرة خطوة بخطوة", "Execute Assembly instructions and inspect CPU registers & RAM step by step"], ["🖐️ تتبع اليد بالذكاء الاصطناعي • Google MediaPipe 21-Landmark 3D", "🖐️ AI Hand Tracking • Google MediaPipe 21-Landmark 3D"], ["💎 تتبع الأشعة الحقيقي على GPU • WebGL Raymarching + Soft Shadows", "💎 Real-Time GPU Raytracing • WebGL Raymarching + Soft Shadows"], ["التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI ← ML ← DL ← GenAI)", "Hierarchical Evolution of AI Technologies (AI ← ML ← DL ← GenAI)"], ["تعذر جلب البث الحي الآن — تحقق من اتصال الإنترنت ثم اضغط تحديث.", "Unable to fetch live telemetry right now — check your connection and click Refresh."], ["تنفيذ استعلامات قواعد البيانات SQL الحقيقية مباشرة داخل المتصفح", "Execute real SQL database queries directly inside your browser"], ["⚛️ مختبر الحوسبة الكمية الحقيقي (Complex Unitary Matrix Engine)", "⚛️ Real Quantum Computing Lab (Complex Unitary Matrix Engine)"], ["📶 مختبر إشارات 5G والرادار الحقيقي • معادلات الموجات المليمترية", "📶 Real 5G RF & Radar Lab • Millimeter-Wave Equations"], ["محاكاة مدارات الأقمار الصناعية وسرعة الإفلات بالفيزياء الحقيقية", "Simulate satellite orbits and escape velocity with real physics"], ["حساب البصمة الرقمية SHA-256 وعشوائية البيانات (Entropy) لأي ملف", "Compute cryptographic SHA-256 hashes & Shannon entropy for any file"], ["استعلام سجلات DNS الحقيقية وقياس زمن الاستجابة (Latency/Jitter)", "Query real DNS records and measure live latency/jitter"], ["اكتب رسالتك السرية هنا لإخفائها داخل أقل بت (LSB) في الصورة...", "Enter your secret message here to hide in the image LSB..."], ["اسم المركب بالإنجليزية (aspirin, glucose, ethanol, benzene...)", "Compound name (aspirin, glucose, ethanol, benzene...)"], ["إزاي الكمبيوتر بيفهم 0 و 1؟ (من الكهرباء إلى الذكاء الاصطناعي)", "How do computers understand 0 and 1? (From Voltage to AI)"], ["مختبر الموجات الصوتية والميكروفون الحقيقي (Oscilloscope + FFT)", "Real-time audio waveform & microphone FFT analyzer"], ["حساب مدى الرادار، الطول الموجي، وفقد المسار اللاسلكي (5G FSPL)", "Calculate radar range, wavelength & 5G free-space path loss (FSPL)"], ["توليد نغمات الهاتف (DTMF) وشفرة مورس وفك التشفير من الميكروفون", "Generate phone DTMF tones & Morse code and decode live via microphone"], ["⛓️ البلوكشين والتعدين الحقيقي • SHA-256 Proof-of-Work + Merkle", "⛓️ Real Blockchain & Mining Lab • SHA-256 Proof-of-Work"], ["ضغط الصور وتحويل صيغها محلياً مع مقارنة الحجم بالبايت قبل وبعد", "Compress images & convert formats locally with exact byte-size comparison"], ["🛰️ أقمار ناسا الصناعية الحية • NASA GIBS + OpenStreetMap + GPS", "🛰️ Live NASA Satellites • NASA GIBS + OpenStreetMap + GPS"], ["🛡️ معركة الذكاء الاصطناعي الحية: If-Else ضد التعلم الآلي (ML)", "🛡️ Live AI Battle: Rule-Based If-Else vs Machine Learning"], ["📑 تحليل ملفات PDF محلياً • Binary Stream & Metadata Forensics", "📑 Local PDF Forensics • Binary Stream & Metadata Inspector"], ["💻 محاكي المعالج الدقيق 8-bit • Assembly & Registers + RAM Hex", "💻 8-Bit Microprocessor Simulator • Assembly & Registers + RAM Hex"], ["✨ مركز Google AI & Gemini الرسمي • Search Grounding + 2.5 Pro", "✨ Official Google AI & Gemini Hub • Search Grounding + 2.5 Pro"], ["🔭 أرشيف ناسا للصور والفيديو HD • NASA Images & Video Live API", "🔭 NASA HD Image & Video Archive • NASA Images & Video Live API"], ["تطبيق مرشحات الصوت الرقمية ورسم منحنى الاستجابة الترددية (dB)", "Apply digital audio filters and plot live frequency response curves (dB)"], ["🖥️ كيسة حقيقية — اضغط على أي نقطة داخل الكيسة للتركيب أو الفك", "🖥️ Real PC Case — Click any slot inside to install or remove"], ["اسحب الكرة الأرضية بالماوس أو الإصبع لتدويرها 360° في الفضاء", "Drag the globe with mouse or finger to rotate 360° in space"], ["اختر تشغيل الكاميرا الحية أو رفع صورة لتحليل البكسلات لحظياً", "Start live camera or upload an image for real-time pixel analysis"], ["🎨 مختبر علم الألوان • WCAG Contrast + CMYK + Color-Blindness", "🎨 Color Science Lab • WCAG Contrast + CMYK + Color-Blindness"], ["🔢 مختبر البايتات و IEEE-754 • Binary + Bitwise ALU + Float32", "🔢 Binary & IEEE-754 Lab • Bitwise ALU + Float32 Anatomy"], ["📖 موسوعة الذكاء الاصطناعي والتكنولوجيا • نطق صوتي + بحث فوري", "📖 AI & Technology Encyclopedia • Voice Synthesis + Instant Search"], ["🪐 مختبر الجاذبية والمدارات الفلكية • Velocity-Verlet Physics", "🪐 Gravity & Orbital Mechanics Lab • Velocity-Verlet Physics"], ["🌤️ مختبر الطقس والأقمار الجوية الحقيقي • Open-Meteo Live API", "🌤️ Live Weather & Atmospheric Lab • Open-Meteo Live API"], ["بيانات الطقس والضغط الجوي والرياح لحظياً لأي مدينة أو لموقعك", "Real-time weather, pressure, and wind telemetry for any city or GPS"], ["أسعار العملات والبيتكوين لحظياً مقابل الجنيه المصري والدولار", "Live forex & cryptocurrency prices (BTC, ETH, USD, EUR)"], ["تتبع مفاصل اليد الـ 21 بالذكاء الاصطناعي (Google MediaPipe)", "21-Joint AI Hand Tracking (Google MediaPipe)"], ["إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة", "Abu Hammad Directorate • El-Gaafaria Secondary School"], ["🔐 مختبر الأمن السيبراني • WebCrypto PBKDF2 + HMAC + Entropy", "🔐 Cybersecurity Lab • WebCrypto PBKDF2 + HMAC + Entropy"], ["⚡ مختبر الخوارزميات • A* Shortest-Path + 10K Sort Benchmark", "⚡ Algorithms Lab • A* Shortest-Path + 10K Sort Benchmark"], ["⚛️ مصادم الهدرونات (CERN) وفيزياء الجسيمات 3D + فيديو حقيقي", "⚛️ CERN Hadron Collider & 3D Particle Physics + Real Video"], ["🕵️ التحقيق الجنائي الرقمي • LSB Steganography + EXIF Parser", "🕵️ Digital Forensics Lab • LSB Steganography + EXIF Parser"], ["فحص بنية ملفات PDF والبيانات الوصفية واستخراج النصوص محلياً", "Inspect PDF internal structure, metadata, and extract text locally"], ["تعدين الكتل الحقيقي (Mining Nonce) واكتشاف التلاعب بالسلسلة", "Mine real SHA-256 blocks (Proof-of-Work Nonce) and detect chain tampering"], ["🖼️ مختبر هندسة وضغط الصور • WebP/JPEG + Split-Screen Slider", "🖼️ Image Compression & Engineering Lab • WebP/JPEG + Split-Screen"], ["👁️ لوحة الرسم المباشر للشبكة العصبية الالتفافية (CNN 14×14)", "👁️ Live Convolutional Neural Network Drawing Pad (CNN 14×14)"], ["🔍 مختبر التعبيرات القياسية • Live Capture Groups & Replace", "🔍 Regex Lab • Live Capture Groups & Replace"], ["تحليل تسلسل الحمض النووي وترجمة الكودونات للأحماض الأمينية", "Analyze DNA sequences, transcribe mRNA, and translate amino acid codons"], ["بيانات اتصالك الحقيقية الآن (Real Connection & Public IP)", "Your Real Connection & Public IP Telemetry"], ["مصفوفة الأرقام التي يراها الكمبيوتر (0 = أسود، 1 = مضيء):", "Pixel Matrix Seen by Computer (0 = Dark, 1 = Lit):"], ["3) فك تشفير نغمات DTMF من الميكروفون بالزمن الحقيقي (FFT)", "3) Real-Time Mic DTMF Decoder (FFT)"], ["🔬 طبقات الاستخلاص الحية (Convolution + MaxPool + Softmax)", "🔬 Live Feature Extraction Layers (Convolution + MaxPool + Softmax)"], ["اكتب كود HTML أو CSS أو JavaScript وشاهد النتيجة مباشرة:", "Write HTML, CSS, or JavaScript and preview live:"], ["🐍 محرر Python 3.12 + NumPy الحقيقي (Pyodide WebAssembly)", "🐍 Real Python 3.12 + NumPy Editor (Pyodide WebAssembly)"], ["فحص وتنسيق JSON، فك توكنات JWT، وتحويل CSV/Base64 محلياً", "Inspect & format JSON, decode JWT tokens, and convert CSV/Base64 locally"], ["حاسبة تباين WCAG 2.1، محاكاة عمى الألوان، ومولد التدرجات", "WCAG 2.1 contrast calculator, color-blindness simulator & gradient generator"], ["🌐 مختبر الإنترنت الحقيقي • فحص DNS + IP + قياس Ping فعلي", "🌐 Real Internet Diagnostics Lab • DNS + GeoIP + Live Ping"], ["🔋 مختبر فيزياء أشباه الموصلات الحقيقي (MOSFET I-V Curve)", "🔋 Real Semiconductor Physics Lab (MOSFET I-V Curve)"], ["انكسار الليزر والانعكاس الكلي الداخلي في الألياف الضوئية", "Laser refraction & total internal reflection in optical fibers"], ["🛡️ مركز العتاد الفائق WebGL + التوقيع الرقمي ECDSA P-256", "🛡️ WebGL GPU Benchmark & ECDSA P-256 Digital Signature"], ["📡 شفرة مورس ونغمات الاتصال • Web Audio + Mic FFT Decoder", "📡 Morse Code & DTMF Tones • Web Audio + Mic FFT Decoder"], ["⚗️ الكيمياء والجزيئات 3D الحقيقية • PubChem NIH Live API", "⚗️ Real 3D Chemistry & Molecules • PubChem NIH Live API"], ["اختبار المعالجة الطرفية الحقيقي (Local Edge Benchmark):", "Real Local Edge Benchmark:"], ["تشفير AES-GCM 256-bit وبصمات SHA-256 / SHA-512 الحقيقية", "Real AES-GCM 256-bit encryption and SHA-256 / SHA-512 hashing"], ["فحص كرت الشاشة الحقيقي (GPU Benchmark) + التوقيع الرقمي", "Real WebGL GPU hardware audit & cryptographic ECDSA P-256 signing"], ["🔬 فاحص سلامة الملفات • SHA-256 + Shannon Entropy محلياً", "🔬 Local File Integrity Inspector • SHA-256 + Shannon Entropy"], ["🌊 ديناميكا الموائع على GPU • WebGL Navier-Stokes Solver", "🌊 GPU Fluid Dynamics • WebGL Navier-Stokes Solver"], ["⚗️ الكيمياء والجزيئات 3D الحقيقي • PubChem NIH Live API", "⚗️ Real 3D Chemistry & Molecules • PubChem NIH Live API"], ["أرشيف صور وفيديو وكالة ناسا الرسمي (James Webb / Mars)", "Official NASA Image & Video Archive (James Webb / Mars)"], ["اضغط \"فحص حي\" للاستعلام عبر Cloudflare DNS-over-HTTPS.", "Click \"Live Check\" to query via Cloudflare DNS-over-HTTPS."], ["محاكي الخلية العصبية الاصطناعية (Perceptron & Sigmoid)", "Artificial Neuron Simulator (Perceptron & Sigmoid)"], ["🔐 مختبر التشفير الكمي والرقمي • Web Crypto API الحقيقي", "🔐 Quantum & Digital Cryptography Lab • Real Web Crypto API"], ["🔦 مختبر البصريات والليزر والفايبر • قانون سنيل الحقيقي", "🔦 Optics, Laser & Fiber Lab • Real Snell's Law Physics"], ["نموذج رؤية حاسوبية حقيقي يتعرف على الأشياء داخل متصفحك", "Real neural network recognizing objects locally in your browser"], ["رسم الطيف الترددي الحراري المتحرك وتفريغ الكلام لحظياً", "Real-time thermal frequency waterfall & live speech transcription"], ["👁️ مختبر الرؤية الحاسوبية الحقيقية (Real CNN Pipeline)", "👁️ Real Computer Vision Lab (CNN Pipeline)"], ["👁️ مختبر الرؤية الحاسوبية الحقيقي (Real CNN Pipeline)", "👁️ Real Computer Vision Lab (CNN Pipeline)"], ["القاموس التفاعلي لمصطلحات AI والعتاد والأمن السيبراني", "Interactive glossary of AI, hardware, and cybersecurity terms"], ["📈 مختبر الأسواق والعملات الحقيقي • أسعار لحظية مباشرة", "📈 Live Markets & Currency Lab • Real-Time Exchange Rates"], ["🌋 مرصد الزلازل والطقس الفضائي الحي • USGS + NOAA Live", "🌋 Live Earthquake & Space Weather Monitor • USGS + NOAA"], ["🌐 فحص DNS والشبكات الحقيقي • Cloudflare DoH + Latency", "🌐 Real DNS & Network Diagnostics • Cloudflare DoH + Latency"], ["تتبع الوجه 468 نقطة + Blendshapes (Google MediaPipe)", "468-Point Face Mesh + Blendshapes (Google MediaPipe)"], ["مختبر شفرة مورس ونغمات DTMF + فك التشفير بالميكروفون", "Morse Code & DTMF Lab + Mic FFT Decoder"], ["مصنع الشرائح السيليكونية 300mm + فيديو التصنيع + EUV", "300mm Silicon Chip Fab + EUV Lithography"], ["تشهد منصة أبحاث البكالوريا 2027 بأن الطالب / الباحث:", "The Baccalaureate Research Portal 2027 certifies that student / researcher:"], ["اضغط \"اسأل Google AI\" للاتصال المباشر بنموذج Gemini.", "Click \"Ask Google AI\" to connect directly to Gemini."], ["كيف ينفذ المعالج الأوامر؟ (Fetch → Decode → Execute)", "How does a CPU execute instructions? (Fetch → Decode → Execute)"], ["🧬 شبكة عصبية حقيقية (Real Backpropagation on 2D XOR)", "🧬 Real Neural Network (Backpropagation on 2D XOR)"], ["جاهز لتحميل نموذج Google MediaPipe HandLandmarker...", "Ready to load Google MediaPipe HandLandmarker..."], ["المختبر العالمي الفائق للتكنولوجيا والهاردوير • 2027", "Super Mega Tech & Hardware Lab • 2027"], ["مختبر ضغط وهندسة الصور WebP/JPEG بالمقارنة المباشرة", "WebP/JPEG Image Compression & Comparison Lab"], ["جاري جلب عنوان الـ IP الحقيقي ومزود الخدمة (ISP)...", "Fetching real Public IP & ISP..."], ["اضغط تحميل النموذج ثم ارفع أي صورة أو افتح الكاميرا", "Click Load Model, then upload an image or open the camera"], ["اكتب أي موقع حقيقي لفحص الـ DNS والـ Ping الخاص به:", "Enter any real domain to inspect its DNS & Ping:"], ["📦 مختبر البيانات الشامل • JSON + JWT + CSV + Base64", "📦 Universal Data Lab • JSON + JWT + CSV + Base64"], ["كيف تفكر شريحة الكمبيوتر؟ (البوابات المنطقية 0 و 1)", "How does a microchip think? (0 & 1 Digital Logic Gates)"], ["عيون الشبكة العصبية: لوحة الرسم المباشر (CNN 14×14)", "Neural Vision: Live Drawing Pad (CNN 14×14)"], ["Microsoft Majorana 1 — الحوسبة الكمومية الطوبولوجية", "Microsoft Majorana 1 — Topological Quantum Computing"], ["الطائرة المسيرة (UAV) في المجالات الحربية والدفاعية", "Unmanned Aerial Vehicles (UAV) in Defense & Aerospace"], ["يتم الفحص 100% داخل متصفحك دون رفع الملف لأي خادم.", "100% local in-browser inspection with zero server upload."], ["معاينة التباين الفعلي — البكالوريا 2027 (WCAG 2.1)", "Live Contrast Preview — Baccalaureate 2027 (WCAG 2.1)"], ["⚙️ محاكي معمارية المعالج الحقيقي (Von Neumann CPU)", "⚙️ Real Von Neumann CPU Architecture Simulator"], ["اكتب أي رسالة ودرّب نموذج التعلم الآلي داخل متصفحك", "Type any message and train a live Naive Bayes ML classifier in-browser"], ["🎓 شهادة الإتمام وبطاقة البحث الرسمية (PDF / طباعة)", "🎓 Official Completion Certificate (PDF / Print)"], ["🔊 مختبر الصوت والطيف الحقيقي • Web Audio API + FFT", "🔊 Real Audio & Spectrum Lab • Web Audio API + FFT"], ["🧬 المعلوماتية الحيوية • DNA → mRNA → Protein & GC%", "🧬 Bioinformatics Lab • DNA → mRNA → Protein & GC%"], ["اضغط \"فحص حي\" لعرض سجلات الـ DNS وقياس Ping الفعلي", "Click \"Live Check\" to query DNS records and measure real Ping"], ["استخراج النصوص العربية والإنجليزية من الصور (OCR)", "Bilingual Arabic & English Image OCR Extractor"], ["خريطة أقمار ناسا الصناعية الحية (NASA GIBS + GPS)", "Live NASA Satellite Map (NASA GIBS + GPS)"], ["مركز Google AI & Gemini الرسمي (2.5 Pro + Search)", "Official Google AI & Gemini Hub (2.5 Pro + Search)"], ["مختبر الكيمياء والجزيئات 3D الحقيقي (PubChem API)", "3D Chemistry & Molecules Lab (PubChem API)"], ["مجالات التكنولوجيا الحقيقية (فيديو 480p + صور HD)", "Real-World Tech Domains (480p Video + HD)"], ["مؤشر العواصف المغناطيسية الشمسية (NOAA Kp-Index):", "Solar Geomagnetic Storm Index (NOAA Kp-Index):"], ["جاري تشغيل اختبار النواة الواحدة (Single-Core)...", "Running Single-Core benchmark..."], ["مراجعة المحاور الخمسة ببطاقات الاستذكار التفاعلية", "Review all 5 AI research pillars with interactive 3D flip cards"], ["صمّم أمراً احترافياً وتجنب هلوسة الذكاء الاصطناعي", "Craft structured prompts and prevent AI hallucinations"], ["محرك تتبع الأشعة الحقيقي GPU Raytracing (60 FPS)", "Real-Time GPU Raytracing Engine (60 FPS)"], ["مختبر معالجة الإشارات الصوتية DSP (BiquadFilter)", "Audio DSP Signal Processing Lab (BiquadFilter)"], ["اختبار إجهاد المعالج متعدد الأنوية (Web Workers)", "Multi-Core CPU Stress Benchmark (Web Workers)"], ["محاكي المعالج الدقيق 8-bit ولغة التجميع Assembly", "8-Bit Microprocessor & Assembly Simulator"], ["مختبر المعلوماتية الحيوية (DNA → mRNA → Protein)", "Bioinformatics Lab (DNA → mRNA → Protein)"], ["انقر أو اسحب بالماوس/الإصبع داخل الدائرة الزرقاء", "Click or drag inside the blue circle"], ["هكذا تسافر بيانات الإنترنت داخل الألياف الضوئية.", "This is how internet data travels through optical fibers."], ["🔍 ابحث في الأدوات (كمي، روبوت، بايثون، شهادة...)", "🔍 Search 83+ tools (Quantum, Robotics, Python, PDF...)"], ["مختبر فحص بنية ملفات PDF واستخراج النصوص محلياً", "Local PDF Structure Inspector & Text Extractor"], ["كاميرا الذكاء الاصطناعي الحية (Sobel + Thermal)", "Live AI Vision Camera (Sobel + Thermal)"], ["اضغط على البطاقة لقلبها ورؤية الإجابة النموذجية", "Click the card to flip and see the model answer"], ["توقيع HMAC-SHA256 واشتقاق PBKDF2 (100,000 دورة)", "HMAC-SHA256 Signing & PBKDF2 (100,000 iterations)"], ["🧠 مختبر هندسة الأوامر وكشف الهلوسة (Prompt Lab)", "🧠 Prompt Engineering & Hallucination Lab"], ["اضغط على الأماكن داخل الكيسة أو القائمة للتركيب", "Click slots inside the PC case or list to install"], ["فحص كرت الشاشة WebGL GPU + التوقيع ECDSA P-256", "WebGL GPU Inspector + ECDSA P-256 Signing"], ["تعبيرات الوجه الحية (Blendshapes) ستظهر هنا...", "Live facial expressions (Blendshapes) will appear here..."], ["اضغط أي زر لتوليد التردد المزدوج الحقيقي (Hz).", "Press any key to generate real dual-tone frequencies (Hz)."], ["تعذر جلب تفاصيل الـ IP العام من المزود حاليًا.", "Unable to fetch public IP details right now."], ["تعذر جلب بيانات الطقس الآن — تحقق من الإنترنت.", "Unable to fetch live weather — check internet."], ["تعذر تحميل نموذج MobileNet (تأكد من الإنترنت).", "Failed to load MobileNet model (check internet)."], ["🖥️ الكيسة الحقيقية • تركيب وفك بالصور الحقيقية", "🖥️ Real 3D PC Builder • Interactive Hardware Assembly"], ["1) لوحة نغمات الهاتف الحقيقية (DTMF Dual-Tone)", "1) Real Phone Keypad (DTMF Dual-Tone)"], ["جاهز لتحميل Google MediaPipe FaceLandmarker...", "Ready to load Google MediaPipe FaceLandmarker..."], ["📜 النشأة التاريخية والمواد الخام المصنوعة منها", "📜 Historical Origin & Raw Materials"], ["جاري جلب الأسعار الحية من البورصة العالمية...", "Fetching live market prices..."], ["الرادار والرؤية الحرارية (AESA + Thermal IR):", "AESA Radar & Thermal IR:"], ["انعكاس كلي داخلي (Total Internal Reflection)!", "Total Internal Reflection!"], ["خريطة القرار الحية (XOR 2D Decision Boundary)", "Live Decision Boundary (XOR 2D)"], ["🎨 مختبر WebGL / GLSL Shader الحي • 60 FPS GPU", "🎨 Live WebGL / GLSL Shader Lab • 60 FPS GPU"], ["✅ تم تنفيذ أوامر SQL بنجاح (بدون صفوف مرجعة).", "✅ SQL commands executed successfully (0 rows returned)."], ["مختبر الطيف الصوتي الحراري وتحويل الكلام لنص", "Thermal Audio Spectrogram & Speech-to-Text Lab"], ["مختبر ديناميكا الموائع Navier-Stokes على GPU", "GPU Navier-Stokes Fluid Dynamics Lab"], ["تشفير وفك تشفير حقيقي بمفتاح AES-GCM 256-bit", "Real AES-GCM 256-bit Encrypt & Decrypt"], ["استجابة سحابية حقيقية (Live Cloud HTTP/TLS):", "Live Cloud HTTP/TLS Response:"], ["🃏 بطاقات الاستذكار الذكية 3D • المنهج الكامل", "🃏 3D Interactive Study Flashcards • Full Curriculum"], ["🎬 فيديو: من السيليكون إلى الشريحة (480p VP9)", "🎬 Video: From Silicon to Microchip (480p VP9)"], ["لوحة الرسم المباشر للشبكة العصبية الالتفافية", "Live Convolutional Neural Network Drawing Pad"], ["مختبر إخفاء البيانات داخل الصور وقراءة EXIF", "Image Steganography & EXIF Forensics Lab"], ["مختبر الذراع الروبوتية (Inverse Kinematics)", "Robotic Arm Lab (Inverse Kinematics)"], ["النتائج ستظهر هنا مع نسبة الثقة الحقيقية...", "Results will appear here with real confidence scores..."], ["النصوص المستخرجة من تدفقات PDF ستظهر هنا...", "Extracted text from PDF streams will appear here..."], ["التوقيع الرقمي ECDSA (Elliptic Curve P-256)", "ECDSA Digital Signature (Elliptic Curve P-256)"], ["حرّك الماوس لتدوير الكيسة 3D • اضغط للتركيب", "Drag to rotate 3D PC Case • Click to install"], ["جولة تقنية في علوم الفضاء والحوسبة المتقدمة", "Technical Tour in Space Science & Advanced Computing"], ["غير متصل بالإنترنت أو تم حظر استعلام GeoIP.", "Offline or GeoIP query blocked."], ["أعظم اختراعات التكنولوجيا والذكاء الاصطناعي", "Greatest breakthroughs in technology & artificial intelligence"], ["2) إخفاء / استخراج رسالة سرية (LSB 24-bit):", "2) Hide / Extract Secret Message (LSB 24-bit):"], ["⚡ تنفيذ WebCrypto (SHA-256 + HMAC + PBKDF2)", "⚡ Run WebCrypto (SHA-256 + HMAC + PBKDF2)"], ["مختبر فحص سجلات DNS الحقيقية وقياس Latency", "Real DNS Records & Latency Diagnostics Lab"], ["مصادم الهدرونات CERN 3D + فيديو تصادم فعلي", "CERN Hadron Collider 3D + Collision Video"], ["مختبر الإنترنت والأقمار والـ GeoIP الحقيقي", "Internet, Satellites & GeoIP Lab"], ["اختر صورة لحساب التوفير الحقيقي بالبايت...", "Choose an image to compute exact byte savings..."], ["ارسم بالماوس أو الإصبع (14×14 Input Layer)", "Draw with mouse or finger (14×14 Input Layer)"], ["أصدر شهادة بحث البكالوريا 2027 باسمك فوراً", "Generate your personalized 2027 completion certificate instantly"], ["🤖 اسأل المساعد الذكي عن مستقبل التكنولوجيا", "🤖 Ask AI Assistant about the future of tech"], ["🌐 1989 — الشبكة العنكبوتية العالمية (WWW):", "🌐 1989 — World Wide Web (WWW):"], ["🧠 2017 — معمارية المحوّلات (Transformers):", "🧠 2017 — Transformers Architecture:"], ["مختبر الجاذبية والمدارات الفلكية (Verlet)", "Gravity & Orbital Mechanics Lab (Verlet)"], ["مختبر الحوسبة الطرفية vs السحابية الحقيقي", "Edge vs Cloud Computing Lab"], ["جاري تحميل محرك الخرائط الفضائية الحية...", "Loading live space mapping engine..."], ["جاري جلب البيانات الحية من USGS و NOAA...", "Fetching live USGS & NOAA telemetry..."], ["مبروك ربحت جائزة مجاناً اضغط الرابط فوراً", "Congratulations! You won a free prize, click now"], ["إعادة اختبار الرقاقة (Re-run Wafer Probe)", "Re-run Wafer Probe"], ["راسم الذبذبات والطيف الترددي الحي (60fps)", "Live 60fps Oscilloscope & FFT Spectrum"], ["اختبر هذا الأمر الآن على Cloud AI الحقيقي", "Test This Prompt Live on Cloud AI"], ["🧬 مختبرات التكنولوجيا والـ Forensics (10)", "🧬 Tech & Forensics Labs (10)"], ["محرر HTML كامل مع معاينة حية وتحميل الملف", "Full HTML5 editor with live preview & file download"], ["محرر ومُشغّل أكواد HTML / CSS / JS الفوري", "Instant HTML / CSS / JS live code editor & runner"], ["🤖 اسأل المساعد الذكي عن تفاصيل هذا المجال", "🤖 Ask AI Assistant about this domain"], ["Go in 100 Seconds — لغة الخوادم من Google", "Go in 100 Seconds — Google Server Language"], ["مختبر البلوكشين والتعدين الحقيقي SHA-256", "Real SHA-256 Blockchain & Mining Lab"], ["جاري الاتصال بقمر محطة الفضاء الدولية...", "Connecting to ISS satellite telemetry..."], ["خريطة قرص السيليكون الحي (Wafer Die Map)", "Live Silicon Wafer Die Map"], ["تجربة الألياف الضوئية (انعكاس كلي داخلي)", "Fiber Optics Experiment (Total Internal Reflection)"], ["كيف تعمل التكنولوجيا الحديثة والمعالجات؟", "How Does Modern Technology & Processors Work?"], ["تعذر الاتصال بمزود الأسعار اللحظية الآن.", "Unable to reach live market price provider."], ["🗄️ محرك SQL الحقيقي (SQLite WebAssembly)", "🗄️ Real SQL Engine (SQLite WebAssembly)"], ["2) مرسل ومستقبل شفرة مورس (650Hz + فلاش)", "2) Morse Code Transmitter & Receiver (650Hz + Flash)"], ["1️⃣ تنقية الرمل وصقل قرص السيليكون 300mm", "1️⃣ Sand Refining & 300mm Silicon Wafer Polishing"], ["2️⃣ الطلاء الضوئي (Photoresist 3000 RPM)", "2️⃣ Photoresist Spin Coating (3000 RPM)"], ["⚛️ بوابات الحوسبة الكمية (Quantum Gates)", "⚛️ Quantum Computing Gates"], ["لخّص موضوع هذا الفيديو بالعربية (Gemini)", "Summarize This Video (Gemini)"], ["مرصد الزلازل الحي USGS ومؤشر الشمس NOAA", "Live USGS Earthquake & NOAA Solar Monitor"], ["مختبر الصوت والميكروفون FFT (Web Audio)", "Live Audio & Mic FFT Lab (Web Audio)"], ["مختبر التشفير SHA-256 و AES-GCM 256-bit", "SHA-256 & AES-GCM 256-bit Crypto Lab"], ["مختبر البصريات والليزر والألياف الضوئية", "Optics, Laser & Fiber Optics Lab"], ["النص المفرغ من صوتك سيظهر هنا لحظياً...", "Your live speech transcription will appear here..."], ["أدخل كلمة سر لاختبارها أو ولّد واحدة...", "Enter a password to test or generate one..."], ["تشغيل اختبار Cloud الحقيقي (عبر الشبكة)", "Run Real Cloud Test (Network)"], ["محرر JavaScript حقيقي مع Console تفاعلي", "Real JavaScript editor with interactive console"], ["اسأل أي سؤال حول هذا المعمل أو الكود...", "Ask any question about this lab or code..."], ["4️⃣ بلازما الحفر وحقن الأيونات والترسيب", "4️⃣ Plasma Etching, Ion Implantation & Deposition"], ["5️⃣ الفحص والتغليف (460M ترانزستور/مم²)", "5️⃣ Testing & Packaging (460M Transistors/mm²)"], ["تدريب الشبكة العصبية (Backpropagation)", "Neural Network Training (Backpropagation)"], ["خريطة العالم التفصيلية (OpenStreetMap)", "Detailed World Map (OpenStreetMap)"], ["منحنى الخطأ الرياضي الحقيقي (MSE Loss)", "Real MSE Loss Curve"], ["🔌 1947 — الترانزستور وشرائح السيليكون:", "🔌 1947 — Transistor & Silicon Chips:"], ["⚛️ الحوسبة الكمية (Quantum Computing):", "⚛️ Quantum Computing:"], ["C++ in 100 Seconds — لغة الأداء الفائق", "C++ in 100 Seconds — High-Performance Language"], ["3️⃣ الطباعة بالليزر ZEISS EUV (13.5nm)", "3️⃣ ZEISS EUV Laser Lithography (13.5nm)"], ["🌐 تتبع حزمة البيانات والإنترنت الحقيقي", "🌐 Live Data Packet & Internet Tracer"], ["محرر بايثون الحقيقي (Pyodide + NumPy)", "Real Python Editor (Pyodide + NumPy)"], ["محرر SQL الحقيقي (SQLite WebAssembly)", "Real SQL Editor (SQLite WebAssembly)"], ["تحميل شبكة MobileNet العصبية الحقيقية", "Load Real MobileNet Neural Network"], ["🔬 مختبرات التكنولوجيا والهاردوير (16)", "🔬 Tech & Hardware Labs (16)"], ["🪐 الجاذبية والمدارات الفلكية (Verlet)", "🪐 Gravity & Orbits (Verlet)"], ["📝 النص المعدّل (B) لاختبار Avalanche:", "📝 Modified Text (B) for Avalanche Test:"], ["⚡ وحدات المعالجة العصبية (NPU / TPU):", "⚡ Neural Processing Units (NPU / TPU):"], ["🟦 Microsoft Majorana 1 (الشرح الكامل)", "🟦 Microsoft Majorana 1 (Full Explainer)"], ["كيف تُصنع معالجات الحاسوب بتقنية EUV؟", "How Are Computer CPUs Made with EUV?"], ["الشبكات العصبية والرؤية الحاسوبية CNN", "Neural Networks & Computer Vision CNN"], ["كيف يعمل الذكاء الفيزيائي والروبوتات؟", "How Does Physical AI & Robotics Work?"], ["البرمجة منخفضة المستوى (C & Assembly)", "Low-Level Programming (C & Assembly)"], ["🧩 القطع الحقيقية + التعريف وكيف تُصنع", "🧩 Real Parts + Definition & How It's Made"], ["بيانات التتبع الحية (wheretheiss.at)", "Live Tracking Telemetry (wheretheiss.at)"], ["مختبر إشارات 5G والرادار وفقد المسار", "5G RF Signals, Radar & Path Loss Lab"], ["ومختبرات الهاردوير والشبكات العصبية.", "and the Hardware & Neural Network Labs."], ["اختر ملف PDF من جهازك لتحليله محلياً", "Choose a PDF file from your device to analyze locally"], ["أضواء المدن ليلاً (NASA VIIRS Night)", "City Lights at Night (NASA VIIRS)"], ["تشغيل اختبار إجهاد WebGL GPU الحقيقي", "Run Real WebGL GPU Stress Test"], ["🏛️ المختبر الفائق الشامل (3D + Labs)", "🏛️ Super Mega Lab (3D + Labs)"], ["🛰️ مختبرات الذروة 3D والبث الحي (19)", "🛰️ Peak 3D & Live Labs (19)"], ["⚡ معامل التجارب الفائقة الحقيقية (5)", "⚡ Super Experiment Labs (5)"], ["🔬 مختبر تصنيف البريد (If-Else vs ML)", "🔬 Email Classifier (If-Else vs ML)"], ["محرر CSS احترافي مع معاينة حية فورية", "Professional CSS3 editor with instant live preview"], ["جولة شاملة داخل مصنع الرقائق الحديثة", "Full Tour Inside a Modern Chip Fab"], ["🔬 تبديل لصورة غرفة النظافة ZEISS EUV", "🔬 Switch to ZEISS EUV Cleanroom Photo"], ["مشاهدة فيديو مايكروسوفت على YouTube", "Watch Microsoft Video on YouTube"], ["قمر ناسا Terra (صورة فضائية حقيقية)", "NASA Terra Satellite (True Color)"], ["برنامج 2: مضاعفة القيمة (7 + 7 + 7)", "Program 2: Multiply Value (7 + 7 + 7)"], ["🤖 مساعد Gemini التفاعلي لهذا المعمل", "🤖 Interactive Gemini Lab Copilot"], ["تحويل 50 نقطة بحثية لمدرسة الجعفرية", "Transfer 50 NexusLab AI credits"], ["تشغيل الكاميرا وتتبع اليد 21-Point", "Start Camera & 21-Point Hand Tracking"], ["تشغيل اختبار Edge الحقيقي (محليًا)", "Run Real Edge Test (Local)"], ["نواة المعالجة (Convolution / LUT):", "Processing Kernel (Convolution / LUT):"], ["💻 المحررات البرمجية + VS Code (11)", "💻 Code Editors + VS Code (11)"], ["Rust in 100 Seconds — أمان الذاكرة", "Rust in 100 Seconds — Memory Safety"], ["المختبر الفائق الشامل (3D + Labs)", "Super Mega Lab (3D + Labs)"], ["جاري الاتصال بخوادم وكالة ناسا...", "Connecting to NASA servers..."], ["اختر أي ملف من جهازك لفحصه محلياً", "Choose any file from your device to inspect locally"], ["درّب ML: هذه الرسالة مزعجة (Spam)", "Train ML: Mark as Spam"], ["منحنى I_D مقابل V_DS الحقيقي (mA)", "Real I_D vs V_DS Curve (mA)"], ["تصنيف Softmax (النتيجة النهائية):", "Softmax Classification (Final Output):"], ["🛠️ المعامل البرمجية التفاعلية (7)", "🛠️ Interactive Code Labs (7)"], ["🚀 فحص DNS وقياس Ping الحقيقي الآن", "🚀 Run Live DNS & Ping Check Now"], ["كيف يعمل هذا المختبر بشكل حقيقي؟", "How Does This Lab Actually Work?"], ["🖨️ طباعة الشهادة أو حفظها كـ PDF", "🖨️ Print or Save Certificate as PDF"], ["شهادة إتمام ومراجعة البحث العلمي", "Scientific Research Completion Certificate"], ["قد أتم دراسة وتجربة محاور مشروع:", "has completed studying and testing the project:"], ["جاري جلب بيانات الأرصاد الحية...", "Fetching live weather telemetry..."], ["الاستقرار الجوي (Gimbal 3-Axis):", "3-Axis Gimbal Stabilization:"], ["درّب ML: هذه الرسالة سليمة (Ham)", "Train ML: Mark as Safe (Ham)"], ["السرعة المماسية الابتدائية (v₀):", "Initial Tangential Velocity (v₀):"], ["شدة المجال المغناطيسي (Tesla B):", "Magnetic Field Strength (Tesla B):"], ["غلاف الفايبر Cladding (n = 1.46)", "Fiber Cladding (n = 1.46)"], ["✨ مركز Google AI & Gemini الرسمي", "✨ Official Google AI & Gemini Hub"], ["⏳ جارٍ تحليل المعمل مع Gemini...", "⏳ Analyzing lab with Gemini..."], ["الاستطلاع والتتبع بالـ Edge AI:", "Edge AI Recon & Tracking:"], ["التتبع الذاتي (ActiveTrack AI):", "ActiveTrack AI:"], ["أداء النواة الواحدة (1 Thread):", "Single-Core Perf (1 Thread):"], ["تعديل وضع الكوع (Elbow Up/Down)", "Toggle Elbow Up/Down"], ["تبديل وضع الكوع (Elbow Up/Down)", "Toggle Elbow Up/Down"], ["الفيديو العلمي الخاص بهذا القسم", "Section Scientific Video"], ["📡 الحافة vs السحابة (اختبار حي)", "📡 Edge vs Cloud (Live Test)"], ["🐍 تحليل المصفوفة بـ Python WASM", "🐍 Analyze Matrix via Python WASM"], ["Genesis Block - البكالوريا 2027", "Genesis Block - NexusLab AI 2027"], ["توليد مفتاح وتوقيع والتحقق منه", "Generate Key, Sign & Verify"], ["مسجلات المعالج (CPU Registers)", "CPU Registers"], ["🤖 الذكاء الاصطناعي والتفوق (7)", "🤖 AI & Mastery Labs (7)"], ["💙 فتح Visual Studio Code (Web)", "💙 Open Visual Studio Code (Web)"], ["🧠 مختبر التعلم العميق التفاعلي", "🧠 Interactive Deep Learning Lab"], ["التعلم الآلي (Naive Bayes ML):", "Machine Learning (Naive Bayes ML):"], ["مختبر الحاسوب الكمي والبوابات", "Quantum Computer & Gates Lab"], ["مختبر ترانزستور السيليكون 2nm", "2nm Silicon Transistor Lab"], ["أهلاً بك في مختبر برمجتهالك 🚀", "Welcome to Pro-2027 Lab 🚀"], ["🟦 Majorana 1 (الإعلان الرسمي)", "🟦 Majorana 1 (Official Launch)"], ["تحليل المصفوفة بـ Python WASM", "Analyze Matrix via Python WASM"], ["— نشط الآن داخل غرفة النظافة!", "— Active Now Inside Cleanroom!"], ["تحليل الشبكات العصبية (CNN):", "CNN Neural Analysis:"], ["مواصفات جهازك الحقيقية الآن:", "Your Real Device Specs Now:"], ["عرض Visual Studio Code (Web)", "Open Visual Studio Code (Web)"], ["فتح Visual Studio Code (Web)", "Open Visual Studio Code (Web)"], ["فشل الاتصال السحابي الحقيقي!", "Live Cloud Connection Failed!"], ["🤖 مصنّف البريد (Naive Bayes)", "🤖 Email Classifier (Naive Bayes)"], ["البرمجة التقليدية (If-Else):", "Traditional Code (If-Else):"], ["🔄 إعادة إطلاق القمر الصناعي", "🔄 Relaunch Satellite"], ["درجة الحرارة (Temperature):", "Temperature:"], ["عدّل هذا الكود وجرّب بنفسك!", "Edit this code and try it yourself!"], ["تشغيل Shader على كرت الشاشة", "Run GPU Shader"], ["رسالة مخادعة (تخفي الكلمات)", "Obfuscated Scam Message"], ["تحذير: لا يوجد معجون حراري!", "Warning: No thermal paste applied!"], ["قلب الليف الضوئي (n = 1.48)", "Fiber Core (n = 1.48)"], ["📲 تثبيت المنصة كتطبيق (PWA)", "📲 Install App (PWA)"], ["🧠 الخلية العصبية Perceptron", "🧠 Perceptron Neuron Lab"], ["🚀 موسوعة الاختراعات التقنية", "🚀 Encyclopedia of Tech Inventions"], ["برنامج 1: جمع رقمين (5 + 9)", "Program 1: Add Two Numbers (5 + 9)"], ["طاقة الحواف الأفقية العليا:", "Top Horizontal Edge Energy:"], ["💿 عرض قرص السيليكون الحقيقي", "💿 Show Real Silicon Wafer"], ["معجون حراري (Thermal Paste)", "Thermal Paste"], ["النص المستخرج سيظهر هنا...", "Extracted text will appear here..."], ["تشغيل شبكة الوجه 468-Point", "Start 468-Point Face Mesh"], ["أنوية المعالج (CPU Cores):", "CPU Cores:"], ["الأنوية المنطقية المكتشفة:", "Logical Cores Detected:"], ["الأذرع الروبوتية (6-Axis):", "6-Axis Robotic Arms:"], ["بدء اختبار الإجهاد الحقيقي", "Start Real Stress Benchmark"], ["نسبة التباين (WCAG Ratio):", "WCAG Contrast Ratio:"], ["⏱️ اختبار سرعة 10,000 عنصر", "⏱️ 10,000-Item Sort Benchmark"], ["☁️ Gemini 2.5 Flash (سريع)", "☁️ Gemini 2.5 Flash (Fast)"], ["كيسة كمبيوتر حقيقية مفتوحة", "Real Open PC Case"], ["أحدث 12 زلازل عالمية اليوم", "Latest 12 Global Earthquakes Today"], ["الحي ISS مدار + مجسم 3D 🌍", "3D Globe + Live ISS Orbit 🌍"], ["المسح الليزري (LiDAR QC):", "LiDAR QC Scanning:"], ["إطلاق حزمة بروتونات جديدة", "Launch New Proton Bunch"], ["مضاعفة القيمة (7 + 7 + 7)", "Multiply Value (7 + 7 + 7)"], ["القائمة الجانبية الإضافية", "Extended Tools Drawer"], ["⚡ محرر JavaScript المستقل", "⚡ Standalone JavaScript Editor"], ["🌍 مجسم 3D + مدار ISS الحي", "🌍 3D Globe + Live ISS Orbit"], ["👑 Gemini 2.5 Pro (الأقوى)", "👑 Gemini 2.5 Pro (Pro)"], ["📊 تحليل العينة (100 طالب)", "📊 Sample Analysis (100 Students)"], ["الحي ISS مدار + 3 مجسم 🌍", "3D Globe + Live ISS Orbit 🌍"], ["إيقاف الصوت / الميكروفون", "Stop Audio / Mic"], ["مشاهدة فيديو جوجل Willow", "Watch Google Willow Video"], ["تطوير: م. محمد عماد عباس", "Developed by: Eng. Mohamed Emad Abbas"], ["زمن الاستجابة (DoH RTT):", "DoH Latency (RTT):"], ["اكتب اسمك الثلاثي هنا...", "Enter your full name here..."], ["إسقاط كرة بلوخ (x, y, z)", "Bloch Sphere Projection (x, y, z)"], ["كتلة الجرم المركزي (GM):", "Central Body Mass (GM):"], ["الزجاج البصري (n = 1.52)", "Optical Glass (n = 1.52)"], ["تشغيل نغمة اختبار مفلترة", "Play Filtered Test Tone"], ["نطاق الرؤية (Footprint):", "Visibility Footprint:"], ["🛰️ أقمار ناسا الحية GIBS", "🛰️ NASA GIBS Satellites"], ["الفيديو الخاص بهذا القسم", "Section Scientific Video"], ["📏 قياس الكيوبت (Measure)", "📏 Measure Qubit"], ["احتمال انهيار الحالة إلى", "State collapse probability to"], ["باور MSI 850W + الكابلات", "PSU: MSI 850W + Cables"], ["لتدويرها 360° في الفضاء", "to rotate it 360° in space"], ["بدء الميكروفون والتفريغ", "Start Mic & Transcription"], ["الموقع الجغرافي للشبكة:", "Network Geolocation:"], ["التقييم الهندسي لجهازك:", "Device Engineering Score:"], ["الدولار الأمريكي (USD):", "US Dollar (USD):"], ["في انتظار اختيار ملف...", "Waiting for file selection..."], ["التشفير والقفز الترددي:", "Frequency Hopping & Crypto:"], ["البث المباشر (OcuSync):", "OcuSync Live Link:"], ["ولّد مفتاح وشفّر النص A", "Generate Key & Encrypt Text A"], ["الذاكرة العشوائية (RAM)", "Random Access Memory (RAM)"], ["تمرير الترددات المنخفضة", "Low-Pass"], ["⚡ محاكي الدوائر الرقمية", "⚡ Digital Logic Gate Simulator"], ["1) اختر صورة (PNG/JPG):", "1) Choose Image (PNG/JPG):"], ["❄️ مختبر التبريد الفائق", "❄️ Cryogenic Cooling Lab"], ["🎞️ من السيليكون للشريحة", "🎞️ From Silicon to Chip"], ["⚛️ محاكاة Lorentz الحية", "⚛️ Live Lorentz Simulation"], ["🎤 تحليل الميكروفون الحي", "🎤 Live Mic Analysis"], ["طاقة الأقطار المتقاطعة:", "Cross-Diagonal Energy:"], ["إجمالي البكسلات النشطة:", "Total Active Pixels:"], ["🛰️ ISS: افتح المختبر 3D", "🛰️ ISS: Open 3D Lab"], ["تراكب 50% |0⟩ و 50% |1⟩", "50% |0⟩ & 50% |1⟩ Superposition"], ["الكلمات المطابقة حرفياً", "Exact Keyword Matches"], ["المبلغ بالدولار (USD):", "Amount (USD):"], ["تشغيل A* للمسار الأقصر", "Run A* Shortest Path"], ["دورة ساعة واحدة (Step)", "1 Clock Cycle (Step)"], ["شكل الموجة (Waveform):", "Waveform:"], ["تمرير الترددات العالية", "High-Pass"], ["افتح في المختبر الفائق", "Open in Super Mega Lab"], ["🏛️ مركز القيادة السريع", "🏛️ Quick Command Hub"], ["📚 المصادر والوسائط (4)", "📚 Resources & Media (4)"], ["🔬 فاحص الملفات SHA-256", "🔬 SHA-256 File Audit"], ["🖼️ ضغط الصور والمقارنة", "🖼️ Image Compression"], ["🖐️ تتبع اليد MediaPipe", "🖐️ MediaPipe Hand 3D"], ["🕵️ إخفاء البيانات EXIF", "🕵️ EXIF & Steganography"], ["⚡ اختبار المعالج Multi", "⚡ Multi-Core CPU Test"], ["💻 معالج Assembly 8-bit", "💻 8-Bit Assembly CPU"], ["🛡️ معركة If-Else vs ML", "🛡️ If-Else vs ML"], ["🌐 فحص الشبكة GeoIP/DNS", "🌐 GeoIP / DNS Check"], ["🏫 جدول طلاب البكالوريا", "🏫 Students Demo Table"], ["✨ اشرح المعمل والنتيجة", "✨ Explain Lab & Result"], ["الأرض من الفضاء - ناسا", "Earth from Space - NASA"], ["حاسوب كمي فائق التبريد", "Cryogenic Quantum Computer"], ["خط الطول (Longitude):", "Longitude:"], ["تجميع الكيسة الحقيقية", "Real PC Hardware Builder"], ["متصفحك لا يدعم WebGL.", "Your browser does not support WebGL."], ["الريال السعودي (SAR):", "Saudi Riyal (SAR):"], ["التوجيه الذاتي (GNC):", "Autonomous Guidance (GNC):"], ["معاينة التنسيق الحي 🎨", "Live Style Preview 🎨"], ["قدرة البث (Tx Power):", "Tx Power:"], ["🎭 شبكة الوجه 468 نقطة", "🎭 468-Point Face Mesh"], ["⛓️ بلوكشين وتعدين SHA", "⛓️ SHA-256 Blockchain"], ["🏭 تصنيع الشرائح 300mm", "🏭 300mm Chip Fab"], ["🔗 استعلام JOIN وتحليل", "🔗 JOIN & Analytics Query"], ["طبقات الاستخلاص الحية", "Live Feature Extraction Layers"], ["⚡ تركيب الكل تلقائياً", "⚡ Auto-Install All"], ["🤖 تشغيل مسار لحام آلي", "🤖 Run Auto Welding Path"], ["🔄 بوابة Pauli-X (NOT)", "🔄 Pauli-X Gate (NOT)"], ["خط العرض (Latitude):", "Latitude:"], ["الارتفاع (Altitude):", "Altitude:"], ["الكرة الأرضية 3D وبث", "3D Earth & Live"], ["العربية + الإنجليزية", "Arabic + English"], ["تشغيل Python الحقيقي", "Run Real Python"], ["درّب 250 Epoch حقيقي", "Train 250 Real Epochs"], ["📍 موقعي الحالي (GPS)", "📍 My Location (GPS)"], ["في انتظار ملف PDF...", "Waiting for PDF file..."], ["اختبار المعالج Multi", "Multi-Core CPU Test"], ["فاحص الملفات SHA-256", "SHA-256 File Inspector"], ["لون النص / الأمامية:", "Foreground / Text Color:"], ["حقائق هندسية حقيقية:", "Real Engineering Facts:"], ["📈 العملات والبيتكوين", "📈 Markets & Bitcoin"], ["⚗️ جزيئات PubChem 3D", "⚗️ PubChem 3D Molecules"], ["🎙️ الطيف والكلام لنص", "🎙️ Spectrogram & STT"], ["📶 إشارات 5G والرادار", "📶 5G RF & Radar"], ["🌐 محرر HTML5 المستقل", "🌐 Standalone HTML5 Editor"], ["📡 أشعة X-Ray / رادار", "📡 X-Ray / Radar Scan"], ["رادار سيارات (77GHz)", "Automotive Radar (77GHz)"], ["🧠 شبكة عصبية (NumPy)", "🧠 Neural Net (NumPy)"], ["حواف رأسية (Sobel V)", "Vertical Edges (Sobel V)"], ["حواف أفقية (Sobel H)", "Horizontal Edges (Sobel H)"], ["الرؤية الحاسوبية CNN", "Computer Vision CNN"], ["🌀 بوابة Hadamard (H)", "🌀 Hadamard Gate (H)"], ["كابل الألياف البحرية", "Subsea Fiber Optic Cable"], ["قمر Starlink الفضائي", "Starlink LEO Satellite"], ["محدد مصفوفة جاكوبيان", "Jacobian det(J)"], ["آلية العمل والتشغيل:", "Operating Mechanism:"], ["فيديو المدار (NASA)", "Orbit Video (NASA)"], ["محطة الفضاء الدولية", "International Space Station"], ["الكائنات (Objects):", "Objects:"], ["المسافة (Distance):", "Distance:"], ["ابحث عن أي مصطلح...", "Search any term..."], ["يعمل على GPU مباشرة", "Running Directly on GPU"], ["توليد 20 رمز CSPRNG", "Generate 20 CSPRNG Tokens"], ["بث فيديو حقيقي 480p", "Real 480p Video Stream"], ["فيديو تصنيع الشريحة", "Chip Fab Video"], ["خريطة الرقاقة 300mm", "300mm Wafer Map"], ["الألماس (n = 2.417)", "Diamond (n = 2.417)"], ["الهواء (n = 1.0003)", "Air (n = 1.0003)"], ["التردد (Frequency):", "Frequency:"], ["تشغيل الصوت الحقيقي", "Play Real Audio"], ["🎛️ مرشحات الصوت DSP", "🎛️ Audio DSP Filters"], ["🧬 تحليل DNA وبروتين", "🧬 DNA & Protein Lab"], ["🌋 زلازل USGS و NOAA", "🌋 USGS Quakes & NOAA"], ["🌐 فحص DNS و Latency", "🌐 DNS & Latency Check"], ["👁️ مرشحات CNN للصور", "👁️ CNN Vision Filters"], ["🎙️ جولة صوتية كاملة", "🎙️ Full Voice Tour"], ["🎨 محرر CSS3 المستقل", "🎨 Standalone CSS3 Editor"], ["📝 السؤال أو المهمة:", "📝 Question or Task:"], ["الموسوعة وكيف تُصنع", "Encyclopedia & How It's Made"], ["🛰️ محاكاة قمر فضائي", "🛰️ Satellite Link Sim"], ["معالج Ryzen 9 9950X", "CPU: Ryzen 9 9950X"], ["رامات DDR5 RGB 32GB", "RAM: DDR5 RGB 32GB"], ["الزقازيق / أبو حماد", "Sharkia / Abu Hammad"], ["السرعة (Velocity):", "Velocity:"], ["اسحب الكرة الأرضية", "Drag the Earth globe"], ["تشغيل الفيديو الآن", "Play Video Now"], ["الكلمات المستخرجة:", "Extracted Words:"], ["الانحياز Bias (b):", "Bias (b):"], ["الجراحة الروبوتية:", "Robotic Surgery:"], ["رسالة مدرسية سليمة", "Safe School Message"], ["اضغط لتبديل التيار", "Click to Toggle Current"], ["الشرقية / أبو حماد", "Sharkia / Abu Hammad"], ["فيديو تصادم (NASA)", "Collision Video (NASA)"], ["صور مصنع ZEISS EUV", "ZEISS EUV Fab Photos"], ["صعوبة: 000 (متوسط)", "Difficulty: 000 (Medium)"], ["زاوية السقوط (θ₁):", "Angle of Incidence (θ₁):"], ["الوسط الثاني (n₂):", "Medium 2 (n₂):"], ["🌍 مدار ISS 3D الحي", "🌍 Live 3D ISS Orbit"], ["👁️ كاميرا AI الحية", "👁️ Live AI Camera"], ["🛡️ فحص GPU و ECDSA", "🛡️ GPU & ECDSA Audit"], ["🔎 قراءة النصوص OCR", "🔎 Local Image OCR"], ["📑 تحليل PDF محلياً", "📑 Local PDF Inspector"], ["🔊 الصوت والطيف FFT", "🔊 Audio & Mic FFT"], ["🧬 تدريب شبكة عصبية", "🧬 Train Neural Net"], ["🖥️ الكيسة الحقيقية", "🖥️ 3D PC Builder"], ["🦾 الذراع الروبوتية", "🦾 Robotic Arm IK"], ["📝 النص الأصلي (A):", "📝 Original Text (A):"], ["بوابة XOR (حصرياً)", "XOR Gate (Exclusive)"], ["كيف يعمل الإنترنت؟", "How Does the Internet Work?"], ["🌊 محاكاة كابل بحري", "🌊 Subsea Cable Sim"], ["↺ إعادة للحالة |0⟩", "↺ Reset to |0⟩"], ["باور MSI 850W Gold", "PSU: MSI 850W Gold"], ["الكابلات والمعجون:", "Cables & Paste:"], ["استخراج النص الآن", "Extract Text Now"], ["تنفيذ SQL الحقيقي", "Run Real SQL"], ["⬇️ تنزيل المضغوطة", "⬇️ Download Compressed"], ["معدل التعلم (LR):", "Learning Rate (LR):"], ["النتيجة الحقيقية:", "Real Result:"], ["الصيانة التنبؤية:", "Predictive Maintenance:"], ["المعجون والكابلات", "Thermal Paste & Cables"], ["جمع رقمين (5 + 9)", "Add Two Numbers (5 + 9)"], ["تعدين وإضافة كتلة", "Mine & Add Block"], ["صعوبة: 0000 (قوي)", "Difficulty: 0000 (Hard)"], ["الوسط الأول (n₁):", "Medium 1 (n₁):"], ["الماء (n = 1.333)", "Water (n = 1.333)"], ["الزجاج (n = 1.52)", "Glass (n = 1.52)"], ["الارتفاع الحقيقي:", "Actual Altitude:"], ["برمجتهالك • أدوات", "Pro-2027 • Tools"], ["🧠 تصنيف MobileNet", "🧠 MobileNet Classifier"], ["🌤️ الطقس الحي GPS", "🌤️ Live GPS Weather"], ["🎨 محرر GLSL 60FPS", "🎨 60FPS GLSL Shader"], ["🔭 أرشيف ناسا JWST", "🔭 NASA JWST Archive"], ["💎 تتبع الأشعة GPU", "💎 GPU Raytracing"], ["🌊 موائع GPU 60FPS", "🌊 60FPS GPU Fluids"], ["📡 مورس و DTMF FFT", "📡 Morse & DTMF FFT"], ["🔐 التشفير AES/SHA", "🔐 AES/SHA Crypto Lab"], ["🔦 الليزر والفايبر", "🔦 Laser & Fiber Optics"], ["🚀 اختراعات عالمية", "🚀 Global Inventions"], ["أداء تعدد الأنوية", "Multi-Core Performance"], ["🧪 محرر الويب الحي", "🧪 Live Web Sandbox"], ["🔌 أسرار لغة الآلة", "🔌 Secrets of Machine Language"], ["🔬 الطباعة الضوئية", "🔬 EUV Lithography"], ["تجميع MaxPool 2×2", "MaxPool 2×2"], ["الكيسة والهاردوير", "PC Case & Hardware"], ["تصنيع الشرائح 2nm", "2nm Chip Fab"], ["الروبوتات الحركية", "Kinematics & Robotics"], ["قرص سيليكون حقيقي", "Real Silicon Wafer"], ["قرص NVMe Gen4 2TB", "SSD: NVMe Gen4 2TB"], ["المحور 1 • السؤال", "Paper 1 • Question"], ["المحور 2 • السؤال", "Paper 2 • Question"], ["المحور 3 • السؤال", "Paper 3 • Question"], ["المحور 4 • السؤال", "Paper 4 • Question"], ["المحور 5 • السؤال", "Paper 5 • Question"], ["جولة داخل المحطة", "Tour Inside ISS"], ["✨ اسأل Google AI", "✨ Ask Google AI"], ["أشعة X-Ray / CT:", "X-Ray / CT Imaging:"], ["تصوير حراري (IR)", "Thermal Imaging (IR)"], ["حراري Thermal IR", "Thermal IR"], ["كشف الحواف Sobel", "Sobel Edge Detection"], ["تحميل index.html", "Download index.html"], ["جولة صوتية كاملة", "Full Voice Tour"], ["صعوبة: 00 (سريع)", "Difficulty: 00 (Fast)"], ["موجة مربعة رقمية", "Digital Square Wave"], ["تشغيل فك التشفير", "Start Decoding"], ["السرعة المدارية:", "Orbital Velocity:"], ["⚛️ مصادم CERN 3D", "⚛️ CERN 3D Collider"], ["🌍 مجالات التقنية", "🌍 Tech Domains"], ["⚛️ الحاسوب الكمي", "⚛️ Quantum Computer"], ["📡 حالة البث الحي", "📡 Live Stream Status"], ["📌 أساسيات بايثون", "📌 Python Basics"], ["الإنترنت والفضاء", "Internet & Space"], ["فتح على YouTube", "Open on YouTube"], ["↺ تصفير الأوزان", "↺ Reset Weights"], ["التبريد الفائق:", "Cryogenic Cooling:"], ["رادار الارتفاع:", "Altitude Radar:"], ["تقطيع السيليكون", "Silicon Wafer Slicing"], ["رؤية ليلية Gain", "Night Vision Gain"], ["تصنيف بالكاميرا", "Classify via Camera"], ["تصنيف MobileNet", "MobileNet Classifier"], ["تحميل style.css", "Download style.css"], ["تحميل script.js", "Download script.js"], ["تحميل query.sql", "Download query.sql"], ["استخراج الرسالة", "Extract Message"], ["دورة ساعة واحدة", "1 Clock Cycle"], ["موجة جيبية نقية", "Pure Sine Wave"], ["موجة سن المنشار", "Sawtooth Wave"], ["تمرير نطاق محدد", "Band-Pass"], ["إرسال صوت + ضوء", "Transmit Audio + Light"], ["🤖 المساعد الذكي", "🤖 AI Assistant"], ["🧠 هندسة الأوامر", "🧠 Prompt Engineering"], ["🔋 ترانزستور 2nm", "🔋 2nm Transistor"], ["⚡ بوابات منطقية", "⚡ Logic Gates"], ["🔐 تشفير وباسورد", "🔐 Crypto & Password"], ["🎨 ألوان HEX/RGB", "🎨 HEX/RGB Colors"], ["خطأ في الاتصال:", "Connection Error:"], ["🔬 جلب الجزيء 3D", "🔬 Fetch 3D Molecule"], ["📧 بريد إلكتروني", "📧 Email Addresses"], ["🎭 الدور (Role):", "🎭 Role:"], ["التصنيف المتوقع", "Predicted Class"], ["كرت RTX 4090 AI", "GPU: RTX 4090 AI"], ["البطاقة 1 من 10", "Card 1 of 10"], ["تشغيل الكاميرا", "Start Camera"], ["إيقاف الكاميرا", "Stop Camera"], ["🧹 مسح المخرجات", "🧹 Clear Output"], ["📍 موقعي الحالي", "📍 My Location"], ["التراكب الكمي:", "Quantum Superposition:"], ["التشابك الكمي:", "Quantum Entanglement:"], ["شرائح السيارات", "Automotive Chips"], ["إخفاء وحفظ PNG", "Hide & Save PNG"], ["تصوير حقيقي HD", "Real HD Capture"], ["الغرفة النظيفة", "Cleanroom"], ["⚙️ معمارية CPU", "⚙️ CPU Architecture"], ["🧠 مختبر CNN 3D", "🧠 3D CNN Lab"], ["🧪 مدمج HTML/JS", "🧪 HTML/JS Sandbox"], ["💻 منصة + أدوات", "💻 Platform + Tools"], ["🔬 دقة التصنيع:", "🔬 Process Node:"], ["🏆 أكاديمي ذهبي", "🏆 Academic Gold"], ["🔐 Base64 تشفير", "🔐 Base64 Encode"], ["💿 قطر الرقاقة:", "💿 Wafer Size:"], ["🌀 مراوح Turbo:", "🌀 Turbo Fans:"], ["📘 اختر أي قطعة", "📘 Select any part"], ["الحالة الكمية:", "Quantum State:"], ["القطع المركبة:", "Parts Installed:"], ["الذاكرة (RAM):", "RAM:"], ["متصل بالإنترنت", "Online"], ["العربية (مصر)", "Arabic (Egypt)"], ["إغلاق القائمة", "Close Drawer"], ["🗑️ مسح اللوحة", "🗑️ Clear Canvas"], ["🧹 مسح الجدران", "🧹 Clear Walls"], ["🧹 تصفير الحوض", "🧹 Reset Fluid Tank"], ["ISP / الشبكة:", "ISP / Network:"], ["حجم البيانات:", "Data Size:"], ["اليورو (EUR):", "Euro (EUR):"], ["الدفع العكسي:", "Retro-Propulsion:"], ["مصانع 2nm/3nm", "2nm/3nm Fabs"], ["تحميل main.py", "Download main.py"], ["ألوان HEX/RGB", "HEX/RGB Colors"], ["تشفير وباسورد", "Crypto & Password"], ["المساعد الذكي", "AI Assistant"], ["🎓 الشهادة PDF", "🎓 PDF Certificate"], ["🔢 محول Binary", "🔢 Binary Converter"], ["🔍 مختبر Regex", "🔍 Regex Tester"], ["WebP (الأفضل)", "WebP (Best)"], ["بوابة AND (و)", "AND Gate"], ["بوابة OR (أو)", "OR Gate"], ["الصف / الشعبة", "Grade / Track"], ["📡 عناوين IPv4", "📡 IPv4 Addresses"], ["🗜️ ضغط Minify", "🗜️ Minify JSON"], ["🔭 بحث في ناسا", "🔭 Search NASA"], ["💻 أداة برمجية", "💻 Code Tool"], ["▶️ تشغيل الكل", "▶️ Run All"], ["قرب نقطة تفرد", "Near Singularity"], ["الحرارة الآن:", "Temp:"], ["✨ تنسيق JSON", "✨ Format JSON"], ["جاهز للتشغيل", "Ready to Run"], ["حالة الشبكة:", "Network Status:"], ["RTT المتصفح:", "Browser RTT:"], ["اقلب البطاقة", "Flip Card"], ["طبيعي + سطوع", "Natural + Brightness"], ["رسالة احتيال", "Phishing / Scam"], ["تبديل التيار", "Toggle Current"], ["وضع ليزر EUV", "EUV Laser Mode"], ["تشغيل الكيسة", "Power On PC"], ["مدار إهليلجي", "Elliptical Orbit"], ["سرعة الإفلات", "Escape Velocity"], ["معدّل التحقق", "Verification Rate"], ["مواقع القطع:", "Restriction Cut Sites:"], ["لون الخلفية:", "Background Color:"], ["📏 1000× قياس", "📏 1000× Benchmark"], ["🏭 كيف تُصنع؟", "🏭 How It's Made"], ["⚙️ كيف تعمل؟", "⚙️ How It Works"], ["(عمى الأحمر)", "(Red-Blind)"], ["(عمى الأخضر)", "(Green-Blind)"], ["(عمى الأزرق)", "(Blue-Blind)"], ["نوع الاتصال:", "Connection:"], ["احتمال Spam:", "Spam Prob:"], ["سرعة الرياح:", "Wind:"], ["الضغط الجوي:", "Pressure:"], ["خيوط معالجة.", "threads."], ["العربية فقط", "Arabic Only"], ["تشغيل الكود", "Run Code"], ["📋 نسخ الكود", "📋 Copy Code"], ["🖼️ رفع صورة", "🖼️ Upload Image"], ["حفر وأيونات", "Etching & Ion Implantation"], ["فحص (Probe)", "Wafer Probe Testing"], ["محول Binary", "Binary Converter"], ["مختبر Regex", "Regex Tester"], ["مصر والدلتا", "Egypt & Nile Delta"], ["موجة مثلثية", "Triangle Wave"], ["تعزيز/تخفيض", "Boost/Cut"], ["🃏 بطاقات 3D", "🃏 3D Flashcards"], ["🔌 لغة 0 و 1", "🔌 Binary 0 & 1"], ["📦 فاحص JSON", "📦 JSON Validator"], ["⚡ خوارزميات", "⚡ Algorithms"], ["📄 ملف البحث", "📄 Research PDF"], ["تضاعف حقيقي", "Real Speedup"], ["خطأ Python:", "Python Error:"], ["المدخل A: 1", "Input A: 1"], ["المدخل B: 0", "Input B: 0"], ["🔓 Base64 فك", "🔓 Base64 Decode"], ["📱 هاتف مصري", "📱 Phone Numbers"], ["🌐 روابط URL", "🌐 URLs"], ["⚡ نيون داكن", "⚡ Dark Neon"], ["🧩 القطع (5)", "🧩 Parts (5)"], ["روبوت صناعي", "Industrial Robot"], ["(ممتاز AAA)", "(AAA Excellent)"], ["كود التحقق:", "Verification ID:"], ["تحديث لحظي", "Live Refresh"], ["تتبع حي من", "Live Tracking from"], ["إصدار PDF:", "PDF Version:"], ["المدخل x₁:", "Input x₁:"], ["المدخل x₂:", "Input x₂:"], ["ملء الشاشة", "Fullscreen"], ["تصنيف صورة", "Classify Image"], ["الإسكندرية", "Alexandria"], ["مدار دائري", "Circular Orbit"], ["🎬 العرض 12", "🎬 12-Slide Deck"], ["📖 قاموس AI", "📖 AI Glossary"], ["مختبر تقني", "Tech Lab"], ["البكالوريا", "Pro 2027"], ["خطأ برمجي:", "JS Error:"], ["بوابة NAND", "NAND Gate"], ["كيف تُصنع:", "How It's Made:"], ["تحكم مثالي", "Optimal Control"], ["التقديرية:", "Estimated:"], ["التالي ⏭️", "Next ⏭️"], ["⏮️ السابق", "⏮️ Prev"], ["📋 نسخ CSS", "📋 Copy CSS"], ["100% محلي", "100% Local"], ["البيانات:", "Data:"], ["الوزن w₁:", "Weight w₁:"], ["الوزن w₂:", "Weight w₂:"], ["فاحص JSON", "JSON Validator"], ["بطاقات 3D", "3D Flashcards"], ["نسبة GC%:", "GC% Ratio:"], ["برمجتهالك", "Pro-2027"], ["جنيه مصري", "EGP"], ["🖼️ الصورة", "🖼️ Image"], ["زر تفاعلي", "Interactive Button"], ["0️⃣ رقم 0", "0️⃣ Digit 0"], ["1️⃣ رقم 1", "1️⃣ Digit 1"], ["3️⃣ رقم 3", "3️⃣ Digit 3"], ["7️⃣ رقم 7", "7️⃣ Digit 7"], ["رسم رقم 7", "Draw Digit 7"], ["رسم حرف X", "Draw Letter X"], ["🔧 فك الكل", "🔧 Remove All"], ["🔴 أوفلاين", "🔴 Offline"], ["🟢 إيقاف ⏻", "🟢 Power Off ⏻"], ["كيف يعمل:", "How It Works:"], ["كيف تعمل:", "How It Works:"], ["تم إتقان:", "Mastered:"], ["خط العرض", "Latitude"], ["خط الطول", "Longitude"], ["الارتفاع", "Altitude"], ["تشغيل JS", "Run JS"], ["🔍 فحص حي", "🔍 Live Check"], ["التوفير:", "Savings:"], ["العنوان:", "Title:"], ["الصفحات:", "Pages:"], ["تم الحفظ", "Saved"], ["ليزر EUV", "EUV Lithography"], ["قاموس AI", "AI Glossary"], ["حذف تردد", "Notch"], ["الإضاءة:", "Illumination:"], ["أداة حية", "Live Tool"], ["خطأ SQL:", "SQL Error:"], ["غير متاح", "N/A"], ["⏸️ إيقاف", "⏸️ Pause"], ["🔥 ضغط AI", "🔥 AI Stress"], ["اضغط هنا", "Click Here"], ["التعريف:", "Definition:"], ["(جيد AA)", "(AA Good)"], ["النتيجة:", "Result:"], ["آخر رصد:", "Last updated:"], ["الرطوبة:", "Humidity:"], ["التكبير:", "Zoom:"], ["مجسم 3D", "3D Model"], ["⏭️ خطوة", "⏭️ Step"], ["↺ تصفير", "↺ Reset"], ["🔄 إعادة", "🔄 Reset"], ["الجودة:", "Quality:"], ["الحالة:", "Status:"], ["الصيغة:", "Format:"], ["المنشئ:", "Creator:"], ["المحرك:", "Engine:"], ["التردد:", "Frequency:"], ["طلاء UV", "UV Photoresist Coating"], ["القاهرة", "Cairo"], ["✨ زجاجي", "✨ Glass"], ["❌ حرف X", "❌ Letter X"], ["🔊 الصوت", "🔊 Audio"], ["المركز:", "Center:"], ["السرعة", "Velocity"], ["تفاعلي", "Interactive"], ["معاينة", "Preview"], ["الرجوع", "Back"], ["الحجم:", "Size:"], ["الملف:", "File:"], ["الطول:", "Length:"], ["الاسم:", "Name:"], ["فك JWT", "JWT Decoder"], ["الرياض", "Riyadh"], ["🟢 متصل", "🟢 Online"], ["🔇 صامت", "🔇 Muted"], ["(ضعيف)", "(Fail)"], ["الحية", "Live"], ["إغلاق", "Close"], ["📋 نسخ", "📋 Copy"], ["تكبير", "Zoom In"], ["طوكيو", "Tokyo"], ["متوقف", "Stopped"], ["🔊 نطق", "🔊 Speak"], ["إرسال", "Send"], ["الصوت", "Audio"], ["سليمة", "Valid"], ["لندن", "London"], ["دبي", "Dubai"], ["ج.م", "EGP"]];
         document.querySelectorAll(".modal-box, #modalBody, #megaTechLabModal .modal-box, #jaafariaOptionalSidebar, .j-opt-drawer").forEach(box => {
             box.style.direction = "ltr";
         });
@@ -13714,7 +13780,7 @@ window.startSmartVoiceTour = async function () {
             }
         });
 
-        ["devToolBody", "jaafariaOptionalSidebar"].forEach(obsId => {
+        ["devToolBody", "jaafariaOptionalSidebar", "megaTechLabModal"].forEach(obsId => {
             const obsEl = document.getElementById(obsId);
             if (obsEl && !obsEl.dataset.enObsAttached) {
                 obsEl.dataset.enObsAttached = "1";
@@ -14015,3 +14081,690 @@ window.startSmartVoiceTour = async function () {
         }
     });
 })();
+
+// =========================================================================
+// ✨ GEMINI & CHATGPT ULTRA STUDIO UPGRADE (v10 / v133)
+// =========================================================================
+(function initProGeminiChatGptStudio() {
+    if (window.__proStudioLoaded) return;
+    window.__proStudioLoaded = true;
+
+    const FORCE_EN = false;
+    const SESSIONS_KEY = FORCE_EN ? 'nexuslab_ai_sessions_v1' : 'bac2027_ai_sessions_v1';
+    const PREFS_KEY = FORCE_EN ? 'nexuslab_ai_prefs_v1' : 'bac2027_ai_prefs_v1';
+
+    function isEn() {
+        if (FORCE_EN) return true;
+        try {
+            if (typeof isSiteEnMode === 'function') return isSiteEnMode();
+            return window.__proActiveLang === 'en' || document.documentElement.lang === 'en';
+        } catch (_) { return false; }
+    }
+
+    function t(en, ar) { return isEn() ? en : ar; }
+
+    function loadPrefs() {
+        try {
+            const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+            return {
+                model: p.model || 'gemini-2.5-flash',
+                webSearch: p.webSearch !== undefined ? Boolean(p.webSearch) : true,
+                deepThink: Boolean(p.deepThink),
+                persona: p.persona || 'general'
+            };
+        } catch (_) {
+            return { model: 'gemini-2.5-flash', webSearch: true, deepThink: false, persona: 'general' };
+        }
+    }
+    function savePrefs(p) {
+        try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (_) {}
+    }
+
+    let studioPrefs = loadPrefs();
+    let pendingTextFile = null; // { name, content, size }
+    let activeSessionId = null;
+
+    function loadSessions() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+    }
+    function saveSessions(list) {
+        try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(list.slice(0, 30))); } catch (_) {}
+    }
+
+    function syncCurrentSessionToStore() {
+        if (!Array.isArray(window.aiChatHistory) && typeof aiChatHistory === 'undefined') return;
+        const hist = (typeof aiChatHistory !== 'undefined' ? aiChatHistory : window.aiChatHistory) || [];
+        if (!hist.length) return;
+        const list = loadSessions();
+        const firstUser = hist.find(m => m && m.role === 'user');
+        const rawTitle = firstUser ? String(firstUser.text || '').replace(/\[.*?\]/g, '').trim() : t('New Chat', 'محادثة جديدة');
+        const title = (rawTitle || t('New Chat', 'محادثة جديدة')).slice(0, 42) + (rawTitle.length > 42 ? '…' : '');
+        if (!activeSessionId) activeSessionId = 's_' + Date.now();
+        const idx = list.findIndex(s => s.id === activeSessionId);
+        const entry = {
+            id: activeSessionId,
+            title,
+            updatedAt: Date.now(),
+            messages: hist.slice(-24).map(m => ({ role: m.role, text: m.text, source: m.source || '', grounds: m.grounds || null, thoughts: m.thoughts || '' }))
+        };
+        if (idx >= 0) list[idx] = entry;
+        else list.unshift(entry);
+        list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        saveSessions(list);
+        renderSessionsSidebar();
+    }
+
+    function renderSessionsSidebar(filterText) {
+        const listEl = document.getElementById('proSessionsList');
+        if (!listEl) return;
+        const q = (filterText || document.getElementById('proSessionsSearch')?.value || '').trim().toLowerCase();
+        const list = loadSessions().filter(s => !q || (s.title || '').toLowerCase().includes(q));
+        if (!list.length) {
+            listEl.innerHTML = `<div class="pro-sess-empty">${t('No saved chats yet. Start a conversation!', 'لا توجد محادثات محفوظة بعد. ابدأ بسؤال!')}</div>`;
+            return;
+        }
+        listEl.innerHTML = '';
+        list.forEach(s => {
+            const item = document.createElement('div');
+            item.className = 'pro-sess-item' + (s.id === activeSessionId ? ' active' : '');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pro-sess-title';
+            btn.textContent = s.title || t('Untitled Chat', 'محادثة');
+            btn.onclick = () => switchToSession(s.id);
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'pro-sess-del';
+            del.textContent = '✕';
+            del.title = t('Delete chat', 'حذف المحادثة');
+            del.onclick = (e) => {
+                e.stopPropagation();
+                const next = loadSessions().filter(x => x.id !== s.id);
+                saveSessions(next);
+                if (activeSessionId === s.id) {
+                    activeSessionId = null;
+                    if (typeof clearProChat === 'function') clearProChat();
+                }
+                renderSessionsSidebar();
+            };
+            item.appendChild(btn);
+            item.appendChild(del);
+            listEl.appendChild(item);
+        });
+    }
+
+    function switchToSession(sessionId) {
+        const list = loadSessions();
+        const found = list.find(s => s.id === sessionId);
+        if (!found) return;
+        activeSessionId = found.id;
+        if (typeof stopActiveAiGeneration === 'function') stopActiveAiGeneration();
+        const box = document.getElementById('aiChatMessages');
+        if (!box) return;
+        box.innerHTML = '';
+        if (typeof aiChatHistory !== 'undefined') {
+            aiChatHistory.length = 0;
+        }
+        (found.messages || []).forEach(m => {
+            if (!m || !m.text) return;
+            if (typeof aiChatHistory !== 'undefined') aiChatHistory.push({ ...m });
+            if (m.role === 'user') {
+                if (typeof appendUserMessageRow === 'function') appendUserMessageRow(m.text, null);
+            } else {
+                const { row, bubble } = createBotMessageRow();
+                bubble.innerHTML = (m.thoughts ? buildThoughtsHtml(m.thoughts) : '') +
+                    formatProBotHtml(m.text) +
+                    (m.grounds && m.grounds.length ? buildGroundsHtml(m.grounds) : '');
+                if (m.source) {
+                    const tag = document.createElement('div');
+                    tag.className = 'pro-msg-actions';
+                    tag.innerHTML = `<span class="pro-source-tag">${m.source}</span>`;
+                    bubble.appendChild(tag);
+                }
+                box.appendChild(row);
+            }
+        });
+        if (typeof saveChatHistoryToStorage === 'function') saveChatHistoryToStorage();
+        box.scrollTop = box.scrollHeight;
+        renderSessionsSidebar();
+        if (window.innerWidth < 768) {
+            document.getElementById('proChatSessionsSidebar')?.classList.remove('open');
+        }
+    }
+
+    function buildThoughtsHtml(thoughtsText) {
+        if (!thoughtsText || !thoughtsText.trim()) return '';
+        const safe = String(thoughtsText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        return `<details class="pro-think-details"><summary>💭 ${t('Thinking Process', 'عملية التفكير العميق')}</summary><div class="pro-think-body">${safe}</div></details>`;
+    }
+
+    function buildGroundsHtml(chunks) {
+        if (!Array.isArray(chunks) || !chunks.length) return '';
+        const seen = new Set();
+        const pills = [];
+        chunks.forEach(c => {
+            const uri = c?.web?.uri || c?.uri;
+            const title = c?.web?.title || c?.title || 'Source';
+            if (uri && !seen.has(uri)) {
+                seen.add(uri);
+                const safeUri = String(uri).replace(/"/g, '&quot;');
+                const safeTitle = String(title).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                pills.push(`<a class="pro-ground-pill" href="${safeUri}" target="_blank" rel="noopener noreferrer">🌐 ${safeTitle}</a>`);
+            }
+        });
+        if (!pills.length) return '';
+        return `<div class="pro-grounds-wrap"><span class="pro-grounds-label">🔍 ${t('Verified Web Sources:', 'مصادر ويب موثقة:')}</span>${pills.join('')}</div>`;
+    }
+
+    function getPersonaInstruction(persona) {
+        const en = isEn();
+        const map = {
+            general: en
+                ? 'You are NexusLab AI, a world-class assistant matching Google Gemini and ChatGPT. Answer directly, accurately, and clearly with structured Markdown headings, tables for comparisons, and complete runnable code inside ``` blocks.'
+                : 'أنت المساعد الذكي الفائق لمنصة البكالوريا 2027 بمستوى Google Gemini و ChatGPT. أجب مباشرة وبوضوح وتنظيم باستخدام عناوين Markdown وجداول المقارنة وأكواد كاملة قابلة للتشغيل داخل ```.',
+            coder: en
+                ? 'You are a Senior Staff Software Architect. Write clean, production-ready, well-commented code with edge-case handling, complexity notes, and complete runnable HTML/JS/Python examples.'
+                : 'أنت مهندس برمجيات خبير. اكتب أكواداً نظيفة واحترافية وجاهزة للتشغيل مع شرح موجز للتعقيد وحالات الحافة.',
+            tutor: en
+                ? 'You are a patient, crystal-clear Academic Tutor. Break down complex concepts step-by-step using intuitive analogies, formulas, and a quick self-check question at the end.'
+                : 'أنت معلم أكاديمي محترف. اشرح المفاهيم خطوة بخطوة بأسلوب مبسط وأمثلة واضحة واختم بسؤال سريع للفهم.',
+            researcher: en
+                ? 'You are a Deep Research Analyst. Provide thorough, evidence-based synthesis, highlight trade-offs, cite key mechanisms, and avoid unverified claims.'
+                : 'أنت باحث علمي متعمق. قدّم تحليلاً دقيقاً مدعوماً بالأدلة والمقارنات مع توضيح المزايا والقيود.',
+            concise: en
+                ? 'Be ultra-concise and high-signal. Give the exact answer in tight bullet points or a single short paragraph with zero fluff.'
+                : 'كن مختصراً للغاية ومركزاً. أعطِ الإجابة المباشرة في نقاط سريعة أو فقرة موجزة بدون إطالة.'
+        };
+        return map[persona] || map.general;
+    }
+
+    // Canvas Live Preview Modal for HTML/JS/SVG code blocks
+    window.openProCodeCanvas = function(btn) {
+        const wrap = btn?.closest('.pro-code-wrap');
+        const code = wrap?.querySelector('code')?.textContent || '';
+        const lang = (wrap?.querySelector('.pro-code-head span')?.textContent || 'HTML').toLowerCase();
+        if (!code) return;
+
+        let htmlDoc = code;
+        if (lang.includes('svg')) {
+            htmlDoc = `<!DOCTYPE html><html><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#0f172a;">${code}</body></html>`;
+        } else if (lang.includes('javascript') || lang === 'js') {
+            htmlDoc = `<!DOCTYPE html><html><body style="font-family:system-ui;padding:16px;background:#0f172a;color:#e2e8f0;"><pre id="out"></pre><script>const log=(...a)=>{document.getElementById('out').textContent+=a.join(' ')+'\\n';};console.log=log;try{${code}}catch(e){log('Error: '+e.message);}<\/script></body></html>`;
+        } else if (!/<html/i.test(code) && !/<!doctype/i.test(code)) {
+            htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:18px;background:#f8fafc;color:#0f172a;}</style></head><body>${code}</body></html>`;
+        }
+
+        let modal = document.getElementById('proCanvasModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'proCanvasModal';
+            modal.className = 'pro-canvas-modal';
+            modal.innerHTML = `
+                <div class="pro-canvas-card">
+                    <div class="pro-canvas-head">
+                        <span>✨ ${t('Interactive Code Canvas', 'معاينة الكود التفاعلية (Canvas)')}</span>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" id="proCanvasDownloadBtn" class="pro-tool-btn">⬇️ ${t('Download HTML', 'تحميل HTML')}</button>
+                            <button type="button" onclick="document.getElementById('proCanvasModal').classList.remove('open')" class="pro-tool-btn" style="background:#ef4444;color:#fff;border-color:#ef4444;">✕</button>
+                        </div>
+                    </div>
+                    <iframe id="proCanvasFrame" sandbox="allow-scripts allow-forms" class="pro-canvas-frame"></iframe>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        const frame = document.getElementById('proCanvasFrame');
+        if (frame) frame.srcdoc = htmlDoc;
+        const dlBtn = document.getElementById('proCanvasDownloadBtn');
+        if (dlBtn) {
+            dlBtn.onclick = () => {
+                const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'nexuslab-canvas.html';
+                a.click();
+                URL.revokeObjectURL(a.href);
+            };
+        }
+        modal.classList.add('open');
+    };
+
+    window.launchAiStudioFullscreen = function(initialPrompt) {
+        if (typeof injectProChatbotUI === 'function') injectProChatbotUI();
+        const win = document.getElementById('aiChatWindow');
+        if (win) {
+            win.classList.add('open');
+            win.classList.add('pro-fullscreen');
+            document.getElementById('proChatSessionsSidebar')?.classList.add('open');
+        }
+        if (initialPrompt && typeof askBot === 'function') {
+            askBot(initialPrompt);
+        } else {
+            document.getElementById('botInput')?.focus();
+        }
+    };
+
+    function injectStudioStyles() {
+        if (document.getElementById('proGeminiStudioCss')) return;
+        const st = document.createElement('style');
+        st.id = 'proGeminiStudioCss';
+        st.textContent = `
+            .ai-chat-window { display: none; flex-direction: column; }
+            .ai-chat-window.open { display: flex; }
+            .ai-chat-window.pro-fullscreen {
+                position: fixed !important; inset: 10px !important; width: auto !important;
+                height: auto !important; max-width: none !important; max-height: none !important;
+                z-index: 99999 !important; border-radius: 18px !important;
+                box-shadow: 0 25px 70px rgba(2, 6, 23, 0.75) !important;
+            }
+            .pro-studio-body {
+                display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative;
+            }
+            .pro-sessions-sidebar {
+                width: 0; overflow: hidden; border-inline-end: 0 solid var(--border);
+                background: rgba(15, 23, 42, 0.04); display: flex; flex-direction: column;
+                transition: width 0.22s ease; flex-shrink: 0;
+            }
+            .pro-sessions-sidebar.open {
+                width: 245px; border-inline-end-width: 1px; padding: 10px; gap: 8px;
+            }
+            @media (max-width: 720px) {
+                .pro-sessions-sidebar.open {
+                    position: absolute; inset: 0 auto 0 0; z-index: 20; width: 250px;
+                    background: var(--bg-card, #0f172a); box-shadow: 8px 0 30px rgba(0,0,0,0.4);
+                }
+            }
+            .pro-new-chat-btn {
+                width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--primary);
+                background: rgba(37, 99, 235, 0.1); color: var(--primary); font-weight: 800;
+                font-size: 0.8rem; cursor: pointer; font-family: inherit; text-align: center;
+            }
+            .pro-new-chat-btn:hover { background: var(--primary); color: #fff; }
+            .pro-sess-search {
+                width: 100%; box-sizing: border-box; padding: 6px 9px; border-radius: 8px;
+                border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main);
+                font-size: 0.76rem; font-family: inherit;
+            }
+            .pro-persona-select, .pro-model-select {
+                padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+                background: var(--bg-card); color: var(--text-main); font-size: 0.74rem;
+                font-weight: 700; font-family: inherit; cursor: pointer; max-width: 175px;
+            }
+            .pro-sessions-list {
+                flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+            }
+            .pro-sess-empty { font-size: 0.74rem; color: var(--text-muted); text-align: center; padding: 14px 6px; }
+            .pro-sess-item {
+                display: flex; align-items: center; gap: 4px; border-radius: 8px;
+                padding: 4px 6px; border: 1px solid transparent; transition: 0.15s;
+            }
+            .pro-sess-item:hover, .pro-sess-item.active {
+                background: rgba(37, 99, 235, 0.12); border-color: rgba(56, 189, 248, 0.35);
+            }
+            .pro-sess-title {
+                flex: 1; background: none; border: none; color: var(--text-main); text-align: start;
+                font-size: 0.75rem; font-weight: 600; cursor: pointer; overflow: hidden;
+                text-overflow: ellipsis; white-space: nowrap; font-family: inherit; padding: 3px 2px;
+            }
+            .pro-sess-del {
+                background: none; border: none; color: var(--text-muted); cursor: pointer;
+                font-size: 0.72rem; padding: 2px 5px; border-radius: 5px;
+            }
+            .pro-sess-del:hover { color: #ef4444; background: rgba(239,68,68,0.12); }
+            .pro-studio-main {
+                flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+            }
+            .pro-studio-main .ai-chat-messages { flex: 1; min-height: 0; }
+            .pro-toggle-pill {
+                display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+                border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card);
+                color: var(--text-muted); font-size: 0.71rem; font-weight: 700; cursor: pointer;
+                font-family: inherit; transition: 0.15s;
+            }
+            .pro-toggle-pill.active {
+                background: rgba(16, 185, 129, 0.16); color: #10b981; border-color: #10b981;
+            }
+            .pro-toggle-pill.think-active {
+                background: rgba(168, 85, 247, 0.18); color: #a855f7; border-color: #a855f7;
+            }
+            .pro-think-details {
+                margin-bottom: 8px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.35);
+                background: rgba(168, 85, 247, 0.08); padding: 6px 10px; font-size: 0.78rem;
+            }
+            .pro-think-details summary { cursor: pointer; font-weight: 800; color: #c084fc; }
+            .pro-think-body { margin-top: 6px; color: var(--text-muted); line-height: 1.5; max-height: 200px; overflow-y: auto; }
+            .pro-grounds-wrap {
+                display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px;
+                padding-top: 6px; border-top: 1px dashed rgba(56, 189, 248, 0.3);
+            }
+            .pro-grounds-label { font-size: 0.71rem; font-weight: 800; color: #38bdf8; }
+            .pro-ground-pill {
+                font-size: 0.7rem; padding: 2px 8px; border-radius: 999px;
+                background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+                color: #38bdf8; text-decoration: none; font-weight: 700; max-width: 190px;
+                overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            }
+            .pro-ground-pill:hover { background: #0284c7; color: #fff; }
+            .pro-canvas-modal {
+                position: fixed; inset: 0; z-index: 100005; background: rgba(2, 6, 23, 0.8);
+                display: none; align-items: center; justify-content: center; padding: 16px;
+            }
+            .pro-canvas-modal.open { display: flex; }
+            .pro-canvas-card {
+                width: min(1050px, 96vw); height: min(82vh, 760px); background: #0f172a;
+                border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 16px;
+                display: flex; flex-direction: column; overflow: hidden;
+            }
+            .pro-canvas-head {
+                display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+                background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.86rem;
+            }
+            .pro-canvas-frame { flex: 1; width: 100%; border: none; background: #fff; }
+            textarea#botInput {
+                flex: 1; resize: none; min-height: 38px; max-height: 120px; line-height: 1.4;
+                padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+                background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: 0.85rem;
+            }
+            .pro-file-pill {
+                display: none; align-items: center; justify-content: space-between; gap: 8px;
+                padding: 6px 12px; background: rgba(16, 185, 129, 0.1); border-top: 1px solid var(--border);
+                font-size: 0.76rem; font-weight: 700; color: #10b981;
+            }
+            .pro-file-pill.show { display: flex; }
+            .pro-studio-launch-btn {
+                background: linear-gradient(135deg, #2563eb, #9333ea); color: #fff; border: none;
+                border-radius: 999px; padding: 6px 14px; font-size: 0.78rem; font-weight: 800;
+                cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+                box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); transition: transform 0.15s;
+            }
+            .pro-studio-launch-btn:hover { transform: translateY(-1px); }
+        `;
+        document.head.appendChild(st);
+    }
+
+    // Wrap formatProBotHtml to add Live Preview button on HTML/SVG/JS code blocks
+    const origFormat = window.formatProBotHtml;
+    if (typeof origFormat === 'function') {
+        window.formatProBotHtml = function(text) {
+            let html = origFormat(text);
+            html = html.replace(
+                /(<div class="pro-code-head"><span>(HTML|HTM|SVG|JAVASCRIPT|JS)<\/span>)(<button type="button" class="pro-code-copy")/gi,
+                `$1<div style="display:flex;gap:5px;"><button type="button" class="pro-code-copy" style="background:rgba(56,189,248,0.22);color:#38bdf8;" onclick="openProCodeCanvas(this)">✨ ${t('Live Preview', 'معاينة حية')}</button>$3`
+            );
+            // Close the extra div before </div> of pro-code-head
+            html = html.replace(
+                /(openProCodeCanvas\(this\)[\s\S]*?<button type="button" class="pro-code-copy"[^>]*>.*?<\/button>)(<\/div>)/gi,
+                '$1</div>$2'
+            );
+            return html;
+        };
+    }
+
+    // Upgrade buildDirectGeminiPayload to support Google Search Grounding + Thinking Mode
+    const origBuildPayload = window.buildDirectGeminiPayload;
+    if (typeof origBuildPayload === 'function') {
+        window.buildDirectGeminiPayload = function(messages) {
+            const payload = origBuildPayload(messages);
+            if (!payload.generationConfig) payload.generationConfig = {};
+            if (studioPrefs.deepThink) {
+                payload.generationConfig.thinkingConfig = { thinkingBudget: 2048, includeThoughts: true };
+            } else {
+                payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+            }
+            if (studioPrefs.webSearch) {
+                payload.tools = [{ google_search: {} }];
+            }
+            return payload;
+        };
+    }
+
+    // Upgrade injectProChatbotUI to build the Split-Pane Gemini/ChatGPT Studio
+    const origInject = window.injectProChatbotUI;
+    window.injectProChatbotUI = function() {
+        injectStudioStyles();
+        if (typeof origInject === 'function') origInject();
+
+        const win = document.getElementById('aiChatWindow');
+        if (!win || win.dataset.proStudioUpgraded === '1') return;
+        win.dataset.proStudioUpgraded = '1';
+
+        const toolbar = document.getElementById('proAiToolbar');
+        if (toolbar) {
+            toolbar.style.flexWrap = 'wrap';
+            toolbar.innerHTML = `
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="pro-tool-btn" id="proToggleSidebarBtn" title="${t('Chat History', 'سجل المحادثات')}">☰</button>
+                    <select id="proModelSelect" class="pro-model-select" title="${t('Select AI Model', 'اختر نموذج الذكاء الاصطناعي')}">
+                        <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash</option>
+                        <option value="gemini-2.5-pro">🧠 Gemini 2.5 Pro</option>
+                        <option value="gemini-2.5-flash-lite">🪶 Gemini 2.5 Lite</option>
+                        <option value="auto">🌐 ${t('Auto / Cloud Race', 'تلقائي متعدد السيرفرات')}</option>
+                    </select>
+                    <button type="button" id="proWebSearchToggle" class="pro-toggle-pill ${studioPrefs.webSearch ? 'active' : ''}" title="${t('Ground answers with live Google Search', 'تفعيل البحث الحي في جوجل')}">🌐 ${t('Web', 'بحث حي')}</button>
+                    <button type="button" id="proThinkToggle" class="pro-toggle-pill ${studioPrefs.deepThink ? 'think-active' : ''}" title="${t('Enable Deep Thinking Mode', 'تفعيل التفكير العميق')}">🧠 ${t('Think', 'تفكير')}</button>
+                </div>
+                <div class="pro-ai-tools-btns">
+                    <button type="button" class="pro-tool-btn" onclick="clearProChat(); activeSessionId=null;" title="${t('New Chat', 'محادثة جديدة')}">➕</button>
+                    <button type="button" class="pro-tool-btn" onclick="toggleChatFullscreen()" title="${t('Fullscreen Studio', 'ملء الشاشة')}">⛶</button>
+                    <button type="button" class="pro-tool-btn" onclick="toggleProSettingsDrawer()" title="${t('Settings', 'الإعدادات')}">⚙️</button>
+                </div>
+            `;
+
+            const modelSel = document.getElementById('proModelSelect');
+            if (modelSel) {
+                modelSel.value = studioPrefs.model;
+                modelSel.onchange = () => {
+                    studioPrefs.model = modelSel.value;
+                    savePrefs(studioPrefs);
+                };
+            }
+            const webBtn = document.getElementById('proWebSearchToggle');
+            if (webBtn) {
+                webBtn.onclick = () => {
+                    studioPrefs.webSearch = !studioPrefs.webSearch;
+                    webBtn.classList.toggle('active', studioPrefs.webSearch);
+                    savePrefs(studioPrefs);
+                };
+            }
+            const thinkBtn = document.getElementById('proThinkToggle');
+            if (thinkBtn) {
+                thinkBtn.onclick = () => {
+                    studioPrefs.deepThink = !studioPrefs.deepThink;
+                    thinkBtn.classList.toggle('think-active', studioPrefs.deepThink);
+                    savePrefs(studioPrefs);
+                };
+            }
+        }
+
+        // Wrap messages + composer inside split-pane .pro-studio-body
+        const messagesBox = document.getElementById('aiChatMessages');
+        const quickChips = win.querySelector('.ai-quick-chips');
+        const imgBar = document.getElementById('proChatImgPreviewBar');
+        const inputRow = win.querySelector('.ai-chat-input');
+        if (messagesBox && !document.getElementById('proStudioBody')) {
+            const bodyWrap = document.createElement('div');
+            bodyWrap.id = 'proStudioBody';
+            bodyWrap.className = 'pro-studio-body';
+
+            const sidebar = document.createElement('aside');
+            sidebar.id = 'proChatSessionsSidebar';
+            sidebar.className = 'pro-sessions-sidebar';
+            sidebar.innerHTML = `
+                <button type="button" id="proNewChatSideBtn" class="pro-new-chat-btn">＋ ${t('New Chat', 'محادثة جديدة')}</button>
+                <select id="proPersonaSelect" class="pro-persona-select" style="max-width:100%;width:100%;" title="${t('AI Persona', 'شخصية المساعد')}">
+                    <option value="general">✨ ${t('General Assistant', 'مساعد عام شامل')}</option>
+                    <option value="coder">💻 ${t('Senior Code Architect', 'مهندس برمجيات محترف')}</option>
+                    <option value="tutor">🎓 ${t('Academic Tutor', 'معلم أكاديمي')}</option>
+                    <option value="researcher">🔬 ${t('Deep Researcher', 'باحث علمي متعمق')}</option>
+                    <option value="concise">⚡ ${t('Concise Pro', 'مختصر ومركز')}</option>
+                </select>
+                <input type="search" id="proSessionsSearch" class="pro-sess-search" placeholder="🔍 ${t('Search chats...', 'ابحث في المحادثات...')}">
+                <div id="proSessionsList" class="pro-sessions-list"></div>
+            `;
+
+            const mainPane = document.createElement('div');
+            mainPane.className = 'pro-studio-main';
+
+            win.insertBefore(bodyWrap, messagesBox);
+            bodyWrap.appendChild(sidebar);
+            bodyWrap.appendChild(mainPane);
+
+            mainPane.appendChild(messagesBox);
+            if (quickChips) mainPane.appendChild(quickChips);
+            if (imgBar) mainPane.appendChild(imgBar);
+
+            // File attachment preview bar
+            const filePill = document.createElement('div');
+            filePill.id = 'proFilePillBar';
+            filePill.className = 'pro-file-pill';
+            filePill.innerHTML = `
+                <span id="proFilePillName">📄 file.txt</span>
+                <button type="button" id="proFilePillClear" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:2px 7px;cursor:pointer;font-weight:700;">✕</button>
+            `;
+            mainPane.appendChild(filePill);
+
+            if (inputRow) mainPane.appendChild(inputRow);
+
+            document.getElementById('proToggleSidebarBtn')?.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+                renderSessionsSidebar();
+            });
+            document.getElementById('proNewChatSideBtn')?.addEventListener('click', () => {
+                activeSessionId = null;
+                if (typeof clearProChat === 'function') clearProChat();
+                renderSessionsSidebar();
+            });
+            const pSel = document.getElementById('proPersonaSelect');
+            if (pSel) {
+                pSel.value = studioPrefs.persona;
+                pSel.onchange = () => {
+                    studioPrefs.persona = pSel.value;
+                    savePrefs(studioPrefs);
+                };
+            }
+            document.getElementById('proSessionsSearch')?.addEventListener('input', (e) => {
+                renderSessionsSidebar(e.target.value);
+            });
+            document.getElementById('proFilePillClear')?.addEventListener('click', () => {
+                pendingTextFile = null;
+                filePill.classList.remove('show');
+            });
+            renderSessionsSidebar();
+        }
+
+        // Upgrade input#botInput -> auto-expanding textarea#botInput + File Attach button
+        const oldInp = document.getElementById('botInput');
+        if (oldInp && oldInp.tagName === 'INPUT') {
+            const ta = document.createElement('textarea');
+            ta.id = 'botInput';
+            ta.rows = 1;
+            ta.placeholder = t('Message Gemini / ChatGPT Studio... (Shift+Enter for new line)', 'اكتب سؤالك هنا... (Shift+Enter لسطر جديد)');
+            ta.addEventListener('input', () => {
+                ta.style.height = 'auto';
+                ta.style.height = Math.min(120, ta.scrollHeight) + 'px';
+            });
+            ta.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (typeof sendBotMessage === 'function') sendBotMessage();
+                }
+            });
+            ta.addEventListener('paste', (e) => {
+                const items = e.clipboardData?.items;
+                if (!items) return;
+                for (const it of items) {
+                    if (it.type && it.type.startsWith('image/')) {
+                        const file = it.getAsFile();
+                        if (file && typeof processExternalChatImageFile === 'function') processExternalChatImageFile(file);
+                        break;
+                    }
+                }
+            });
+            oldInp.replaceWith(ta);
+
+            // Add text/code file attachment button
+            const wrap = ta.parentElement;
+            if (wrap && !document.getElementById('proCodeFileBtn')) {
+                const fileInp = document.createElement('input');
+                fileInp.type = 'file';
+                fileInp.id = 'proCodeFileInput';
+                fileInp.accept = '.txt,.md,.csv,.json,.py,.js,.ts,.html,.css,.sql,.xml,.yaml,.yml';
+                fileInp.style.display = 'none';
+                fileInp.onchange = (ev) => {
+                    const f = ev.target?.files?.[0];
+                    if (!f) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        pendingTextFile = {
+                            name: f.name,
+                            content: String(reader.result || '').slice(0, 24000)
+                        };
+                        const pill = document.getElementById('proFilePillBar');
+                        const lbl = document.getElementById('proFilePillName');
+                        if (lbl) lbl.textContent = `📄 ${f.name} (${Math.ceil(f.size / 1024)} KB)`;
+                        if (pill) pill.classList.add('show');
+                    };
+                    reader.readAsText(f);
+                    ev.target.value = '';
+                };
+                wrap.appendChild(fileInp);
+
+                const fBtn = document.createElement('button');
+                fBtn.type = 'button';
+                fBtn.id = 'proCodeFileBtn';
+                fBtn.className = 'pro-img-btn';
+                fBtn.title = t('Attach code or text file (.py, .js, .txt, .csv, .json)', 'إرفاق ملف نصي أو برمجي');
+                fBtn.textContent = '📎';
+                fBtn.onclick = () => fileInp.click();
+                wrap.insertBefore(fBtn, ta);
+            }
+        }
+    };
+
+    // Hook finalizeBotMessageActions to save multi-session history
+    const origFinalize = window.finalizeBotMessageActions;
+    if (typeof origFinalize === 'function') {
+        window.finalizeBotMessageActions = function(botDiv, fullText, sourceLabel, question) {
+            origFinalize(botDiv, fullText, sourceLabel, question);
+            syncCurrentSessionToStore();
+        };
+    }
+
+    // Hook sendBotMessage to attach pendingTextFile if present
+    const origSend = window.sendBotMessage;
+    window.sendBotMessage = function() {
+        const inp = document.getElementById('botInput');
+        if (pendingTextFile && inp) {
+            const userTxt = inp.value.trim() || t('Analyze this attached file:', 'حلل هذا الملف المرفق:');
+            inp.value = `${userTxt}\n\n\`\`\`${pendingTextFile.name}\n${pendingTextFile.content}\n\`\`\``;
+            pendingTextFile = null;
+            document.getElementById('proFilePillBar')?.classList.remove('show');
+        }
+        if (typeof origSend === 'function') origSend();
+        if (inp && inp.tagName === 'TEXTAREA') inp.style.height = 'auto';
+    };
+
+    // Inject "✨ AI Studio" launch button in hero spotlight bar if present
+    function attachHeroStudioBtn() {
+        const form = document.querySelector('.gemini-spotlight-bar');
+        if (!form || document.getElementById('proHeroStudioBtn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'proHeroStudioBtn';
+        btn.className = 'pro-studio-launch-btn';
+        btn.textContent = t('✨ AI Studio', '✨ استوديو AI');
+        btn.onclick = () => window.launchAiStudioFullscreen();
+        form.appendChild(btn);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attachHeroStudioBtn);
+    } else {
+        attachHeroStudioBtn();
+    }
+})();
+
