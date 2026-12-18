@@ -12,7 +12,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 // المشروع الثالث: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI) | تطوير: المبرمج محمد عماد عباس
 // =========================================================================
 const API_PANEL_PASSCODE = "Mohmmed@2030#.";
-const AI_PROXY_URL = ""; // ضع رابط Cloudflare Worker هنا لتشغيل OpenAI/Gemini بأمان بدون كشف المفتاح
+const AI_PROXY_URL = "https://nexuslab-ai.mohammedtealp8.workers.dev"; // ضع رابط Cloudflare Worker هنا لتشغيل OpenAI/Gemini بأمان بدون كشف المفتاح
 const HOSTINGER_AFFILIATE_URL = "https://www.hostinger.com"; // استبدله برابط الإحالة الخاص بك فور قبول Hostinger Affiliate
 const USER_OPENAI_KEY_STORAGE = "custom_openai_key_2027";
 const _K_CHUNKS = [65, 111, 65, 85, 86, 100, 121, 48, 67, 111, 100, 116, 106, 115, 53, 99, 67, 57, 103, 79, 80, 103, 68, 106, 116, 99, 86, 66, 100, 111, 71, 85, 102, 49, 76, 48, 48, 88, 78, 81, 112, 71, 80, 76, 54, 78, 82, 56, 98, 65, 46, 81, 65];
@@ -1503,7 +1503,7 @@ function saveProApiKey() {
     if (val.length > 15) {
         try { localStorage.setItem(USER_OPENAI_KEY_STORAGE, val); } catch (_) {}
         document.getElementById('proApiPanel').classList.remove('open');
-        appendSystemNotice('✅ تم تفعيل مفتاح OpenAI API الشخصي بنجاح وتم قفل اللوحة!');
+        appendSystemNotice('✅ تم حفظ وتفعيل مفتاح API الشخصي بنجاح وتم قفل اللوحة!');
     } else if (!val) {
         try { localStorage.removeItem(USER_OPENAI_KEY_STORAGE); } catch (_) {}
         document.getElementById('proApiPanel').classList.remove('open');
@@ -2398,7 +2398,7 @@ async function askBot(question, imageAttachment) {
         .slice(-7, -1)
         .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text }));
 
-    const systemPrompt =
+    let systemPrompt =
         'أنت المساعد البحثي الذكي السريع للمشروع الثالث "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي: AI, ML, DL, GenAI" (2026-2027) بمدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية - الصف الثاني البكالوريا). ' +
         'قائد الفريق ومطور المنصة: المبرمج محمد عماد عباس (01055212909 - المحور الأول: مفهوم الذكاء الاصطناعي وتصنيف البريد المزعج بالبرمجة التقليدية). ' +
         'الأعضاء: المبرمج فوزي حسين (المحور الثاني: التعلم الآلي وتدريب نموذج تصنيف البريد المزعج وجودة البيانات المسماة)، ' +
@@ -2430,10 +2430,11 @@ async function askBot(question, imageAttachment) {
     activeAiAbortController = new AbortController();
     const timeoutId = setTimeout(() => {
         if (activeAiAbortController) activeAiAbortController.abort();
-    }, imageAttachment ? 55000 : 45000);
+    }, imageAttachment ? 30000 : 22000);
 
     let liveReply = null;
     let sourceName = '☁️ Cloud AI';
+    let lastAiErrorStatus = null;
 
     // 1) Try Gemini / OpenAI Models (Direct Key or Cloudflare Worker Proxy - supports Text & External Images!)
     if (hasOpenAiAccess) {
@@ -2450,24 +2451,41 @@ async function askBot(question, imageAttachment) {
         for (const om of activeModels) {
             try {
                 let startedStreaming = false;
-                const fullStreamed = await streamOpenAiLive(
-                    om.id,
-                    activeApiKey,
-                    systemPrompt,
-                    priorHistoryMessages,
-                    effectiveQuestion,
-                    imageAttachment,
-                    (partial) => {
-                        if (!startedStreaming) {
-                            startedStreaming = true;
-                            botDiv.textContent = '';
-                            botDiv.appendChild(streamTextEl);
-                        }
-                        streamTextEl.innerHTML = formatProBotHtml(partial) + ' ▍';
-                        box.scrollTop = box.scrollHeight;
-                    },
-                    activeAiAbortController.signal
-                );
+                const modelController = new AbortController();
+                const onOuterAbort = () => modelController.abort();
+                if (activeAiAbortController) {
+                    activeAiAbortController.signal.addEventListener('abort', onOuterAbort, { once: true });
+                }
+                const modelTimer = setTimeout(() => {
+                    if (!startedStreaming) modelController.abort();
+                }, imageAttachment ? 18000 : 12000);
+                let fullStreamed;
+                try {
+                    fullStreamed = await streamOpenAiLive(
+                        om.id,
+                        activeApiKey,
+                        systemPrompt,
+                        priorHistoryMessages,
+                        effectiveQuestion,
+                        imageAttachment,
+                        (partial) => {
+                            if (!startedStreaming) {
+                                startedStreaming = true;
+                                clearTimeout(modelTimer);
+                                botDiv.textContent = '';
+                                botDiv.appendChild(streamTextEl);
+                            }
+                            streamTextEl.innerHTML = formatProBotHtml(partial) + ' ▍';
+                            box.scrollTop = box.scrollHeight;
+                        },
+                        modelController.signal
+                    );
+                } finally {
+                    clearTimeout(modelTimer);
+                    if (activeAiAbortController) {
+                        activeAiAbortController.signal.removeEventListener('abort', onOuterAbort);
+                    }
+                }
                 const cleaned = cleanAIOutput(fullStreamed);
                 if (cleaned) {
                     clearTimeout(timeoutId);
@@ -2486,6 +2504,9 @@ async function askBot(question, imageAttachment) {
                     clearTimeout(timeoutId);
                     return;
                 }
+                if (err && err.status) {
+                    lastAiErrorStatus = err.status;
+                }
                 if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
                     break;
                 }
@@ -2497,7 +2518,7 @@ async function askBot(question, imageAttachment) {
     if (!liveReply && activeAiAbortController) {
         try {
             const cloudController = new AbortController();
-            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 45000 : 35000);
+            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 18000 : 10000);
             const raced = await queryGlobalCloudRace(
                 systemPrompt,
                 effectiveQuestion,
@@ -2518,9 +2539,12 @@ async function askBot(question, imageAttachment) {
 
     clearTimeout(timeoutId);
     activeAiAbortController = null;
+    const errBadge = lastAiErrorStatus ? ` (كود الخطأ: HTTP ${lastAiErrorStatus})` : '';
     const finalAnswer = liveReply || (imageAttachment
-        ? '⚠️ تعذر تحليل الصورة حالياً بسبب ضعف الاتصال بالإنترنت. حاول مرة أخرى خلال لحظات أو صغّر حجم الصورة.'
-        : getUniversalKnowledgeReply(effectiveQuestion));
+        ? `⚠️ تعذر تحليل الصورة حالياً${errBadge}. تأكد من المفتاح أو رابط Cloudflare Worker ثم حاول مرة أخرى.`
+        : (lastAiErrorStatus
+            ? `⚠️ تعذر الاتصال بمزود الذكاء الاصطناعي${errBadge}. راجع المفتاح من لوحة «مفتاح API» أو اربط Cloudflare Worker.\n\n${getUniversalKnowledgeReply(effectiveQuestion)}`
+            : getUniversalKnowledgeReply(effectiveQuestion)));
     renderStreamedBotResponse(botDiv, finalAnswer, sourceName, effectiveQuestion);
 }
 
