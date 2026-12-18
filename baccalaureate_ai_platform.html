@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة أبحاث البكالوريا | التسلسل الهيكلي لتقنيات الذكاء الاصطناعي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --base-font-size: 16px;
+      --bg-deep: #060e1a;
+      --bg-card: rgba(15, 28, 46, 0.72);
+      --cyan-glow: #38e8ff;
+      --amber-glow: #f6b724;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background-color: var(--bg-deep);
+      color: #e6eef8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 75% 22%, rgba(22, 130, 165, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 22% 72%, rgba(217, 145, 20, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(12, 32, 58, 0.7) 0%, #050b14 100%);
+      background-attachment: fixed;
+    }
+
+    /* Subtle grid overlay */
+    .bg-grid {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(56, 232, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 232, 255, 0.03) 1px, transparent 1px);
+    }
+
+    .glass-nav {
+      background: rgba(8, 17, 31, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav-pill-active {
+      background: linear-gradient(135deg, #3be8ff 0%, #19c2e6 100%);
+      color: #041320 !important;
+      font-weight: 800;
+      box-shadow: 0 0 22px rgba(56, 232, 255, 0.45);
+    }
+
+    .btn-cyan-outline {
+      background: rgba(11, 30, 48, 0.82);
+      border: 1.5px solid rgba(56, 232, 255, 0.55);
+      color: #e8fbff;
+      box-shadow: 0 0 20px rgba(56, 232, 255, 0.18);
+      transition: all 0.25s ease;
+    }
+    .btn-cyan-outline:hover {
+      background: rgba(18, 52, 82, 0.92);
+      border-color: #38e8ff;
+      box-shadow: 0 0 28px rgba(56, 232, 255, 0.38);
+      transform: translateY(-2px);
+    }
+
+    .btn-glass-dark {
+      background: rgba(24, 36, 54, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      transition: all 0.25s ease;
+    }
+    .btn-glass-dark:hover {
+      background: rgba(36, 52, 77, 0.9);
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .btn-amber-solid {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #0b1320;
+      font-weight: 800;
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.38);
+      transition: all 0.25s ease;
+    }
+    .btn-amber-solid:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 30px rgba(245, 158, 11, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-amber-outline {
+      background: rgba(45, 34, 14, 0.58);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+      transition: all 0.2s ease;
+    }
+    .btn-amber-outline:hover {
+      background: rgba(70, 52, 18, 0.75);
+      border-color: #fbbf24;
+    }
+
+    .hero-gradient-text {
+      background: linear-gradient(270deg, #fbbf24 0%, #ffd666 28%, #5ce1e6 60%, #38e8ff 82%, #ffffff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .watermark-seal {
+      pointer-events: none;
+      user-select: none;
+      animation: slowSpin 90s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .chatbot-fab {
+      box-shadow: 0 0 24px rgba(56, 232, 255, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .chatbot-fab:hover {
+      transform: scale(1.07);
+      box-shadow: 0 0 32px rgba(56, 232, 255, 0.7);
+    }
+
+    /* Print styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-grid antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+
+  <!-- Top Navigation Bar -->
+  <header class="glass-nav sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand (Right in RTL) -->
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-right focus:outline-none group">
+          <div class="w-10 h-10 rounded-xl bg-slate-900/90 border border-amber-400/40 flex items-center justify-center shadow-inner group-hover:border-amber-300 transition">
+            <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <path d="M9 12l2 2 4-4" stroke="#38e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm sm:text-base font-extrabold text-amber-400 leading-tight">منصة أبحاث البكالوريا</div>
+            <div class="text-[11px] text-slate-400 font-medium">مدرسة الجعفرية الثانوية المشتركة • 2027</div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-2" aria-label="التنقل الرئيسي">
+          <button data-tab="intro" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition">المقدمة والخطة</button>
+          <button data-tab="researches" class="nav-tab nav-pill-active px-4 py-2 rounded-xl text-sm transition">الأبحاث الفردية (5)</button>
+          <button data-tab="simulator" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition">النتائج والمحاكي</button>
+          <button data-tab="conclusion" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition">الخلاصة والتقييم</button>
+          <button data-tab="about" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition">من نحن</button>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:border-cyan-400/50" aria-label="القائمة">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Utility Sub-bar (Matching Screenshot Left Controls) -->
+      <div class="flex flex-wrap items-center justify-end gap-2 pb-3 pt-1 border-t border-white/5">
+        <button id="topPrintExploreBtn" type="button" class="btn-amber-outline px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>استكشاف البحث وطباعته</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <button id="fontIncreaseBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs font-bold text-slate-200 hover:border-cyan-400/60 transition" title="تكبير الخط">+A</button>
+          <button id="fontDecreaseBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700 text-xs font-bold text-slate-200 hover:border-cyan-400/60 transition" title="تصغير الخط">-A</button>
+        </div>
+
+        <button id="topPresentBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 hover:border-amber-400/60 hover:text-amber-300 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+          </svg>
+          <span>عرض</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileNavDrawer" class="hidden lg:hidden border-t border-slate-800 bg-slate-950/95 px-4 py-3 space-y-2">
+      <button data-tab="intro" class="mobile-nav-tab w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/5">المقدمة والخطة</button>
+      <button data-tab="researches" class="mobile-nav-tab w-full text-right px-4 py-2.5 rounded-xl text-sm font-bold bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">الأبحاث الفردية (5)</button>
+      <button data-tab="simulator" class="mobile-nav-tab w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/5">النتائج والمحاكي</button>
+      <button data-tab="conclusion" class="mobile-nav-tab w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/5">الخلاصة والتقييم</button>
+      <button data-tab="about" class="mobile-nav-tab w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/5">من نحن</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden py-16 sm:py-24 px-4 sm:px-6 no-print">
+    <!-- Circular Watermark Crest SVG -->
+    <svg class="watermark-seal absolute left-1/2 top-1/2 w-[360px] h-[360px] sm:w-[540px] sm:h-[540px] opacity-20" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="188" stroke="#38e8ff" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <circle cx="200" cy="200" r="160" stroke="#fbbf24" stroke-width="2" opacity="0.65"/>
+      <circle cx="200" cy="200" r="122" stroke="#38e8ff" stroke-width="1.2" opacity="0.5"/>
+      <circle cx="200" cy="200" r="88" stroke="#fbbf24" stroke-width="1.5" opacity="0.55"/>
+      <!-- Orbital nodes -->
+      <circle cx="200" cy="12" r="5" fill="#38e8ff"/>
+      <circle cx="388" cy="200" r="5" fill="#38e8ff"/>
+      <circle cx="200" cy="388" r="5" fill="#38e8ff"/>
+      <circle cx="12" cy="200" r="5" fill="#38e8ff"/>
+      <!-- Center book & torch -->
+      <path d="M165 215 Q200 198 235 215 L235 240 Q200 223 165 240 Z" stroke="#fbbf24" stroke-width="3" fill="rgba(251,191,36,0.12)"/>
+      <path d="M200 145 C190 165 188 182 200 195 C212 182 210 165 200 145 Z" fill="#fbbf24" opacity="0.8"/>
+      <polygon points="145,200 150,210 160,210 152,216 155,226 145,220 135,226 138,216 130,210 140,210" fill="#fbbf24" opacity="0.65"/>
+      <polygon points="255,200 260,210 270,210 262,216 265,226 255,220 245,226 248,216 240,210 250,210" fill="#fbbf24" opacity="0.65"/>
+      <defs>
+        <path id="sealTopText" d="M 62,200 A 138,138 0 1,1 338,200"/>
+      </defs>
+      <text fill="#fbbf24" font-size="18" font-weight="800" letter-spacing="2" opacity="0.7">
+        <textPath href="#sealTopText" startOffset="50%" text-anchor="middle">بوابة أبحاث البكالوريا 2027 • مدرسة الجعفرية الثانوية</textPath>
+      </text>
+    </svg>
+
+    <div class="relative z-10 max-w-5xl mx-auto text-center">
+      <!-- Top Location / School Pill -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/80 border border-cyan-400/25 text-xs sm:text-sm text-cyan-200 font-semibold mb-7 shadow-lg">
+        <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
+          <circle cx="12" cy="11" r="2"/>
+        </svg>
+        <span>إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة | البكالوريا 2026 - 2027</span>
+      </div>
+
+      <!-- Main Gradient Headline -->
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
+        <span class="hero-gradient-text">التسلسل الهيكلي لتقنيات الذكاء الاصطناعي</span>
+        <span class="block text-white mt-2 font-extrabold" dir="ltr">(AI, ML, DL, GenAI)</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="max-w-3xl mx-auto text-slate-300 text-base sm:text-lg leading-relaxed font-medium mb-10">
+        دراسة مقارنة وتطبيقية وميدانية في التسلسل الهيكلي لتقنيات الذكاء الاصطناعي وتغير دور المبرمج بين البرمجة التقليدية والتعلم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي - الصف الثاني البكالوريا.
+      </p>
+
+      <!-- 3 Hero CTA Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
+        <button id="heroExplorePrintBtn" type="button" class="btn-cyan-outline px-6 py-3.5 rounded-2xl text-sm sm:text-base font-bold flex items-center gap-2.5">
+          <span>استكشاف البحث وطباعته</span>
+          <span aria-hidden="true">📄</span>
+        </button>
+
+        <button id="heroBrowseResearchesBtn" type="button" class="btn-glass-dark px-6 py-3.5 rounded-2xl text-sm sm:text-base font-bold flex items-center gap-2.5">
+          <span>تصفح الأبحاث الفردية (5)</span>
+          <span aria-hidden="true">📚</span>
+        </button>
+
+        <button id="heroStartPresentBtn" type="button" class="btn-amber-solid px-6 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2.5">
+          <span>ابدأ العرض التقديمي</span>
+          <span aria-hidden="true">🎬</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Content Area -->
+  <main id="mainContent" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 no-print">
+
+    <!-- TAB 1: المقدمة والخطة -->
+    <section id="panel-intro" class="tab-panel hidden space-y-8">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">الإطار النظري والمنهجي</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">المقدمة وخطة البحث المقارن</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-bold">4 مستويات هرمية</span>
+        </div>
+
+        <p class="text-slate-300 leading-relaxed mb-8">
+          يهدف هذا البحث الجماعي لطلاب الصف الثاني البكالوريا إلى تفكيك العلاقة التراكمية بين طبقات الذكاء الاصطناعي الأربع، وتوضيح كيف انتقل دور المبرمج من كتابة القواعد الصريحة (If-Else) إلى هندسة البيانات، ثم تدريب الشبكات العميقة، وصولاً إلى توجيه النماذج التوليدية (Prompt & Agent Engineering).
+        </p>
+
+        <!-- Interactive Hierarchy Layers -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="hierarchyGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Research Roadmap -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <h3 class="text-xl font-extrabold text-amber-300 mb-5">خطة العمل الميداني والتطبيقي (4 مراحل)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+            <div class="text-cyan-400 font-black text-lg mb-1">01. التأصيل النظري</div>
+            <p class="text-sm text-slate-300">حصر الفروق المفاهيمية بين الذكاء الاصطناعي العام والضيق ومراحل تطوره.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+            <div class="text-cyan-400 font-black text-lg mb-1">02. التجربة التطبيقية</div>
+            <p class="text-sm text-slate-300">بناء نموذج مصغر لكل تقنية ومقارنة دقة النتائج وزمن التنفيذ.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+            <div class="text-cyan-400 font-black text-lg mb-1">03. الدراسة الميدانية</div>
+            <p class="text-sm text-slate-300">استبيان آراء مبرمجين ومعلمين حول تغير المهارات المطلوبة في سوق العمل.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+            <div class="text-cyan-400 font-black text-lg mb-1">04. التحليل والنتائج</div>
+            <p class="text-sm text-slate-300">صياغة التوصيات التعليمية لطلبة البكالوريا وبناء المحاكي التفاعلي.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: الأبحاث الفردية (5) (Default Active) -->
+    <section id="panel-researches" class="tab-panel space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">الأبحاث الفردية المتكاملة (5 أبحاث)</h2>
+          <p class="text-sm text-slate-400 mt-1">اختر أي بحث لاستعراض الملخص التنفيذي، المنهجية، وأبرز النتائج.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="researchSearchInput" type="text" placeholder="ابحث في عناوين الأبحاث..." class="px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
+        </div>
+      </div>
+
+      <div id="researchCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: النتائج والمحاكي -->
+    <section id="panel-simulator" class="tab-panel hidden space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Simulator -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <div>
+            <span class="text-xs font-bold text-amber-400">محاكي تفاعلي</span>
+            <h2 class="text-2xl font-extrabold text-white mt-1">محاكي تحول دور المبرمج</h2>
+            <p class="text-sm text-slate-400 mt-1">اختر المهمة البرمجية والطبقة التقنية لترى كيف تتغير آلية العمل ونسبة الجهد البشري.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="simTaskSelect" class="block text-sm font-bold text-slate-200 mb-2">1. اختر المهمة التطبيقية:</label>
+              <select id="simTaskSelect" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400">
+                <option value="spam">تصنيف رسائل البريد المزعج (Spam Filter)</option>
+                <option value="xray">تشخيص صور الأشعة الطبية</option>
+                <option value="code">توليد واجهات وتطبيقات الويب</option>
+                <option value="tax">حساب الضرائب والرواتب الشهرية</option>
+              </select>
+            </div>
+
+            <div>
+              <span class="block text-sm font-bold text-slate-200 mb-2">2. اختر النمط التقني:</span>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="simParadigmButtons">
+                <button type="button" data-paradigm="trad" class="sim-p-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/80 text-slate-300">برمجة تقليدية</button>
+                <button type="button" data-paradigm="ml" class="sim-p-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/80 text-slate-300">التعلم الآلي ML</button>
+                <button type="button" data-paradigm="dl" class="sim-p-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/80 text-slate-300">التعلم العميق DL</button>
+                <button type="button" data-paradigm="genai" class="sim-p-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-cyan-400 bg-cyan-400/20 text-cyan-200">التوليدي GenAI</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulator Output Box -->
+          <div id="simOutputBox" class="p-5 rounded-2xl bg-slate-950/75 border border-cyan-400/30 space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Chart.js Comparison Chart -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-cyan-400">مقارنة كمية</span>
+            <h3 class="text-xl font-extrabold text-white mt-1 mb-2">مؤشر الاعتماد على البيانات مقابل الكود اليدوي</h3>
+            <p class="text-xs text-slate-400 mb-4">نسب تقديرية بناءً على الدراسة التطبيقية الميدانية.</p>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="comparisonChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: الخلاصة والتقييم -->
+    <section id="panel-conclusion" class="tab-panel hidden space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+          <h2 class="text-2xl font-extrabold text-amber-300">أبرز خلاصات البحث وتوصياته</h2>
+          <ul class="space-y-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+            <li class="flex items-start gap-2.5">
+              <span class="text-cyan-400 font-bold mt-0.5">✓</span>
+              <span>الذكاء الاصطناعي التوليدي لا يلغي المبرمج، بل ينقل تركيزه من كتابة الصياغة (Syntax) إلى تصميم الأنظمة (Architecture) والتحقق من الجودة.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-cyan-400 font-bold mt-0.5">✓</span>
+              <span>تظل البرمجة التقليدية الخيار الأفضل والأسرع للمهام الحتمية ذات القواعد الثابتة مثل الحسابات المالية.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-cyan-400 font-bold mt-0.5">✓</span>
+              <span>جودة البيانات (Data Quality) أصبحت تعادل أهمية جودة الخوارزمية في مشاريع التعلم الآلي والعميق.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Interactive Self-Quiz -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-extrabold text-white">اختبر فهمك السريع</h3>
+            <span id="quizScoreBadge" class="px-3 py-1 rounded-full bg-cyan-400/15 text-cyan-300 text-xs font-bold">النتيجة: 0 / 3</span>
+          </div>
+          <div id="quizContainer" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: من نحن -->
+    <section id="panel-about" class="tab-panel hidden">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto text-center space-y-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center">
+          <svg class="w-9 h-9 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4" stroke="#38e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">فريق أبحاث البكالوريا 2026 - 2027</h2>
+          <p class="text-cyan-300 font-semibold mt-1">إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة</p>
+        </div>
+        <p class="text-slate-300 leading-relaxed max-w-2xl mx-auto text-sm sm:text-base">
+          تم تطوير هذه المنصة التفاعلية لعرض الأبحاث الفردية والجماعية لطلبة الصف الثاني البكالوريا بأسلوب حديث يجمع بين العرض التقديمي المباشر، المحاكاة التفاعلية، وإمكانية الطباعة والأرشفة الأكاديمية.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 text-right">
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+            <div class="text-xs text-slate-400">المحور الرئيسي</div>
+            <div class="font-bold text-white mt-1">تقنيات الذكاء الاصطناعي</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+            <div class="text-xs text-slate-400">عدد الأبحاث الفردية</div>
+            <div class="font-bold text-amber-300 mt-1">5 أبحاث محكمة</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-700/60">
+            <div class="text-xs text-slate-400">الإصدار</div>
+            <div class="font-bold text-cyan-300 mt-1">النسخة التفاعلية 2027</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Research Detail Modal -->
+  <div id="researchModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm no-print">
+    <div class="glass-card rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative border border-cyan-400/30">
+      <button id="closeResearchModal" type="button" class="absolute top-5 left-5 p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white">✕</button>
+      <div id="researchModalBody" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Explore & Print Full Research Modal -->
+  <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-amber-400/40 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 no-print">
+        <h3 class="text-lg font-extrabold text-amber-300">استكشاف البحث الكامل والطباعة</h3>
+        <div class="flex items-center gap-2">
+          <button id="triggerPrintBtn" type="button" class="btn-amber-solid px-4 py-2 rounded-xl text-xs font-bold">🖨️ طباعة / حفظ PDF</button>
+          <button id="closePrintModal" type="button" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">إغلاق</button>
+        </div>
+      </div>
+      <div id="printableContent" class="p-6 sm:p-8 overflow-y-auto space-y-5 text-sm leading-relaxed text-slate-200">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Presentation Mode Overlay -->
+  <div id="presentationOverlay" class="fixed inset-0 z-50 hidden flex-col justify-between bg-[#050b14] p-6 sm:p-10 no-print">
+    <div class="flex items-center justify-between">
+      <div class="text-sm font-bold text-amber-400">وضع العرض التقديمي • منصة أبحاث البكالوريا</div>
+      <div class="flex items-center gap-3">
+        <span id="slideCounter" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-cyan-300">1 / 5</span>
+        <button id="exitPresentBtn" type="button" class="px-4 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold hover:bg-rose-500/30">إنهاء العرض (ESC)</button>
+      </div>
+    </div>
+
+    <div id="slideStage" class="max-w-4xl mx-auto w-full glass-card rounded-3xl p-8 sm:p-12 my-auto text-center space-y-5 border border-cyan-400/30">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="flex items-center justify-center gap-4">
+      <button id="prevSlideBtn" type="button" class="btn-glass-dark px-6 py-2.5 rounded-xl text-sm font-bold">→ الشريحة السابقة</button>
+      <button id="nextSlideBtn" type="button" class="btn-amber-solid px-6 py-2.5 rounded-xl text-sm">الشريحة التالية ←</button>
+    </div>
+  </div>
+
+  <!-- Floating Bottom-Left AI Assistant Chatbot -->
+  <div class="fixed bottom-5 left-5 z-40 no-print">
+    <div id="chatWindow" class="hidden mb-3 w-80 sm:w-96 glass-card rounded-3xl overflow-hidden border border-cyan-400/40 shadow-2xl">
+      <div class="px-4 py-3 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span class="text-sm font-bold text-white">مساعد أبحاث البكالوريا</span>
+        </div>
+        <button id="closeChatBtn" type="button" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div id="chatMessages" class="p-4 h-60 overflow-y-auto space-y-3 text-xs sm:text-sm">
+        <div class="p-3 rounded-2xl bg-slate-800/80 text-slate-200 border border-slate-700/60">
+          مرحباً بك! أنا المساعد الذكي للمنصة. اسألني عن التسلسل الهيكلي (AI → ML → DL → GenAI) أو تغير دور المبرمج.
+        </div>
+      </div>
+      <div class="px-3 pb-2 flex flex-wrap gap-1.5">
+        <button type="button" class="quick-q px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-200 text-[11px] hover:bg-cyan-400/25">الفرق بين ML و DL؟</button>
+        <button type="button" class="quick-q px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-200 text-[11px] hover:bg-amber-400/25">كيف تغير دور المبرمج؟</button>
+      </div>
+      <form id="chatForm" class="p-3 border-t border-slate-800 flex gap-2">
+        <input id="chatInput" type="text" placeholder="اكتب سؤالك هنا..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs hover:bg-cyan-300">إرسال</button>
+      </form>
+    </div>
+
+    <button id="chatbotFab" type="button" class="chatbot-fab w-14 h-14 rounded-2xl bg-slate-900/95 border-2 border-cyan-400/70 flex items-center justify-center text-cyan-300" aria-label="المساعد الذكي">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="4" y="7" width="16" height="12" rx="4"/>
+        <path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Floating Bottom-Right Quick Jump Button -->
+  <button id="quickTopBtn" type="button" class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-white hover:border-cyan-400/50 flex items-center justify-center shadow-lg no-print" title="العودة للأعلى">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+    </svg>
+  </button>
+
+  <script>
+    // --- Core Data ---
+    const hierarchyLayers = [
+      {
+        code: 'AI',
+        title: 'الذكاء الاصطناعي',
+        desc: 'المظلة الشاملة لكل نظام يحاكي الذكاء البشري في حل المشكلات واتخاذ القرار.',
+        role: 'مصمم قواعد ومنطق صريح',
+        color: 'border-amber-400/40 text-amber-300'
+      },
+      {
+        code: 'ML',
+        title: 'التعلم الآلي',
+        desc: 'خوارزميات تتعلم الأنماط من البيانات المهيكلة دون برمجة كل قاعدة يدوياً.',
+        role: 'مهندس بيانات وخصائص (Features)',
+        color: 'border-cyan-400/40 text-cyan-300'
+      },
+      {
+        code: 'DL',
+        title: 'التعلم العميق',
+        desc: 'شبكات عصبية متعددة الطبقات تستخلص الخصائص تلقائياً من الصور والصوت والنصوص.',
+        role: 'معماري شبكات عصبية وضبط أوزان',
+        color: 'border-sky-400/40 text-sky-300'
+      },
+      {
+        code: 'GenAI',
+        title: 'الذكاء التوليدي',
+        desc: 'نماذج تأسيسية ضخمة قادرة على إنتاج نصوص وصور وأكواد جديدة انطلاقاً من السياق.',
+        role: 'مهندس أوامر ووكلاء ذكيين (Agents)',
+        color: 'border-emerald-400/40 text-emerald-300'
+      }
+    ];
+
+    const researches = [
+      {
+        id: 1,
+        badge: 'البحث الأول',
+        title: 'البرمجة التقليدية مقابل الذكاء الاصطناعي القائم على القواعد',
+        author: 'مجموعة التحليل المنطقي',
+        summary: 'يقارن هذا البحث بين كتابة الشيفرات الحتمية (If-Else) وبناء الأنظمة الخبيرة، موضحاً متى تتفوق البرمجة التقليدية من حيث السرعة والوضوح.',
+        findings: 'تظل البرمجة التقليدية مثالية للعمليات الحسابية والمالية الصارمة التي لا تحتمل التقدير الاحتمالي.'
+      },
+      {
+        id: 2,
+        badge: 'البحث الثاني',
+        title: 'التعلم الآلي (ML): من هندسة الخصائص إلى التنبؤ',
+        author: 'مجموعة علوم البيانات',
+        summary: 'دراسة تطبيقية على خوارزميات الانحدار وأشجار القرار لتصنيف البيانات التعليمية والتنبؤ بمعدلات النجاح.',
+        findings: 'يتحول دور المبرمج هنا إلى تنظيف البيانات واختيار المؤشرات الأكثر تأثيراً على دقة النموذج.'
+      },
+      {
+        id: 3,
+        badge: 'البحث الثالث',
+        title: 'التعلم العميق (DL) وثورة الشبكات العصبية الالتفافية',
+        author: 'مجموعة الرؤية الحاسوبية',
+        summary: 'استكشاف قدرة الشبكات العصبية العميقة على تحليل الصور الطبية والنصوص دون تدخل بشري لاستخلاص الملامح.',
+        findings: 'يتطلب التعلم العميق موارد حوسبية عالية (GPU) وحجم بيانات ضخم مقارنة بالتعلم الآلي الكلاسيكي.'
+      },
+      {
+        id: 4,
+        badge: 'البحث الرابع',
+        title: 'الذكاء الاصطناعي التوليدي (GenAI) والنماذج اللغوية الكبيرة',
+        author: 'مجموعة النماذج التأسيسية',
+        summary: 'تحليل آلية عمل المحولات (Transformers) وقدرتها على توليد الأكواد البرمجية والمحتوى التعليمي المتخصص.',
+        findings: 'أصبح المبرمج يقود عملية التوليد والمراجعة الأمنية والمنطقية بدلاً من كتابة كل سطر من الصفر.'
+      },
+      {
+        id: 5,
+        badge: 'البحث الخامس',
+        title: 'دراسة ميدانية: مستقبل المبرمج في سوق العمل 2027',
+        author: 'فريق المسح الميداني',
+        summary: 'استطلاع ميداني لآراء معلمي الحاسب والمطورين حول المهارات المطلوبة لطلبة البكالوريا خلال السنوات القادمة.',
+        findings: 'الجمع بين الأساس الخوارزمي المتين وإتقان أدوات الذكاء الاصطناعي التوليدي يضاعف إنتاجية المطور.'
+      }
+    ];
+
+    const simDetails = {
+      spam: {
+        trad: { approach: 'قائمة كلمات محظورة وقواعد شرطية ثابتة (If/Else).', role: 'كتابة وتحديث آلاف القواعد يدوياً عند ظهور رسائل جديدة.', ratio: '90% كود يدوي • 10% بيانات' },
+        ml: { approach: 'تدريب مصنف (مثل Naive Bayes) على آلاف الرسائل المصنفة.', role: 'تجهيز البيانات واستخراج الخصائص الإحصائية للكلمات.', ratio: '35% كود • 65% بيانات' },
+        dl: { approach: 'شبكة عصبية تفهم سياق الجملة بالكامل دون تحديد كلمات مفتاحية.', role: 'تصميم بنية الشبكة ومراقبة فرط التخصيص (Overfitting).', ratio: '20% كود • 80% بيانات وحوسبة' },
+        genai: { approach: 'نموذج لغوي يميز أساليب الاحتيال والهندسة الاجتماعية فوراً.', role: 'صياغة الموجه (Prompt) وربط النموذج ببوابة البريد.', ratio: '15% تكامل وتوجيه • 85% قدرات نموذج جاهز' }
+      },
+      xray: {
+        trad: { approach: 'تطبيق فلاتر تباين هندسية بسيطة لا تكتشف الأورام بدقة.', role: 'كتابة معادلات معالجة الصور يدوياً.', ratio: '95% كود • 5% بيانات' },
+        ml: { approach: 'استخراج قياسات هندسية يدوياً ثم تصنيفها بخوارزمية SVM.', role: 'التعاون مع الأطباء لتحديد الخصائص البصرية.', ratio: '40% كود • 60% بيانات' },
+        dl: { approach: 'شبكات CNN تتعرف على الأنماط الدقيقة في الأشعة بدقة عالية.', role: 'تجهيز مجموعات صور موثوقة وضبط طبقات الشبكة.', ratio: '15% كود • 85% بيانات طبية' },
+        genai: { approach: 'نماذج متعددة الوسائط تصف الصورة وتكتب تقريراً أولياً للطبيب.', role: 'ضمان الخصوصية والتحقق السريري وربط النظام.', ratio: '10% تكامل • 90% نموذج متعدد الوسائط' }
+      },
+      code: {
+        trad: { approach: 'كتابة كافة ملفات HTML/CSS/JS يدوياً سطراً بسطر.', role: 'تنفيذ كامل للتفاصيل البرمجية والتصميمية.', ratio: '100% كود يدوي' },
+        ml: { approach: 'إكمال تلقائي بسيط للكلمات المفتاحية بناءً على الإحصاء.', role: 'كتابة المنطق البرمجي بالكامل.', ratio: '90% كود • 10% مساعدة' },
+        dl: { approach: 'اقتراح أسطر ودوال كاملة استناداً إلى سياق الملف.', role: 'مراجعة الاقتراحات ودمج الوحدات.', ratio: '60% كود • 40% اقتراح ذكي' },
+        genai: { approach: 'توليد تطبيق متكامل انطلاقاً من وصف المتطلبات.', role: 'مهندس معماري: تحديد المتطلبات، الفحص، والتطوير التكراري.', ratio: '20% مراجعة وتوجيه • 80% توليد ذكي' }
+      },
+      tax: {
+        trad: { approach: 'معادلات رياضية دقيقة 100% وفق القوانين الضريبية.', role: 'ترجمة القانون إلى شروط ومعادلات حتمية.', ratio: '100% كود حتمي (الأفضل هنا)' },
+        ml: { approach: 'غير مناسب؛ لأن الضرائب لا تعتمد على الاحتمالات بل قواعد ثابتة.', role: 'غير موصى به للمهام الحسابية الصارمة.', ratio: 'غير ملائم' },
+        dl: { approach: 'مكلف وغير مبرر لمسألة حسابية خطية بسيطة.', role: 'هدر للموارد الحاسوبية.', ratio: 'غير ملائم' },
+        genai: { approach: 'يشرح القوانين للمستخدم ويستدعي دالة تقليدية لإجراء الحساب الدقيق.', role: 'الربط بين واجهة المحادثة ومحرك الحساب الحتمي.', ratio: 'دمج GenAI + برمجة تقليدية' }
+      }
+    };
+
+    const slides = [
+      {
+        tag: 'الشريحة 1 • البوابة البحثية',
+        title: 'التسلسل الهيكلي لتقنيات الذكاء الاصطناعي',
+        body: 'دراسة مقارنة وتطبيقية وميدانية لطلبة الصف الثاني البكالوريا — مدرسة الجعفرية الثانوية المشتركة (2026 - 2027).'
+      },
+      {
+        tag: 'الشريحة 2 • البنية الهرمية',
+        title: 'من AI العام إلى GenAI التوليدي',
+        body: 'الذكاء الاصطناعي مظلة شاملة، يتفرع منها التعلم الآلي (بيانات)، ثم التعلم العميق (شبكات عصبية)، وصولاً إلى التوليدي (إنتاج محتوى وكود).'
+      },
+      {
+        tag: 'الشريحة 3 • تحول دور المبرمج',
+        title: 'من كاتب شيفرات إلى مهندس أنظمة',
+        body: 'انتقل المبرمج من كتابة كل قاعدة منطقية يدوياً إلى هندسة البيانات، ثم قيادة الوكلاء الذكيين ومراجعة المخرجات.'
+      },
+      {
+        tag: 'الشريحة 4 • النتائج الميدانية',
+        title: 'التكامل هو مفتاح المستقبل',
+        body: 'الجمع بين الأساس الخوارزمي المتين والبرمجة التقليدية مع أدوات GenAI يرفع الإنتاجية ويحافظ على موثوقية الأنظمة.'
+      },
+      {
+        tag: 'الشريحة 5 • الخاتمة',
+        title: 'شكراً لحسن استماعكم',
+        body: 'منصة أبحاث البكالوريا • إدارة أبو حماد التعليمية — نتمنى لكم مناقشة بحثية موفقة.'
+      }
+    ];
+
+    const quizQuestions = [
+      {
+        q: 'أي طبقة تعتمد على الشبكات العصبية متعددة الطبقات لاستخلاص الخصائص تلقائياً؟',
+        options: ['البرمجة التقليدية', 'التعلم العميق (DL)', 'قواعد If-Else'],
+        correct: 1
+      },
+      {
+        q: 'ما التقنية الأنسب لحساب الرواتب والضرائب بدقة حتمية 100%؟',
+        options: ['البرمجة التقليدية', 'التعلم الآلي الاحتمالي', 'توليد الصور'],
+        correct: 0
+      },
+      {
+        q: 'كيف يتغير دور المبرمج في عصر الذكاء الاصطناعي التوليدي؟',
+        options: ['يتوقف عن فهم المنطق', 'يركز على التصميم المعماري والتوجيه والمراجعة', 'يعود لكتابة لغة الآلة فقط'],
+        correct: 1
+      }
+    ];
+
+    // --- State ---
+    let currentFontSize = 16;
+    let activeParadigm = 'genai';
+    let currentSlide = 0;
+    let quizAnswers = {};
+    let comparisonChartInstance = null;
+
+    // --- Tab Switching ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const targetPanel = document.getElementById('panel-' + tabId);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('nav-pill-active');
+          btn.classList.remove('text-slate-300');
+        } else {
+          btn.classList.remove('nav-pill-active');
+          btn.classList.add('text-slate-300');
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-cyan-400/15', 'text-cyan-300', 'border', 'border-cyan-400/30', 'font-bold');
+        } else {
+          btn.classList.remove('bg-cyan-400/15', 'text-cyan-300', 'border', 'border-cyan-400/30', 'font-bold');
+        }
+      });
+
+      if (tabId === 'simulator') {
+        initOrUpdateChart();
+      }
+
+      document.getElementById('mobileNavDrawer').classList.add('hidden');
+      document.getElementById('mainContent').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // --- Render Hierarchy ---
+    function renderHierarchy() {
+      const grid = document.getElementById('hierarchyGrid');
+      grid.innerHTML = hierarchyLayers.map(layer => `
+        <div class="p-5 rounded-2xl bg-slate-900/80 border ${layer.color} flex flex-col justify-between space-y-3 hover:bg-slate-800/80 transition">
+          <div>
+            <div class="text-xs font-black tracking-widest opacity-80" dir="ltr">${layer.code}</div>
+            <h3 class="text-lg font-extrabold text-white mt-1">${layer.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${layer.desc}</p>
+          </div>
+          <div class="pt-3 border-t border-white/10 text-xs">
+            <span class="text-slate-400">دور المبرمج:</span>
+            <span class="font-bold text-white block mt-0.5">${layer.role}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- Render Researches ---
+    function renderResearches(filterText = '') {
+      const grid = document.getElementById('researchCardsGrid');
+      const filtered = researches.filter(r =>
+        r.title.includes(filterText) || r.summary.includes(filterText)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">لا توجد أبحاث مطابقة لعبارة البحث.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => `
+        <article class="glass-card rounded-3xl p-6 flex flex-col justify-between hover:border-cyan-400/50 transition group">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-cyan-400/15 text-cyan-300 text-xs font-bold border border-cyan-400/30">${r.badge}</span>
+              <span class="text-xs text-slate-400">${r.author}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white group-hover:text-cyan-300 transition leading-snug mb-3">${r.title}</h3>
+            <p class="text-sm text-slate-300 leading-relaxed line-clamp-3">${r.summary}</p>
+          </div>
+          <div class="pt-5 mt-5 border-t border-white/10 flex items-center justify-between">
+            <button type="button" data-research-id="${r.id}" class="open-research-btn text-xs sm:text-sm font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1">
+              <span>قراءة التفاصيل</span>
+              <span>←</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.open-research-btn').forEach(btn => {
+        btn.addEventListener('click', () => openResearchModal(Number(btn.dataset.researchId)));
+      });
+    }
+
+    function openResearchModal(id) {
+      const r = researches.find(item => item.id === id);
+      if (!r) return;
+      document.getElementById('researchModalBody').innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-cyan-400/15 text-cyan-300 text-xs font-bold">${r.badge} • ${r.author}</span>
+        <h3 class="text-2xl font-extrabold text-white mt-2">${r.title}</h3>
+        <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700/70 space-y-2">
+          <div class="text-xs font-bold text-amber-300">الملخص التنفيذي</div>
+          <p class="text-sm text-slate-200 leading-relaxed">${r.summary}</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-400/30 space-y-2">
+          <div class="text-xs font-bold text-cyan-300">أبرز الاستنتاجات</div>
+          <p class="text-sm text-slate-200 leading-relaxed">${r.findings}</p>
+        </div>
+      `;
+      const modal = document.getElementById('researchModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // --- Simulator ---
+    function updateSimulator() {
+      const task = document.getElementById('simTaskSelect').value;
+      const data = simDetails[task][activeParadigm];
+      document.getElementById('simOutputBox').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-cyan-300">تحليل المحاكاة</span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300 text-xs font-bold">${data.ratio}</span>
+        </div>
+        <div class="text-sm text-slate-200"><strong class="text-white">آلية التنفيذ:</strong> ${data.approach}</div>
+        <div class="text-sm text-slate-300"><strong class="text-cyan-300">دور المبرمج:</strong> ${data.role}</div>
+      `;
+    }
+
+    function initOrUpdateChart() {
+      const ctx = document.getElementById('comparisonChart');
+      if (!ctx) return;
+      if (comparisonChartInstance) {
+        comparisonChartInstance.resize();
+        return;
+      }
+      comparisonChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['تقليدية', 'ML', 'DL', 'GenAI'],
+          datasets: [
+            {
+              label: 'كتابة الكود يدوياً %',
+              data: [95, 40, 20, 15],
+              backgroundColor: 'rgba(251, 191, 36, 0.85)',
+              borderRadius: 6
+            },
+            {
+              label: 'الاعتماد على البيانات والنماذج %',
+              data: [5, 60, 80, 85],
+              backgroundColor: 'rgba(56, 232, 255, 0.85)',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { family: 'Cairo' } } }
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { family: 'Cairo' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { beginAtZero: true, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    // --- Quiz ---
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = quizQuestions.map((item, qIdx) => `
+        <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2.5">
+          <div class="text-sm font-bold text-white">${qIdx + 1}. ${item.q}</div>
+          <div class="grid grid-cols-1 gap-2">
+            ${item.options.map((opt, oIdx) => {
+              const selected = quizAnswers[qIdx];
+              let cls = 'bg-slate-800/70 border-slate-700 text-slate-300 hover:border-cyan-400/50';
+              if (selected !== undefined) {
+                if (oIdx === item.correct) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                else if (selected === oIdx) cls = 'bg-rose-500/20 border-rose-400 text-rose-200';
+              }
+              return `<button type="button" data-q="${qIdx}" data-o="${oIdx}" class="quiz-opt-btn text-right px-3 py-2 rounded-xl border text-xs sm:text-sm transition ${cls}">${opt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
+          let score = 0;
+          quizQuestions.forEach((q, idx) => {
+            if (quizAnswers[idx] === q.correct) score++;
+          });
+          document.getElementById('quizScoreBadge').textContent = `النتيجة: ${score} / ${quizQuestions.length}`;
+          renderQuiz();
+        });
+      });
+    }
+
+    // --- Print Modal ---
+    function openPrintModal() {
+      const body = document.getElementById('printableContent');
+      body.innerHTML = `
+        <div class="text-center border-b border-slate-700 pb-4">
+          <div class="text-xs text-cyan-300 font-bold">إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة • البكالوريا 2026 - 2027</div>
+          <h2 class="text-xl font-black text-white mt-2">التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)</h2>
+          <p class="text-xs text-slate-400 mt-1">دراسة مقارنة وتطبيقية وميدانية في تغير دور المبرمج</p>
+        </div>
+        <div class="space-y-4">
+          ${researches.map(r => `
+            <div class="p-4 rounded-2xl bg-slate-800/50 border border-slate-700">
+              <div class="text-xs font-bold text-amber-300">${r.badge} — ${r.author}</div>
+              <h4 class="font-extrabold text-white text-base mt-1">${r.title}</h4>
+              <p class="text-slate-300 mt-1.5">${r.summary}</p>
+              <p class="text-cyan-200 mt-1.5"><strong>النتيجة:</strong> ${r.findings}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      const modal = document.getElementById('printModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // --- Presentation Mode ---
+    function renderSlide() {
+      const s = slides[currentSlide];
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${slides.length}`;
+      document.getElementById('slideStage').innerHTML = `
+        <span class="inline-block px-4 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/35 text-cyan-300 text-xs font-bold">${s.tag}</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-white leading-snug">${s.title}</h2>
+        <p class="text-base sm:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto">${s.body}</p>
+      `;
+    }
+
+    function startPresentation() {
+      currentSlide = 0;
+      renderSlide();
+      const overlay = document.getElementById('presentationOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function exitPresentation() {
+      const overlay = document.getElementById('presentationOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    // --- Chatbot ---
+    function appendChatMsg(text, isUser = false) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'p-3 rounded-2xl bg-cyan-400/20 text-cyan-100 border border-cyan-400/30 mr-6'
+        : 'p-3 rounded-2xl bg-slate-800/80 text-slate-200 border border-slate-700/60 ml-6';
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getBotReply(q) {
+      if (q.includes('ML') || q.includes('DL') || q.includes('الفرق')) {
+        return 'التعلم الآلي (ML) يعتمد غالباً على استخلاص الخصائص يدوياً من البيانات المهيكلة، بينما التعلم العميق (DL) يستخدم شبكات عصبية متعددة الطبقات لاستخلاص الخصائص تلقائياً من الصور والنصوص.';
+      }
+      if (q.includes('مبرمج') || q.includes('دور')) {
+        return 'تحول دور المبرمج من كتابة القواعد الصريحة سطراً بسطر إلى هندسة البيانات، وتصميم الموجهات (Prompts)، وقيادة الوكلاء الذكيين ومراجعة جودة النظام.';
+      }
+      return 'سؤال ممتاز! يمكنك تصفح الأبحاث الفردية (5) أو تجربة محاكي دور المبرمج في تبويب "النتائج والمحاكي" لمقارنة التقنيات الأربع عملياً.';
+    }
+
+    // --- Event Listeners ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHierarchy();
+      renderResearches();
+      updateSimulator();
+      renderQuiz();
+
+      document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('brandHomeBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileNavDrawer').classList.toggle('hidden');
+      });
+
+      // Font scaling
+      document.getElementById('fontIncreaseBtn').addEventListener('click', () => {
+        currentFontSize = Math.min(20, currentFontSize + 1);
+        document.documentElement.style.setProperty('--base-font-size', currentFontSize + 'px');
+      });
+      document.getElementById('fontDecreaseBtn').addEventListener('click', () => {
+        currentFontSize = Math.max(13, currentFontSize - 1);
+        document.documentElement.style.setProperty('--base-font-size', currentFontSize + 'px');
+      });
+
+      // Hero & Top buttons
+      document.getElementById('heroBrowseResearchesBtn').addEventListener('click', () => switchTab('researches'));
+      document.getElementById('topPrintExploreBtn').addEventListener('click', openPrintModal);
+      document.getElementById('heroExplorePrintBtn').addEventListener('click', openPrintModal);
+      document.getElementById('topPresentBtn').addEventListener('click', startPresentation);
+      document.getElementById('heroStartPresentBtn').addEventListener('click', startPresentation);
+
+      // Search filter
+      document.getElementById('researchSearchInput').addEventListener('input', (e) => {
+        renderResearches(e.target.value.trim());
+      });
+
+      // Modals
+      document.getElementById('closeResearchModal').addEventListener('click', () => {
+        document.getElementById('researchModal').classList.add('hidden');
+        document.getElementById('researchModal').classList.remove('flex');
+      });
+      document.getElementById('closePrintModal').addEventListener('click', () => {
+        document.getElementById('printModal').classList.add('hidden');
+        document.getElementById('printModal').classList.remove('flex');
+      });
+      document.getElementById('triggerPrintBtn').addEventListener('click', () => window.print());
+
+      // Simulator controls
+      document.getElementById('simTaskSelect').addEventListener('change', updateSimulator);
+      document.querySelectorAll('.sim-p-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeParadigm = btn.dataset.paradigm;
+          document.querySelectorAll('.sim-p-btn').forEach(b => {
+            b.className = 'sim-p-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/80 text-slate-300';
+          });
+          btn.className = 'sim-p-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-cyan-400 bg-cyan-400/20 text-cyan-200';
+          updateSimulator();
+        });
+      });
+
+      // Presentation controls
+      document.getElementById('exitPresentBtn').addEventListener('click', exitPresentation);
+      document.getElementById('prevSlideBtn').addEventListener('click', () => {
+        currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+        renderSlide();
+      });
+      document.getElementById('nextSlideBtn').addEventListener('click', () => {
+        currentSlide = (currentSlide + 1) % slides.length;
+        renderSlide();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (document.getElementById('presentationOverlay').classList.contains('hidden')) return;
+        if (e.key === 'Escape') exitPresentation();
+        if (e.key === 'ArrowLeft') { currentSlide = (currentSlide + 1) % slides.length; renderSlide(); }
+        if (e.key === 'ArrowRight') { currentSlide = (currentSlide - 1 + slides.length) % slides.length; renderSlide(); }
+      });
+
+      // Chatbot
+      document.getElementById('chatbotFab').addEventListener('click', () => {
+        document.getElementById('chatWindow').classList.toggle('hidden');
+      });
+      document.getElementById('closeChatBtn').addEventListener('click', () => {
+        document.getElementById('chatWindow').classList.add('hidden');
+      });
+      document.querySelectorAll('.quick-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.textContent;
+          appendChatMsg(text, true);
+          setTimeout(() => appendChatMsg(getBotReply(text), false), 220);
+        });
+      });
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        const val = input.value.trim();
+        if (!val) return;
+        appendChatMsg(val, true);
+        input.value = '';
+        setTimeout(() => appendChatMsg(getBotReply(val), false), 250);
+      });
+
+      // Quick top
+      document.getElementById('quickTopBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
