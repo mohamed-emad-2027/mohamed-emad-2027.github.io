@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://mohamed-emad-2027.github.io/sitemap.xml
