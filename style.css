@@ -2920,3 +2920,53 @@ body.pro-focus-mode .j-opt-fab, body.pro-focus-mode .ambient-bg {
 /* === v93 Performance & Accessibility Optimization === */
 .research-card, .section-card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* ===== Fix: AI Chat Window Height/Width on Tablet Landscape & Mobile (v2027390) ===== */
+.ai-chat-window {
+    width: min(440px, calc(100vw - 28px)) !important;
+    max-width: calc(100vw - 28px) !important;
+    max-height: calc(100dvh - 108px) !important;
+    height: min(600px, calc(100dvh - 108px)) !important;
+    bottom: 72px !important;
+    box-sizing: border-box !important;
+}
+.ai-chat-window .ai-chat-header {
+    flex: 0 0 auto !important;
+}
+.ai-chat-window #proAiToolbar {
+    flex: 0 0 auto !important;
+}
+.ai-chat-window .ai-chat-messages {
+    flex: 1 1 auto !important;
+    min-height: 120px !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+}
+.ai-chat-window .ai-chat-input {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    flex-wrap: nowrap !important;
+}
+.ai-chat-window .ai-chat-input input#botInput {
+    flex: 1 1 auto !important;
+    min-width: 110px !important;
+}
+.ai-chat-window .ai-chat-input button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+}
+@media (max-width: 640px) {
+    .ai-chat-window {
+        position: fixed !important;
+        left: 8px !important;
+        right: 8px !important;
+        bottom: 76px !important;
+        width: auto !important;
+        max-width: none !important;
+        height: min(74dvh, calc(100dvh - 96px)) !important;
+        max-height: calc(100dvh - 96px) !important;
+    }
+}
