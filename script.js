@@ -665,7 +665,7 @@ let activeAiAbortController = null;
 let pendingChatImage = null; // { mimeType, base64, dataUrl, name }
 const aiResponseCache = new Map();
 let isSpeaking = false;
-const CHAT_HISTORY_STORAGE_KEY = 'pro_ai_chat_history_2027';
+const CHAT_HISTORY_STORAGE_KEY = 'pro_ai_chat_history_ar_2027';
 const AI_AVATAR_STORAGE_KEY = 'pro_ai_avatar_2027';
 
 const DEFAULT_AI_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -1315,7 +1315,13 @@ function clearPendingChatImage() {
 function toggleChatBot() {
     injectProChatbotUI();
     const win = document.getElementById('aiChatWindow');
-    if (win) win.classList.toggle('open');
+    if (win) {
+        const wasOpen = win.classList.contains('open');
+        win.classList.toggle('open');
+        if (wasOpen && typeof clearProChat === 'function') {
+            clearProChat();
+        }
+    }
 }
 
 function toggleApiKeyPanel() {
