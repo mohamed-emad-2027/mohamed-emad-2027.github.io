@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كيف تعمل الشبكات العصبية الاصطناعية؟ شرح مبسط مع أمثلة عملية | نيكسوس لاب للذكاء الاصطناعي</title>
+  <meta name="description" content="فهم واضح لبنية الشبكات العصبية الاصطناعية: العصبون، الأوزان، دالة التنشيط، الانتشار العكسي، وتدريب النماذج بلغة عربية سلسة وأمثلة كود بايثون.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mohamed-emad-2027.github.io/neural-networks-explained-ar.html">
+  <meta property="og:site_name" content="نيكسوس لاب للذكاء الاصطناعي">
+  <meta property="og:title" content="كيف تعمل الشبكات العصبية الاصطناعية؟ شرح مبسط مع أمثلة عملية">
+  <meta property="og:description" content="فهم واضح لبنية الشبكات العصبية الاصطناعية: العصبون، الأوزان، دالة التنشيط، الانتشار العكسي، وتدريب النماذج بلغة عربية سلسة وأمثلة كود بايثون.">
+  <meta property="og:url" content="https://mohamed-emad-2027.github.io/neural-networks-explained-ar.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:image" content="https://mohamed-emad-2027.github.io/icon-512.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9116625152162920" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "كيف تعمل الشبكات العصبية الاصطناعية؟ شرح مبسط مع أمثلة عملية",
+  "description": "فهم واضح لبنية الشبكات العصبية الاصطناعية: العصبون، الأوزان، دالة التنشيط، الانتشار العكسي، وتدريب النماذج بلغة عربية سلسة وأمثلة كود بايثون.",
+  "inLanguage": "ar",
+  "author": {
+    "@type": "Person",
+    "name": "محمد عماد عباس"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "نيكسوس لاب للذكاء الاصطناعي"
+  },
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "mainEntityOfPage": "https://mohamed-emad-2027.github.io/neural-networks-explained-ar.html"
+}
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 14px 48px;
+      background: #020617; color: #e2e8f0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      line-height: 1.9;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: rgba(15,23,42,0.94); border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 14px; padding: 12px 18px; margin-bottom: 22px;
+    }
+    .topbar nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .topbar a { color: #fbbf24; text-decoration: none; font-weight: 700; font-size: .92rem; }
+    .topbar a:hover { text-decoration: underline; }
+    .topbar a.brand { color: #38bdf8; font-weight: 900; font-size: 1.02rem; }
+    article.card, section.card {
+      background: rgba(15,23,42,0.95); border: 1px solid rgba(148,163,184,0.22);
+      border-radius: 18px; padding: 30px 26px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block; background: rgba(251,191,36,0.14); color: #fbbf24;
+      border: 1px solid rgba(251,191,36,0.45); padding: 3px 12px; border-radius: 999px;
+      font-size: .8rem; font-weight: 800; margin-bottom: 12px;
+    }
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: #94a3b8;
+      margin: 8px 0 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(148,163,184,0.18);
+    }
+    h1 { margin: 0 0 10px; font-size: 1.78rem; color: #f8fafc; line-height: 1.42; }
+    h2 { margin: 28px 0 10px; font-size: 1.3rem; color: #38bdf8; line-height: 1.45; }
+    h3 { margin: 20px 0 8px; font-size: 1.06rem; color: #fbbf24; }
+    p, li { color: #cbd5e1; font-size: .99rem; }
+    ul, ol { padding-right: 22px; }
+    li { margin-bottom: 6px; }
+    .tip, .warn {
+      border-radius: 12px; padding: 14px 18px; margin: 18px 0;
+    }
+    .tip { background: rgba(56,189,248,0.1); border-right: 4px solid #38bdf8; }
+    .warn { background: rgba(245,158,11,0.1); border-right: 4px solid #f59e0b; }
+    pre {
+      background: #0b1120; border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+      direction: ltr; text-align: left; color: #7dd3fc; font-size: .87rem; line-height: 1.6;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(148,163,184,0.14); padding: 1px 6px; border-radius: 5px;
+      direction: ltr; unicode-bidi: embed; font-size: .88em; color: #7dd3fc;
+    }
+    pre code { background: none; padding: 0; font-size: 1em; }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: .92rem;
+      background: rgba(2,6,23,0.6); border: 1px solid rgba(148,163,184,0.22);
+    }
+    th, td {
+      padding: 10px 12px; border: 1px solid rgba(148,163,184,0.2);
+      text-align: right; vertical-align: top;
+    }
+    th { background: rgba(56,189,248,0.14); color: #f8fafc; font-weight: 800; }
+    details.faq {
+      background: rgba(30,41,59,0.6); border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 10px;
+    }
+    details.faq summary { cursor: pointer; font-weight: 700; color: #f8fafc; }
+    details.faq p { margin: 8px 0 0; font-size: .94rem; }
+    .cta {
+      display: inline-block; margin-top: 16px; padding: 11px 22px; border-radius: 10px;
+      background: linear-gradient(135deg,#f59e0b,#d97706); color: #0b0e14;
+      font-weight: 800; text-decoration: none;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;
+      margin-top: 16px;
+    }
+    .guide-tile {
+      display: block; padding: 16px; border-radius: 14px;
+      background: rgba(30,41,59,0.78); border: 1px solid rgba(148,163,184,0.24);
+      color: #f8fafc; text-decoration: none; transition: border-color .2s;
+    }
+    .guide-tile:hover { border-color: #38bdf8; }
+    .guide-tile .tag {
+      display: inline-block; font-size: .74rem; font-weight: 700; color: #38bdf8;
+      background: rgba(56,189,248,0.12); padding: 2px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .guide-tile strong { display: block; color: #fbbf24; font-size: .98rem; margin-bottom: 4px; }
+    .guide-tile span { display: block; font-size: .85rem; color: #cbd5e1; line-height: 1.6; }
+    .related {
+      margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(148,163,184,0.2);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+    }
+    .related a {
+      display: block; padding: 10px 14px; border-radius: 10px;
+      background: rgba(30,41,59,0.72); border: 1px solid rgba(148,163,184,0.22);
+      color: #e2e8f0; text-decoration: none; font-size: .9rem; font-weight: 700;
+    }
+    .related a:hover { border-color: #fbbf24; color: #fbbf24; }
+    footer {
+      text-align: center; margin-top: 28px; padding-top: 16px;
+      border-top: 1px solid rgba(148,163,184,0.2); color: #94a3b8; font-size: .86rem;
+    }
+    footer a { color: #cbd5e1; text-decoration: none; margin: 0 6px; }
+    footer a:hover { color: #fbbf24; }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.45rem; }
+      article.card, section.card { padding: 22px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html">⚡ نيكسوس لاب للذكاء الاصطناعي</a>
+      <nav aria-label="التنقل الرئيسي">
+        <a href="index.html">الأدوات</a>
+        <a href="guides.html">مكتبة الأدلة</a>
+        <a href="about.html">عن المنصة</a>
+        <a href="contact.html">تواصل معنا</a>
+      </nav>
+    </header>
+    <article class="card">
+      <span class="badge">أساسيات الذكاء الاصطناعي</span>
+      <h1>كيف تعمل الشبكات العصبية الاصطناعية؟ شرح مبسط مع أمثلة عملية</h1>
+      <div class="meta-row">
+        <span>✍️ إعداد: محمد عماد عباس</span>
+        <span>📂 القسم: التعلم العميق</span>
+        <span>⏱️ 8 دقائق قراءة</span>
+        <span>🗓️ آخر تحديث: 2026-12-24</span>
+      </div>
+
+      <p>عندما ترى تطبيقاً يميّز خط اليد، أو يترجم الصوت إلى نص فوري، أو يكتشف الأعراض في صور الأشعة، فإن المحرك الذي يقف وراء هذه القدرة هو في الغالب <strong>الشبكة العصبية الاصطناعية (Artificial Neural Network)</strong>. ورغم أن الاسم يبدو مستوحى من الدماغ البشري، فإن الفكرة الرياضية الأساسية أبسط مما تتخيل.</p>
+
+      <h2>1. الوحدة الأساسية: العصبون الاصطناعي (Perceptron)</h2>
+      <p>كل شبكة عصبية تتكون من عدد كبير من الوحدات الحسابية الصغيرة تُسمى <strong>العصبونات</strong>. يتلقى العصبون الواحد عدة أرقام كمدخلات (Inputs)، ويضرب كل رقم في قيمة تُسمى <strong>الوزن (Weight)</strong> تعبّر عن مدى أهمية هذا المدخل، ثم يضيف رقماً ثابتاً يُسمى <strong>الانحياز (Bias)</strong>، وأخيراً يمرر الناتج عبر <strong>دالة تنشيط (Activation Function)</strong> لتحديد مقدار خروجه.</p>
+      <p>المعادلة الرياضية لخطوة واحدة بسيطة: <code>z = w1*x1 + w2*x2 + b</code> ثم <code>y = activation(z)</code>.</p>
+
+      <h2>2. الطبقات الثلاث داخل أي شبكة عصبية</h2>
+      <ul>
+        <li><strong>طبقة الإدخال (Input Layer):</strong> تستقبل البيانات الخام مثل قيم سطوع البكسل في صورة أو أرقام تمثل كلمات في جملة.</li>
+        <li><strong>الطبقات المخفية (Hidden Layers):</strong> هنا يحدث السحر الحقيقي؛ الطبقة الأولى تكتشف أنماطاً بسيطة مثل الحواف والخطوط، والطبقة التالية تدمجها لتفهم أشكالاً أعقد مثل العيون أو الإطارات.</li>
+        <li><strong>طبقة الإخراج (Output Layer):</strong> تعطي القرار النهائي، مثل احتمال أن تكون الصورة «قطة 94%» أو «سيارة 6%».</li>
+      </ul>
+
+      <h2>3. كيف «تتعلّم» الشبكة فعلياً؟</h2>
+      <p>في بداية التدريب تكون الأوزان عشوائية تماماً، لذا تخطئ الشبكة في توقعاتها. لكي تتحسّن، تمر بدورة متكررة من أربع خطوات:</p>
+      <ol>
+        <li><strong>الانتشار الأمامي (Forward Pass):</strong> تمرّر البيانات عبر الطبقات وتحسب التوقع.</li>
+        <li><strong>حساب دالة الخسارة (Loss Function):</strong> تقيس مقدار البُعد بين توقع الشبكة والإجابة الصحيحة.</li>
+        <li><strong>الانتشار العكسي (Backpropagation):</strong> تحسب مقدار مساهمة كل وزن في هذا الخطأ باستخدام التفاضل.</li>
+        <li><strong>تحديث الأوزان (Gradient Descent):</strong> تعدّل الأوزان بمقدار صغير يُسمى <em>معدل التعلّم (Learning Rate)</em> لتقليل الخطأ في المحاولة القادمة.</li>
+      </ol>
+
+      <h2>مثال بايثون عملي لعصبون واحد</h2>
+      <pre><code>import math
+
+def sigmoid(z):
+    return 1 / (1 + math.exp(-z))
+
+# مدخلات: [ساعات المذاكرة, نسبة الحضور]
+inputs = [4.0, 0.9]
+weights = [0.65, 2.2]
+bias = -3.0
+
+z = sum(x * w for x, w in zip(inputs, weights)) + bias
+probability = sigmoid(z)
+print(f"احتمال النجاح المتوقع: {probability * 100:.1f}%")</code></pre>
+
+      <h2>أشهر دوال التنشيط ومكان استخدامها</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الدالة</th>
+              <th>نطاق المخرجات</th>
+              <th>الاستخدام الشائع</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ReLU</code></td>
+              <td>من 0 إلى ما لا نهاية</td>
+              <td>الخيار الأول في أغلب الطبقات المخفية لسرعتها</td>
+            </tr>
+            <tr>
+              <td><code>Sigmoid</code></td>
+              <td>بين 0 و 1</td>
+              <td>مخرجات التصنيف الثنائي (نعم / لا)</td>
+            </tr>
+            <tr>
+              <td><code>Softmax</code></td>
+              <td>احتمالات مجموعها 1</td>
+              <td>طبقة الإخراج للتصنيف بين عدة فئات</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warn"><strong>انتبه لمشكلة فرط التخصيص (Overfitting):</strong> إذا درّبت الشبكة على عدد قليل من الأمثلة لفترة طويلة جداً، قد تحفظ الأمثلة بدلاً من فهم القاعدة العامة. الحل دائماً هو تقسيم البيانات إلى تدريب واختبار (Train / Validation / Test) واستخدام بيانات متنوعة.</div>
+
+      <h2>الأسئلة الشائعة</h2>
+      <details class="faq">
+        <summary>هل أحتاج إلى بطاقة رسوميات (GPU) لتعلّم الشبكات العصبية؟</summary>
+        <p>للتعلّم وفهم الأساسيات وتجربة نماذج صغيرة لا تحتاج لجهاز قوي؛ يمكنك التدريب على المعالج العادي أو داخل المتصفح عبر بايثون وWebAssembly.</p>
+      </details>
+      <details class="faq">
+        <summary>ما الفرق بين الشبكة العصبية والتعلم العميق؟</summary>
+        <p>التعلم العميق (Deep Learning) يعني ببساطة استخدام شبكات عصبية تحتوي على عدد كبير من الطبقات المخفية لاكتشاف أنماط معقدة تلقائياً.</p>
+      </details>
+
+      <a class="cta" href="index.html">جرّب الأدوات المجانية الآن داخل نيكسوس لاب ←</a>
+      <h2 style="margin-top:28px;">مقالات ذات صلة</h2>
+      <div class="related">
+        <a href="ai-guide-ar.html">🧠 التطور الهرمي للذكاء الاصطناعي</a>
+        <a href="computer-vision-cnn-ar.html">👁️ مدخل إلى الرؤية الحاسوبية CNN</a>
+        <a href="how-llms-work-ar.html">💬 كيف تعمل النماذج اللغوية الكبيرة</a>
+        <a href="guides.html">📚 جميع الأدلة التعليمية</a>
+      </div>
+    </article>
+    <footer>
+      <p>
+        <a href="index.html">الرئيسية</a> |
+        <a href="guides.html">مكتبة الأدلة</a> |
+        <a href="about.html">عن المنصة</a> |
+        <a href="privacy.html">سياسة الخصوصية</a> |
+        <a href="terms.html">شروط الاستخدام</a> |
+        <a href="contact.html">تواصل معنا</a>
+      </p>
+      <p>© 2026 - 2027 نيكسوس لاب للذكاء الاصطناعي — محمد عماد عباس</p>
+    </footer>
+  </div>
+</body>
+</html>

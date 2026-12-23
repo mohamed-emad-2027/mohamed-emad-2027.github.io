@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دليل الأمان الرقمي للطلاب والمبرمجين: حماية الحسابات ومفاتيح API | نيكسوس لاب للذكاء الاصطناعي</title>
+  <meta name="description" content="خطوات عملية لحماية حسابك على GitHub ومفاتيح الذكاء الاصطناعي API Keys، وكيف تتجنب تسريب البيانات السرية في ملفات الواجهة الأمامية.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mohamed-emad-2027.github.io/cybersecurity-students-ar.html">
+  <meta property="og:site_name" content="نيكسوس لاب للذكاء الاصطناعي">
+  <meta property="og:title" content="دليل الأمان الرقمي للطلاب والمبرمجين: حماية الحسابات ومفاتيح API">
+  <meta property="og:description" content="خطوات عملية لحماية حسابك على GitHub ومفاتيح الذكاء الاصطناعي API Keys، وكيف تتجنب تسريب البيانات السرية في ملفات الواجهة الأمامية.">
+  <meta property="og:url" content="https://mohamed-emad-2027.github.io/cybersecurity-students-ar.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:image" content="https://mohamed-emad-2027.github.io/icon-512.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9116625152162920" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "دليل الأمان الرقمي للطلاب والمبرمجين: حماية الحسابات ومفاتيح API",
+  "description": "خطوات عملية لحماية حسابك على GitHub ومفاتيح الذكاء الاصطناعي API Keys، وكيف تتجنب تسريب البيانات السرية في ملفات الواجهة الأمامية.",
+  "inLanguage": "ar",
+  "author": {
+    "@type": "Person",
+    "name": "محمد عماد عباس"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "نيكسوس لاب للذكاء الاصطناعي"
+  },
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "mainEntityOfPage": "https://mohamed-emad-2027.github.io/cybersecurity-students-ar.html"
+}
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 14px 48px;
+      background: #020617; color: #e2e8f0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      line-height: 1.9;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: rgba(15,23,42,0.94); border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 14px; padding: 12px 18px; margin-bottom: 22px;
+    }
+    .topbar nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .topbar a { color: #fbbf24; text-decoration: none; font-weight: 700; font-size: .92rem; }
+    .topbar a:hover { text-decoration: underline; }
+    .topbar a.brand { color: #38bdf8; font-weight: 900; font-size: 1.02rem; }
+    article.card, section.card {
+      background: rgba(15,23,42,0.95); border: 1px solid rgba(148,163,184,0.22);
+      border-radius: 18px; padding: 30px 26px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block; background: rgba(251,191,36,0.14); color: #fbbf24;
+      border: 1px solid rgba(251,191,36,0.45); padding: 3px 12px; border-radius: 999px;
+      font-size: .8rem; font-weight: 800; margin-bottom: 12px;
+    }
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: #94a3b8;
+      margin: 8px 0 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(148,163,184,0.18);
+    }
+    h1 { margin: 0 0 10px; font-size: 1.78rem; color: #f8fafc; line-height: 1.42; }
+    h2 { margin: 28px 0 10px; font-size: 1.3rem; color: #38bdf8; line-height: 1.45; }
+    h3 { margin: 20px 0 8px; font-size: 1.06rem; color: #fbbf24; }
+    p, li { color: #cbd5e1; font-size: .99rem; }
+    ul, ol { padding-right: 22px; }
+    li { margin-bottom: 6px; }
+    .tip, .warn {
+      border-radius: 12px; padding: 14px 18px; margin: 18px 0;
+    }
+    .tip { background: rgba(56,189,248,0.1); border-right: 4px solid #38bdf8; }
+    .warn { background: rgba(245,158,11,0.1); border-right: 4px solid #f59e0b; }
+    pre {
+      background: #0b1120; border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+      direction: ltr; text-align: left; color: #7dd3fc; font-size: .87rem; line-height: 1.6;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(148,163,184,0.14); padding: 1px 6px; border-radius: 5px;
+      direction: ltr; unicode-bidi: embed; font-size: .88em; color: #7dd3fc;
+    }
+    pre code { background: none; padding: 0; font-size: 1em; }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: .92rem;
+      background: rgba(2,6,23,0.6); border: 1px solid rgba(148,163,184,0.22);
+    }
+    th, td {
+      padding: 10px 12px; border: 1px solid rgba(148,163,184,0.2);
+      text-align: right; vertical-align: top;
+    }
+    th { background: rgba(56,189,248,0.14); color: #f8fafc; font-weight: 800; }
+    details.faq {
+      background: rgba(30,41,59,0.6); border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 10px;
+    }
+    details.faq summary { cursor: pointer; font-weight: 700; color: #f8fafc; }
+    details.faq p { margin: 8px 0 0; font-size: .94rem; }
+    .cta {
+      display: inline-block; margin-top: 16px; padding: 11px 22px; border-radius: 10px;
+      background: linear-gradient(135deg,#f59e0b,#d97706); color: #0b0e14;
+      font-weight: 800; text-decoration: none;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;
+      margin-top: 16px;
+    }
+    .guide-tile {
+      display: block; padding: 16px; border-radius: 14px;
+      background: rgba(30,41,59,0.78); border: 1px solid rgba(148,163,184,0.24);
+      color: #f8fafc; text-decoration: none; transition: border-color .2s;
+    }
+    .guide-tile:hover { border-color: #38bdf8; }
+    .guide-tile .tag {
+      display: inline-block; font-size: .74rem; font-weight: 700; color: #38bdf8;
+      background: rgba(56,189,248,0.12); padding: 2px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+    .guide-tile strong { display: block; color: #fbbf24; font-size: .98rem; margin-bottom: 4px; }
+    .guide-tile span { display: block; font-size: .85rem; color: #cbd5e1; line-height: 1.6; }
+    .related {
+      margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(148,163,184,0.2);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+    }
+    .related a {
+      display: block; padding: 10px 14px; border-radius: 10px;
+      background: rgba(30,41,59,0.72); border: 1px solid rgba(148,163,184,0.22);
+      color: #e2e8f0; text-decoration: none; font-size: .9rem; font-weight: 700;
+    }
+    .related a:hover { border-color: #fbbf24; color: #fbbf24; }
+    footer {
+      text-align: center; margin-top: 28px; padding-top: 16px;
+      border-top: 1px solid rgba(148,163,184,0.2); color: #94a3b8; font-size: .86rem;
+    }
+    footer a { color: #cbd5e1; text-decoration: none; margin: 0 6px; }
+    footer a:hover { color: #fbbf24; }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.45rem; }
+      article.card, section.card { padding: 22px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html">⚡ نيكسوس لاب للذكاء الاصطناعي</a>
+      <nav aria-label="التنقل الرئيسي">
+        <a href="index.html">الأدوات</a>
+        <a href="guides.html">مكتبة الأدلة</a>
+        <a href="about.html">عن المنصة</a>
+        <a href="contact.html">تواصل معنا</a>
+      </nav>
+    </header>
+    <article class="card">
+      <span class="badge">الأمن السيبراني</span>
+      <h1>دليل الأمان الرقمي للطلاب والمبرمجين: حماية الحسابات ومفاتيح API</h1>
+      <div class="meta-row">
+        <span>✍️ إعداد: محمد عماد عباس</span>
+        <span>📂 القسم: الأمن الرقمي</span>
+        <span>⏱️ 7 دقائق قراءة</span>
+        <span>🗓️ آخر تحديث: 2026-12-24</span>
+      </div>
+
+      <p>أثناء بناء أول موقع أو مشروع ذكاء اصطناعي، يركز الكثير من المبتدئين على شكل الواجهة وسرعة التشغيل، ثم يقعون بالخطأ في ثغرة أمنية خطيرة مثل رفع مفتاح <strong>API Key</strong> سري داخل ملف <code>script.js</code> على مستودع GitHub عام. هذا الخطأ وحده قد يعرّض حسابك للاختراق أو الاستهلاك غير المصرح به خلال دقائق.</p>
+
+      <h2>1. لماذا يُمنع وضع مفاتيح API داخل كود المتصفح؟</h2>
+      <p>كل ملف <code>HTML</code> أو <code>CSS</code> أو <code>JavaScript</code> ترسله للمتصفح يمكن لأي زائر فتحه بسهولة عبر الضغط على <strong>Inspect / View Source</strong>. لذلك أي مفتاح سري تضعه في الواجهة الأمامية يُعد مفتاحاً مكشوفاً للعالم كله، كما تقوم روبوتات آلية بفحص مستودعات GitHub العامة يومياً للبحث عن المفاتيح المسرّبة.</p>
+
+      <h2>2. الحل الصحيح: استخدام وسيط سحابي (Backend Proxy)</h2>
+      <p>لإبقاء مفتاحك سرياً، ضعه داخل متغيرات بيئة مشفرة (Secrets) على خادم وسيط مثل <strong>Cloudflare Workers</strong> أو أي Backend آخر. عندها يتصل موقعك بالوسيط فقط، والوسيط هو من يضيف المفتاح السري ويتواصل مع خدمة الذكاء الاصطناعي.</p>
+      <pre><code>// مثال فكرة الوسيط داخل Cloudflare Worker (بدون كشف المفتاح للزائر)
+export default {
+  async fetch(request, env) {
+    const apiKey = env.GEMINI_API_KEY; // مخزّن كسرّ مشفّر فقط
+    // أرسل الطلب إلى الخدمة المستهدفة وأعد الرد بأمان
+    return new Response(JSON.stringify({ ok: true }), {
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+};</code></pre>
+
+      <h2>3. أساسيات حماية حسابك على GitHub والبريد الإلكتروني</h2>
+      <ul>
+        <li><strong>تفعيل التحقق بخطوتين (2FA):</strong> استخدم تطبيق مصادقة (Authenticator App) أو مفتاح مرور (Passkey) بدلاً من الاعتماد على الرسائل النصية فقط.</li>
+        <li><strong>كلمة مرور فريدة لكل منصة:</strong> لا تعيد استخدام كلمة مرور بريدك في مواقع أخرى، واستخدم مدير كلمات مرور موثوق.</li>
+        <li><strong>ملف <code>.gitignore</code>:</strong> أضف دائماً ملفات <code>.env</code> وأي ملفات تحتوي على إعدادات حساسة إلى <code>.gitignore</code> قبل رفع الكود.</li>
+        <li><strong>إلغاء المفتاح فوراً عند الاشتباه بتسريبه:</strong> حذف الملف من GitHub وحده لا يكفي لأن سجل التعديلات (Commit History) يحتفظ به؛ يجب توليد مفتاح جديد وإلغاء القديم فوراً.</li>
+      </ul>
+
+      <h2>4. كيف تتعرف على رسائل التصيّد (Phishing)؟</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العلامة</th>
+              <th>رسالة حقيقية</th>
+              <th>رسالة تصيّد محتملة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>عنوان المرسل</td>
+              <td>نطاق رسمي واضح ومطابق للشركة</td>
+              <td>أحرف غريبة أو نطاق مجاني غير مرتبط</td>
+            </tr>
+            <tr>
+              <td>أسلوب الطلب</td>
+              <td>هادئ ويوجهك لفتح حسابك بنفسك</td>
+              <td>استعجال وتهديد بإغلاق الحساب فوراً</td>
+            </tr>
+            <tr>
+              <td>الروابط</td>
+              <td>تؤدي مباشرةً للموقع الرسمي بـ HTTPS</td>
+              <td>روابط مختصرة أو متشابهة إملائياً</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip"><strong>قاعدة بسيطة تحميك 99% من الوقت:</strong> لا تُرسل أبداً أي كلمة مرور أو رمز تحقق أو مفتاح API في محادثة أو بريد إلكتروني أو داخل ملف عام على الإنترنت.</div>
+
+      <h2>الأسئلة الشائعة</h2>
+      <details class="faq">
+        <summary>ماذا أفعل إذا رفعت مفتاح API بالخطأ على GitHub؟</summary>
+        <p>ادخل فوراً إلى لوحة تحكم الخدمة (مثل Google AI Studio)، قم بحذف أو تدوير (Revoke/Rotate) المفتاح المسرّب، ثم أنشئ مفتاحاً جديداً واحفظه في متغيرات البيئة فقط.</p>
+      </details>
+      <details class="faq">
+        <summary>هل وجود <code>HTTPS</code> يعني أن الموقع آمن 100%؟</summary>
+        <p>HTTPS يشفّر الاتصال بينك وبين الموقع، لكنه لا يمنع المواقع المزيفة من الحصول على شهادة SSL. تحقق دائماً من اسم النطاق الصحيح في شريط العنوان.</p>
+      </details>
+
+      <a class="cta" href="index.html">جرّب الأدوات المجانية الآن داخل نيكسوس لاب ←</a>
+      <h2 style="margin-top:28px;">مقالات ذات صلة</h2>
+      <div class="related">
+        <a href="prompt-engineering-ar.html">✨ هندسة الأوامر وكشف الهلوسة</a>
+        <a href="html-css-js-roadmap-ar.html">🗺️ خارطة طريق تطوير الويب</a>
+        <a href="sqlite-browser-guide-ar.html">🗄️ دليل SQLite في المتصفح</a>
+        <a href="guides.html">📚 جميع الأدلة التعليمية</a>
+      </div>
+    </article>
+    <footer>
+      <p>
+        <a href="index.html">الرئيسية</a> |
+        <a href="guides.html">مكتبة الأدلة</a> |
+        <a href="about.html">عن المنصة</a> |
+        <a href="privacy.html">سياسة الخصوصية</a> |
+        <a href="terms.html">شروط الاستخدام</a> |
+        <a href="contact.html">تواصل معنا</a>
+      </p>
+      <p>© 2026 - 2027 نيكسوس لاب للذكاء الاصطناعي — محمد عماد عباس</p>
+    </footer>
+  </div>
+</body>
+</html>
