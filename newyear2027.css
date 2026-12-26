@@ -1,5 +1,93 @@
-/* NexusLab AI — New Year 2027 Global Edition (v2027404) */
+/* NexusLab AI — 2027 Pro UI Studio & Touch Command Hub (v2027405) */
 
+:root {
+  --nx-accent: #38bdf8;
+  --nx-gold: #fbbf24;
+  --nx-bg: #0f172a;
+  --nx-border: rgba(56, 189, 248, 0.42);
+}
+
+/* ===== 4 Switchable Live Interfaces (Themes) ===== */
+html[data-nx-theme="royal"] {
+  --nx-accent: #38bdf8;
+  --nx-gold: #fbbf24;
+  --nx-bg: #0f172a;
+  --nx-border: rgba(251, 191, 36, 0.45);
+}
+html[data-nx-theme="cyber"] {
+  --nx-accent: #10b981;
+  --nx-gold: #22d3ee;
+  --nx-bg: #02120e;
+  --nx-border: rgba(16, 185, 129, 0.55);
+}
+html[data-nx-theme="cyber"] body {
+  background-color: #020c09 !important;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.14), transparent 40%),
+    radial-gradient(circle at 82% 85%, rgba(34, 211, 238, 0.12), transparent 42%) !important;
+}
+html[data-nx-theme="cyber"] .nx27-banner {
+  background: linear-gradient(135deg, rgba(2, 20, 15, 0.96), rgba(6, 44, 34, 0.94)) !important;
+  border-color: rgba(16, 185, 129, 0.58) !important;
+}
+html[data-nx-theme="cyber"] #nx27ScrollBar {
+  background: linear-gradient(90deg, #10b981, #22d3ee, #34d399, #10b981) !important;
+}
+
+html[data-nx-theme="violet"] {
+  --nx-accent: #c084fc;
+  --nx-gold: #f472b6;
+  --nx-bg: #140d2b;
+  --nx-border: rgba(192, 132, 252, 0.55);
+}
+html[data-nx-theme="violet"] body {
+  background-color: #0c071c !important;
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(168, 85, 247, 0.18), transparent 42%),
+    radial-gradient(circle at 80% 80%, rgba(244, 114, 182, 0.14), transparent 42%) !important;
+}
+html[data-nx-theme="violet"] .nx27-banner {
+  background: linear-gradient(135deg, rgba(20, 13, 43, 0.96), rgba(59, 7, 100, 0.92)) !important;
+  border-color: rgba(192, 132, 252, 0.58) !important;
+}
+html[data-nx-theme="violet"] #nx27ScrollBar {
+  background: linear-gradient(90deg, #c084fc, #f472b6, #38bdf8, #c084fc) !important;
+}
+
+html[data-nx-theme="crystal"] {
+  --nx-accent: #0284c7;
+  --nx-gold: #d97706;
+  --nx-bg: #ffffff;
+  --nx-border: rgba(2, 132, 199, 0.45);
+}
+html[data-nx-theme="crystal"] .nx27-banner {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe 55%, #fef3c7) !important;
+  border-color: rgba(2, 132, 199, 0.45) !important;
+  color: #0f172a !important;
+}
+html[data-nx-theme="crystal"] .nx27-title { color: #0f172a !important; }
+html[data-nx-theme="crystal"] .nx27-sub { color: #334155 !important; }
+html[data-nx-theme="crystal"] .nx27-cd-box {
+  background: #ffffff !important;
+  border-color: rgba(2, 132, 199, 0.35) !important;
+}
+html[data-nx-theme="crystal"] .nx27-cd-box strong { color: #0284c7 !important; }
+html[data-nx-theme="crystal"] .nx27-btn {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-nx-theme="crystal"] .nx27-btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #0b0e14 !important;
+  border-color: #d97706 !important;
+}
+html[data-nx-theme="crystal"] .nx27-close {
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+/* ===== Scroll Progress Bar ===== */
 #nx27ScrollBar {
   position: fixed;
   top: 0;
@@ -18,6 +106,7 @@
   100% { background-position: 200% 50%; }
 }
 
+/* ===== Fireworks Canvas ===== */
 #nx27FireworksCanvas {
   position: fixed;
   inset: 0;
@@ -28,6 +117,7 @@
   display: none;
 }
 
+/* ===== 2027 Banner ===== */
 .nx27-banner {
   position: relative;
   z-index: 50;
@@ -37,7 +127,7 @@
   border-radius: 16px;
   direction: rtl;
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.94) 55%, rgba(15, 23, 42, 0.96));
-  border: 1px solid rgba(251, 191, 36, 0.45);
+  border: 1px solid var(--nx-border);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   flex-wrap: wrap;
@@ -48,13 +138,7 @@
   font-family: 'Cairo', system-ui, sans-serif;
 }
 .nx27-banner.nx27-hidden { display: none !important; }
-
-.nx27-banner-main {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+.nx27-banner-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .nx27-badge {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   color: #0b0e14;
@@ -62,28 +146,15 @@
   font-weight: 900;
   padding: 3px 10px;
   border-radius: 999px;
-  letter-spacing: 0.3px;
   white-space: nowrap;
 }
-.nx27-title {
-  font-size: 0.94rem;
-  font-weight: 800;
-  color: #f8fafc;
-}
-.nx27-sub {
-  font-size: 0.8rem;
-  color: #cbd5e1;
-}
+.nx27-title { font-size: 0.94rem; font-weight: 800; color: #f8fafc; }
+.nx27-sub { font-size: 0.79rem; color: #cbd5e1; }
 
-.nx27-countdown {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  direction: ltr;
-}
+.nx27-countdown { display: inline-flex; align-items: center; gap: 6px; direction: ltr; }
 .nx27-cd-box {
   background: rgba(2, 6, 23, 0.72);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 1px solid var(--nx-border);
   border-radius: 9px;
   padding: 4px 8px;
   min-width: 44px;
@@ -93,37 +164,28 @@
   display: block;
   font-size: 0.95rem;
   line-height: 1.1;
-  color: #38bdf8;
+  color: var(--nx-accent);
   font-variant-numeric: tabular-nums;
 }
-.nx27-cd-box span {
-  display: block;
-  font-size: 0.62rem;
-  color: #94a3b8;
-}
+.nx27-cd-box span { display: block; font-size: 0.62rem; color: #94a3b8; }
 
-.nx27-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+.nx27-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .nx27-btn {
   appearance: none;
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  border: 1px solid var(--nx-border);
   background: rgba(15, 23, 42, 0.9);
   color: #e2e8f0;
   border-radius: 10px;
-  padding: 6px 12px;
+  padding: 6px 11px;
   font-family: inherit;
-  font-size: 0.79rem;
+  font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   white-space: nowrap;
 }
 .nx27-btn:hover {
-  border-color: #fbbf24;
+  border-color: var(--nx-gold);
   background: rgba(30, 41, 59, 0.98);
   color: #ffffff;
   transform: translateY(-1px);
@@ -133,46 +195,68 @@
   color: #0b0e14;
   border-color: #fbbf24;
 }
-.nx27-btn-gold:hover {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  color: #020617;
-}
+.nx27-btn-gold:hover { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #020617; }
 .nx27-close {
   background: transparent;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  color: #cbd5e1;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #f1f5f9;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 9px;
   cursor: pointer;
-  font-size: 0.9rem;
-  line-height: 1;
+  font-size: 0.95rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.nx27-close:hover {
-  border-color: #f87171;
-  color: #f87171;
+.nx27-close:hover { border-color: #f87171; color: #f87171; background: rgba(248, 113, 113, 0.12); }
+
+/* ===== Theme Strip ===== */
+.nx27-theme-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(2, 6, 23, 0.45);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  align-items: center;
+}
+.nx27-theme-chip {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.nx27-theme-chip.active,
+.nx27-theme-chip:hover {
+  border-color: var(--nx-gold);
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
 }
 
-/* Floating Action Cluster (Command Search + Back-to-Top Ring) */
+/* ===== Floating Action Cluster ===== */
 .nx27-fab-cluster {
   position: fixed;
-  left: 16px;
+  left: 14px;
   bottom: 18px;
   z-index: 9900;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   align-items: center;
 }
 .nx27-fab {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 1.5px solid rgba(56, 189, 248, 0.55);
-  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid var(--nx-border);
+  background: rgba(15, 23, 42, 0.95);
   color: #f8fafc;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
   cursor: pointer;
@@ -183,19 +267,9 @@
   transition: transform 0.16s ease, border-color 0.16s ease;
   position: relative;
 }
-.nx27-fab:hover {
-  transform: scale(1.07);
-  border-color: #fbbf24;
-}
-.nx27-fab-top {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.16s ease;
-}
-.nx27-fab-top.visible {
-  opacity: 1;
-  pointer-events: auto;
-}
+.nx27-fab:hover { transform: scale(1.07); border-color: var(--nx-gold); }
+.nx27-fab-top { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.nx27-fab-top.visible { opacity: 1; pointer-events: auto; }
 .nx27-fab-top svg {
   position: absolute;
   inset: -2px;
@@ -205,17 +279,17 @@
   pointer-events: none;
 }
 
-/* Command Palette Modal (Ctrl+K) */
+/* ===== Command Palette Modal (Touch-Friendly & Guaranteed Close) ===== */
 #nx27CmdOverlay {
   position: fixed;
   inset: 0;
   z-index: 99980;
-  background: rgba(2, 6, 23, 0.72);
+  background: rgba(2, 6, 23, 0.78);
   backdrop-filter: blur(8px);
   display: none;
   align-items: flex-start;
   justify-content: center;
-  padding: 64px 14px 20px;
+  padding: 24px 12px 24px;
   direction: rtl;
   font-family: 'Cairo', system-ui, sans-serif;
 }
@@ -223,44 +297,86 @@
 
 .nx27-cmd-dialog {
   width: 100%;
-  max-width: 650px;
-  background: #0f172a;
-  border: 1px solid rgba(56, 189, 248, 0.42);
+  max-width: 670px;
+  background: var(--nx-bg);
+  border: 1.5px solid var(--nx-border);
   border-radius: 18px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  max-height: 82vh;
+  max-height: 86vh;
 }
 .nx27-cmd-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  background: rgba(2, 6, 23, 0.65);
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(2, 6, 23, 0.7);
 }
 .nx27-cmd-head input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
   color: #f8fafc;
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-family: inherit;
 }
 .nx27-cmd-head input::placeholder { color: #94a3b8; }
-.nx27-cmd-kbd {
-  font-size: 0.7rem;
-  color: #94a3b8;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 6px;
-  padding: 2px 7px;
-  direction: ltr;
+
+.nx27-cmd-close-btn {
+  appearance: none;
+  flex-shrink: 0;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1.5px solid rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
 }
+.nx27-cmd-close-btn:hover,
+.nx27-cmd-close-btn:active {
+  background: rgba(239, 68, 68, 0.36);
+  color: #ffffff;
+}
+
+.nx27-cmd-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(2, 6, 23, 0.35);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.nx27-filter-pill {
+  appearance: none;
+  flex-shrink: 0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.7);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.nx27-filter-pill.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--nx-accent);
+  color: #ffffff;
+}
+
 .nx27-cmd-progress {
-  padding: 10px 16px;
+  padding: 9px 14px;
   background: rgba(30, 41, 59, 0.5);
   border-bottom: 1px solid rgba(148, 163, 184, 0.14);
   display: flex;
@@ -268,12 +384,21 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   color: #cbd5e1;
+}
+.nx27-rank-pill {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
 }
 .nx27-prog-bar {
   flex: 1;
-  min-width: 120px;
+  min-width: 110px;
   height: 6px;
   background: rgba(2, 6, 23, 0.8);
   border-radius: 999px;
@@ -281,16 +406,19 @@
 }
 .nx27-prog-fill {
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  background: linear-gradient(90deg, var(--nx-accent), var(--nx-gold));
   border-radius: 999px;
   transition: width 0.3s ease;
 }
+
 .nx27-cmd-list {
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1;
 }
 .nx27-cmd-item {
   width: 100%;
@@ -311,19 +439,11 @@
 .nx27-cmd-item:hover,
 .nx27-cmd-item.active {
   background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.42);
+  border-color: var(--nx-border);
   color: #ffffff;
 }
-.nx27-cmd-item strong {
-  display: block;
-  font-size: 0.9rem;
-  color: #f8fafc;
-}
-.nx27-cmd-item span {
-  display: block;
-  font-size: 0.76rem;
-  color: #94a3b8;
-}
+.nx27-cmd-item strong { display: block; font-size: 0.9rem; color: #f8fafc; }
+.nx27-cmd-item span { display: block; font-size: 0.76rem; color: #94a3b8; }
 .nx27-cmd-cat {
   font-size: 0.7rem;
   font-weight: 800;
@@ -334,18 +454,24 @@
   border: 1px solid rgba(251, 191, 36, 0.3);
   white-space: nowrap;
 }
-.nx27-cmd-empty {
-  text-align: center;
-  padding: 24px 12px;
-  color: #94a3b8;
-  font-size: 0.9rem;
+.nx27-cmd-empty { text-align: center; padding: 24px 12px; color: #94a3b8; font-size: 0.9rem; }
+
+.nx27-cmd-footer {
+  padding: 10px 14px;
+  background: rgba(2, 6, 23, 0.72);
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
 }
 
 @media (max-width: 640px) {
   .nx27-banner { margin: 8px 8px 10px; padding: 11px 12px; }
   .nx27-fab-cluster { left: 10px; bottom: 14px; }
   .nx27-fab { width: 42px; height: 42px; font-size: 1rem; }
-  #nx27CmdOverlay { padding-top: 28px; }
+  #nx27CmdOverlay { padding: 12px 8px 14px; }
+  .nx27-cmd-dialog { max-height: 90vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   #nx27ScrollBar { animation: none; }

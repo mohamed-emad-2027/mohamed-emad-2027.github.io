@@ -1,18 +1,19 @@
-/* NexusLab AI — New Year 2027 Global Edition (v2027404)
- * Features:
- * 1) Live 2027 countdown banner (auto-switches to Happy 2027 on Jan 1, 2027)
- * 2) Physics-based HTML5 Canvas fireworks burst engine (on demand)
- * 3) Global Command Palette (Ctrl+K / Cmd+K / Floating button) searching all tools & guides
- * 4) Real Scroll Progress Bar & Circular Back-to-Top SVG Ring
- * 5) Real localStorage 2027 Learning Progress Tracker (guides visited)
- */
+/* NexusLab AI — 2027 Pro UI Studio & Touch Command Hub (v2027405) */
 (function initNexus2027GlobalEdition() {
   if (window.__nx27Initialized) return;
   window.__nx27Initialized = true;
 
   const LS_BANNER_HIDE = "nx27_banner_hidden_v1";
   const LS_VISITED_GUIDES = "nx27_visited_guides_v1";
+  const LS_THEME = "nx27_ui_theme_v1";
   const TARGET_2027 = new Date("2027-01-01T00:00:00+02:00").getTime();
+
+  const THEMES = [
+    { id: "royal", label: "👑 ملكي 2027" },
+    { id: "cyber", label: "⚡ سايبر نيون" },
+    { id: "violet", label: "💎 بنفسجي فائق" },
+    { id: "crystal", label: "☀️ نهاري كريستال" }
+  ];
 
   const CATALOG = [
     { title: "مكتبة الأدلة والشروحات الكاملة (12 دليلاً)", desc: "فهرس جميع المقالات العربية التعليمية", cat: "الأدلة", href: "guides.html" },
@@ -31,10 +32,34 @@
     { title: "هندسة الأوامر وكشف الهلوسة", desc: "كتابة Prompts دقيقة والتحقق من المخرجات", cat: "دليل", href: "prompt-engineering-ar.html" },
     { title: "النسخة الإنجليزية العالمية (Pro-2027)", desc: "English Edition — 83+ Free Online AI & STEM Labs", cat: "English", href: "https://mohamed-emad-2027.github.io/pro-2027/" },
     { title: "أطلق الألعاب النارية احتفالاً بـ 2027", desc: "عرض فيزيائي حي بالألوان الذهبية والنيون", cat: "2027", action: "fireworks" },
+    { title: "تغيير واجهة الموقع: ملكي 2027", desc: "ألوان ليلية ذهبية وسماوية", cat: "واجهات", action: "theme:royal" },
+    { title: "تغيير واجهة الموقع: سايبر نيون", desc: "أخضر ليزر وسماوي على أسود عميق", cat: "واجهات", action: "theme:cyber" },
+    { title: "تغيير واجهة الموقع: بنفسجي فائق", desc: "زجاجي بنفسجي ووردي حديث", cat: "واجهات", action: "theme:violet" },
+    { title: "تغيير واجهة الموقع: نهاري كريستال", desc: "واجهة مضيئة مريحة للقراءة بالنهار", cat: "واجهات", action: "theme:crystal" },
     { title: "تواصل معنا والرعاية الإعلانية", desc: "الاقتراحات والتعاون والإبلاغ عن أي مشكلة", cat: "دعم", href: "contact.html" },
     { title: "سياسة الخصوصية", desc: "كيف نحمي بياناتك وخصوصية استخدامك", cat: "قانوني", href: "privacy.html" },
     { title: "شروط الاستخدام", desc: "ضوابط استخدام الأدوات والمحتوى التعليمي", cat: "قانوني", href: "terms.html" }
   ];
+
+  // ---- Theme Engine ----
+  function getTheme() {
+    try { return localStorage.getItem(LS_THEME) || "royal"; } catch (_) { return "royal"; }
+  }
+  function applyTheme(id) {
+    const valid = THEMES.some(t => t.id === id) ? id : "royal";
+    document.documentElement.setAttribute("data-nx-theme", valid);
+    if (valid === "crystal") {
+      document.documentElement.setAttribute("data-theme", "light");
+    } else if (document.documentElement.getAttribute("data-theme") === "light" && valid !== "royal") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+    try { localStorage.setItem(LS_THEME, valid); } catch (_) {}
+    document.querySelectorAll(".nx27-theme-chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.theme === valid);
+    });
+  }
+  window.setNexus2027Theme = applyTheme;
+  applyTheme(getTheme());
 
   function getVisited() {
     try { return JSON.parse(localStorage.getItem(LS_VISITED_GUIDES) || "[]"); } catch (_) { return []; }
@@ -46,7 +71,6 @@
     try { localStorage.setItem(LS_VISITED_GUIDES, JSON.stringify([...list])); } catch (_) {}
   }
 
-  // Record current page if it is a guide
   const currentFile = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   if (CATALOG.some(item => item.href === currentFile && item.cat === "دليل")) {
     markVisited(currentFile);
@@ -86,7 +110,7 @@
       const cx = fwCanvas.width * (0.18 + Math.random() * 0.64);
       const cy = fwCanvas.height * (0.14 + Math.random() * 0.42);
       const color = colors[Math.floor(Math.random() * colors.length)];
-      const count = 42 + Math.floor(Math.random() * 26);
+      const count = 42 + Math.floor(Math.random() * 24);
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
         const speed = 1.8 + Math.random() * 5.2;
@@ -102,10 +126,8 @@
       }
     }
 
-    const start = performance.now();
-    const stopAt = start + (durationMs || 4200);
+    const stopAt = performance.now() + (durationMs || 4200);
     let lastBurst = 0;
-
     function tick(now) {
       ctx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
       if (now < stopAt && now - lastBurst > 420) {
@@ -117,14 +139,11 @@
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.065; // gravity
-        p.vx *= 0.985; // drag
+        p.vy += 0.065;
+        p.vx *= 0.985;
         p.vy *= 0.985;
         p.alpha -= p.decay;
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
         ctx.globalAlpha = Math.max(0, p.alpha);
         ctx.fillStyle = p.color;
         ctx.beginPath();
@@ -132,9 +151,8 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (now < stopAt || particles.length > 0) {
-        requestAnimationFrame(tick);
-      } else {
+      if (now < stopAt || particles.length > 0) requestAnimationFrame(tick);
+      else {
         fwCanvas.style.display = "none";
         window.removeEventListener("resize", resize);
         fwRunning = false;
@@ -156,8 +174,8 @@
       <div class="nx27-banner-main">
         <span class="nx27-badge">✨ إصدار 2027</span>
         <div>
-          <div class="nx27-title" id="nx27BannerTitle">تحديث السنة الجديدة العالمي — نيكسوس لاب 2027</div>
-          <div class="nx27-sub">بحث شامل فوري (Ctrl+K) • 12 دليل عربي • تتبع تقدم التعلم • محرك Gemini المحدّث</div>
+          <div class="nx27-title" id="nx27BannerTitle">نيكسوس لاب 2027 — الإصدار العالمي المتطور</div>
+          <div class="nx27-sub">4 واجهات حية • بحث شامل • 12 دليل عربي • تتبع تقدم التعلم • محرك Gemini المحدّث</div>
         </div>
       </div>
       <div class="nx27-countdown" id="nx27Countdown" aria-label="العد التنازلي لعام 2027">
@@ -167,14 +185,13 @@
         <div class="nx27-cd-box"><strong id="nx27S">00</strong><span>ثانية</span></div>
       </div>
       <div class="nx27-actions">
-        <button type="button" class="nx27-btn nx27-btn-gold" id="nx27FwBtn">🎆 أطلق الألعاب النارية</button>
-        <button type="button" class="nx27-btn" id="nx27CmdOpenBtn">⌘ بحث شامل</button>
+        <button type="button" class="nx27-btn nx27-btn-gold" id="nx27FwBtn">🎆 ألعاب نارية</button>
+        <button type="button" class="nx27-btn" id="nx27CmdOpenBtn">🔍 بحث وواجهات</button>
         <a class="nx27-btn" href="guides.html" style="text-decoration:none;">📚 الأدلة (12)</a>
         <button type="button" class="nx27-close" id="nx27BannerClose" title="إخفاء الشريط" aria-label="إخفاء الشريط">✕</button>
       </div>
     `;
-    const first = document.body.firstChild;
-    document.body.insertBefore(banner, first);
+    document.body.insertBefore(banner, document.body.firstChild);
 
     const dEl = banner.querySelector("#nx27D");
     const hEl = banner.querySelector("#nx27H");
@@ -199,9 +216,7 @@
       return true;
     }
     if (updateCountdown()) {
-      const timer = setInterval(() => {
-        if (!updateCountdown()) clearInterval(timer);
-      }, 1000);
+      const timer = setInterval(() => { if (!updateCountdown()) clearInterval(timer); }, 1000);
     }
 
     banner.querySelector("#nx27FwBtn").addEventListener("click", () => launchFireworks(4500));
@@ -212,21 +227,41 @@
     });
   }
 
-  // ---- 4) Command Palette (Ctrl+K) ----
+  // ---- 4) Command Palette (Guaranteed Touch + Click + Backdrop + ESC Close) ----
   const cmdOverlay = document.createElement("div");
   cmdOverlay.id = "nx27CmdOverlay";
+  const themeChipsHtml = THEMES.map(
+    t => `<button type="button" class="nx27-theme-chip" data-theme="${t.id}">${t.label}</button>`
+  ).join("");
+
   cmdOverlay.innerHTML = `
-    <div class="nx27-cmd-dialog" role="dialog" aria-modal="true" aria-label="البحث الشامل">
+    <div class="nx27-cmd-dialog" role="dialog" aria-modal="true" aria-label="البحث الشامل والواجهات">
       <div class="nx27-cmd-head">
         <span>🔍</span>
-        <input type="text" id="nx27CmdInput" placeholder="ابحث في الأدلة الـ 12 والأدوات والإعدادات..." autocomplete="off">
-        <span class="nx27-cmd-kbd">ESC</span>
+        <input type="text" id="nx27CmdInput" placeholder="ابحث في الأدلة الـ 12 والأدوات والواجهات..." autocomplete="off">
+        <button type="button" class="nx27-cmd-close-btn" id="nx27CmdCloseTop" aria-label="إغلاق القائمة">✕ إغلاق</button>
+      </div>
+      <div class="nx27-theme-row" aria-label="تبديل واجهة الموقع">
+        <span style="font-size:.76rem;color:#94a3b8;font-weight:700;">🎨 الواجهة:</span>
+        ${themeChipsHtml}
+      </div>
+      <div class="nx27-cmd-filters" role="tablist" aria-label="تصفية النتائج">
+        <button type="button" class="nx27-filter-pill active" data-filter="all">الكل</button>
+        <button type="button" class="nx27-filter-pill" data-filter="دليل">الأدلة (12)</button>
+        <button type="button" class="nx27-filter-pill" data-filter="أداة">الأدوات</button>
+        <button type="button" class="nx27-filter-pill" data-filter="واجهات">الواجهات</button>
+        <button type="button" class="nx27-filter-pill" data-filter="2027">2027</button>
       </div>
       <div class="nx27-cmd-progress">
         <span id="nx27ProgLabel">إنجازك في الأدلة: 0 / 12</span>
+        <span class="nx27-rank-pill" id="nx27RankPill">🌱 مستكشف جديد</span>
         <div class="nx27-prog-bar"><div class="nx27-prog-fill" id="nx27ProgFill" style="width:0%"></div></div>
       </div>
       <div class="nx27-cmd-list" id="nx27CmdList"></div>
+      <div class="nx27-cmd-footer">
+        <span style="font-size:.75rem;color:#94a3b8;">اضغط خارج النافذة أو زر الإغلاق للرجوع للموقع</span>
+        <button type="button" class="nx27-cmd-close-btn" id="nx27CmdCloseBottom">✕ إغلاق القائمة</button>
+      </div>
     </div>
   `;
   document.body.appendChild(cmdOverlay);
@@ -234,25 +269,21 @@
   const cmdInput = cmdOverlay.querySelector("#nx27CmdInput");
   const cmdList = cmdOverlay.querySelector("#nx27CmdList");
   const progLabel = cmdOverlay.querySelector("#nx27ProgLabel");
+  const rankPill = cmdOverlay.querySelector("#nx27RankPill");
   const progFill = cmdOverlay.querySelector("#nx27ProgFill");
   let activeIdx = 0;
+  let currentFilter = "all";
   let currentItems = [];
 
   function collectLiveTools() {
     const items = [...CATALOG];
     const seen = new Set(items.map(i => i.title));
-    // Auto-index clickable tool cards already present on the page
     document.querySelectorAll("[data-tool], button[onclick*='open'], .tool-card h3, .tool-card strong").forEach(el => {
       const text = (el.textContent || "").replace(/\s+/g, " ").trim();
       if (!text || text.length < 3 || text.length > 68 || seen.has(text)) return;
       seen.add(text);
       const clickTarget = el.closest("button, a, [data-tool]") || el;
-      items.push({
-        title: text,
-        desc: "أداة تفاعلية داخل نيكسوس لاب",
-        cat: "أداة",
-        el: clickTarget
-      });
+      items.push({ title: text, desc: "أداة تفاعلية داخل نيكسوس لاب", cat: "أداة", el: clickTarget });
     });
     return items;
   }
@@ -263,17 +294,22 @@
     const pct = guideTotal ? Math.round((visited.length / guideTotal) * 100) : 0;
     progLabel.textContent = `إنجازك في الأدلة: ${visited.length} / ${guideTotal} (${pct}%)`;
     progFill.style.width = `${pct}%`;
+    if (visited.length >= 12) rankPill.textContent = "👑 خبير نيكسوس 2027";
+    else if (visited.length >= 8) rankPill.textContent = "🚀 مهندس AI متقدم";
+    else if (visited.length >= 4) rankPill.textContent = "⚡ باحث نشط";
+    else rankPill.textContent = "🌱 مستكشف جديد";
   }
 
   function renderCmdList(query) {
     const q = (query || "").trim().toLowerCase();
-    const all = collectLiveTools();
+    let all = collectLiveTools();
+    if (currentFilter !== "all") {
+      all = all.filter(i => i.cat === currentFilter);
+    }
     currentItems = q
-      ? all.filter(i =>
-          (i.title + " " + (i.desc || "") + " " + (i.cat || "")).toLowerCase().includes(q)
-        )
+      ? all.filter(i => (i.title + " " + (i.desc || "") + " " + (i.cat || "")).toLowerCase().includes(q))
       : all;
-    currentItems = currentItems.slice(0, 40);
+    currentItems = currentItems.slice(0, 45);
     activeIdx = 0;
     if (!currentItems.length) {
       cmdList.innerHTML = `<div class="nx27-cmd-empty">لا توجد نتائج مطابقة لـ «${q.replace(/</g, "&lt;")}»</div>`;
@@ -297,6 +333,10 @@
   function executeCmdItem(idx) {
     const item = currentItems[idx];
     if (!item) return;
+    if (item.action && item.action.startsWith("theme:")) {
+      applyTheme(item.action.split(":")[1]);
+      return;
+    }
     closeCmdPalette();
     if (item.action === "fireworks") {
       launchFireworks(4500);
@@ -316,20 +356,44 @@
 
   function openCmdPalette() {
     updateProgressUI();
+    applyTheme(getTheme());
     cmdOverlay.classList.add("open");
+    document.body.style.overflow = "hidden";
     cmdInput.value = "";
     renderCmdList("");
-    setTimeout(() => cmdInput.focus(), 30);
+    setTimeout(() => cmdInput.focus(), 40);
   }
   function closeCmdPalette() {
     cmdOverlay.classList.remove("open");
+    document.body.style.overflow = "";
+    cmdInput.blur();
   }
   window.openNexus2027Search = openCmdPalette;
+  window.closeNexus2027Search = closeCmdPalette;
 
-  cmdInput.addEventListener("input", () => renderCmdList(cmdInput.value));
+  // Bind every possible close gesture (top button, bottom button, backdrop tap, ESC)
+  cmdOverlay.querySelector("#nx27CmdCloseTop").addEventListener("click", closeCmdPalette);
+  cmdOverlay.querySelector("#nx27CmdCloseBottom").addEventListener("click", closeCmdPalette);
   cmdOverlay.addEventListener("click", e => {
     if (e.target === cmdOverlay) closeCmdPalette();
   });
+
+  // Theme chip handlers
+  cmdOverlay.querySelectorAll(".nx27-theme-chip").forEach(btn => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
+  });
+
+  // Filter pill handlers
+  cmdOverlay.querySelectorAll(".nx27-filter-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      cmdOverlay.querySelectorAll(".nx27-filter-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderCmdList(cmdInput.value);
+    });
+  });
+
+  cmdInput.addEventListener("input", () => renderCmdList(cmdInput.value));
   cmdInput.addEventListener("keydown", e => {
     const nodes = cmdList.querySelectorAll(".nx27-cmd-item");
     if (e.key === "ArrowDown") {
@@ -364,10 +428,11 @@
     }
   });
 
-  // ---- 5) Floating Command Button + Scroll-Progress Back-to-Top Ring ----
+  // ---- 5) Floating Command + Quick Theme Cycle + Scroll Ring ----
   const fabCluster = document.createElement("div");
   fabCluster.className = "nx27-fab-cluster";
   fabCluster.innerHTML = `
+    <button type="button" class="nx27-fab" id="nx27FabTheme" title="تغيير واجهة الموقع" aria-label="تغيير واجهة الموقع">🎨</button>
     <button type="button" class="nx27-fab" id="nx27FabSearch" title="بحث شامل (Ctrl+K)" aria-label="بحث شامل">🔍</button>
     <button type="button" class="nx27-fab nx27-fab-top" id="nx27FabTop" title="العودة للأعلى" aria-label="العودة للأعلى">
       <svg viewBox="0 0 48 48">
@@ -379,11 +444,17 @@
   `;
   document.body.appendChild(fabCluster);
 
+  fabCluster.querySelector("#nx27FabTheme").addEventListener("click", () => {
+    const cur = getTheme();
+    const idx = THEMES.findIndex(t => t.id === cur);
+    const next = THEMES[(idx + 1) % THEMES.length];
+    applyTheme(next.id);
+  });
+  fabCluster.querySelector("#nx27FabSearch").addEventListener("click", openCmdPalette);
+
   const fabTop = fabCluster.querySelector("#nx27FabTop");
   const ring = fabCluster.querySelector("#nx27RingCircle");
   const CIRC = 131.95;
-
-  fabCluster.querySelector("#nx27FabSearch").addEventListener("click", openCmdPalette);
   fabTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
   function onScroll() {
