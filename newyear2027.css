@@ -583,3 +583,119 @@ html[data-nx-theme="crystal"] .nx27-cmd-empty {
 html[data-nx-theme="crystal"] .nx27-cmd-footer span {
   color: #475569 !important;
 }
+
+
+/* ===== v2027407: Sleek Centered Bottom Glass Dock (Never overlaps AI Assistant or Footer text) ===== */
+.nx27-fab-cluster {
+  left: 50% !important;
+  right: auto !important;
+  bottom: 14px !important;
+  transform: translateX(-50%) !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  border: 1px solid rgba(56, 189, 248, 0.42) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  max-width: calc(100vw - 24px) !important;
+  z-index: 9890 !important;
+}
+.nx27-fab-cluster .nx27-fab {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+  background: rgba(30, 41, 59, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  font-size: 1.02rem !important;
+  flex-shrink: 0 !important;
+}
+.nx27-fab-cluster .nx27-fab:hover {
+  transform: translateY(-2px) scale(1.06) !important;
+  border-color: var(--nx-gold) !important;
+  background: rgba(56, 189, 248, 0.22) !important;
+}
+.nx27-fab-cluster .nx27-fab-top {
+  display: inline-flex !important;
+  opacity: 0.45 !important;
+  pointer-events: auto !important;
+}
+.nx27-fab-cluster .nx27-fab-top.visible {
+  opacity: 1 !important;
+}
+.nx27-dock-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px 0 8px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.88);
+  color: #f8fafc;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.nx27-dock-label:hover {
+  transform: translateY(-2px);
+  border-color: var(--nx-gold);
+  background: rgba(56, 189, 248, 0.22);
+}
+
+/* Crystal light theme dock */
+html[data-nx-theme="crystal"] .nx27-fab-cluster {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(2, 132, 199, 0.4) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-nx-theme="crystal"] .nx27-fab-cluster .nx27-fab,
+html[data-nx-theme="crystal"] .nx27-dock-label {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-nx-theme="crystal"] .nx27-fab-cluster .nx27-fab:hover,
+html[data-nx-theme="crystal"] .nx27-dock-label:hover {
+  background: #e0f2fe !important;
+  border-color: #0284c7 !important;
+}
+
+/* Give footer generous bottom breathing room so the centered dock NEVER covers text/links */
+footer.footer,
+.footer {
+  padding-bottom: 92px !important;
+}
+
+@media (max-width: 640px) {
+  .nx27-fab-cluster {
+    bottom: 10px !important;
+    gap: 6px !important;
+    padding: 5px 8px !important;
+  }
+  .nx27-dock-label span.nx27-txt {
+    display: none;
+  }
+  .nx27-dock-label {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .nx27-fab-cluster .nx27-fab {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  footer.footer,
+  .footer {
+    padding-bottom: 84px !important;
+  }
+}

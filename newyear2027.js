@@ -432,8 +432,9 @@
   const fabCluster = document.createElement("div");
   fabCluster.className = "nx27-fab-cluster";
   fabCluster.innerHTML = `
-    <button type="button" class="nx27-fab" id="nx27FabTheme" title="تغيير واجهة الموقع" aria-label="تغيير واجهة الموقع">🎨</button>
-    <button type="button" class="nx27-fab" id="nx27FabSearch" title="بحث شامل (Ctrl+K)" aria-label="بحث شامل">🔍</button>
+    <button type="button" class="nx27-dock-label" id="nx27FabSearch" title="بحث شامل (Ctrl+K)" aria-label="بحث شامل">🔍<span class="nx27-txt"> بحث شامل</span></button>
+    <button type="button" class="nx27-dock-label" id="nx27FabTheme" title="تغيير واجهة الموقع" aria-label="تغيير واجهة الموقع">🎨<span class="nx27-txt"> الواجهة</span></button>
+    <button type="button" class="nx27-fab" id="nx27FabFw" title="أطلق الألعاب النارية 2027" aria-label="ألعاب نارية">🎆</button>
     <button type="button" class="nx27-fab nx27-fab-top" id="nx27FabTop" title="العودة للأعلى" aria-label="العودة للأعلى">
       <svg viewBox="0 0 48 48">
         <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="3"></circle>
@@ -451,6 +452,7 @@
     applyTheme(next.id);
   });
   fabCluster.querySelector("#nx27FabSearch").addEventListener("click", openCmdPalette);
+  fabCluster.querySelector("#nx27FabFw").addEventListener("click", () => launchFireworks(4500));
 
   const fabTop = fabCluster.querySelector("#nx27FabTop");
   const ring = fabCluster.querySelector("#nx27RingCircle");
