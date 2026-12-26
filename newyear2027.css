@@ -477,3 +477,109 @@ html[data-nx-theme="crystal"] .nx27-close {
   #nx27ScrollBar { animation: none; }
   .nx27-btn, .nx27-fab, .nx27-prog-fill { transition: none; }
 }
+
+
+/* ===== v2027406 CRITICAL FIX: Prevent squished filter row & white-on-white Crystal theme ===== */
+.nx27-cmd-head,
+.nx27-theme-row,
+.nx27-cmd-filters,
+.nx27-cmd-progress,
+.nx27-cmd-footer {
+  flex-shrink: 0 !important;
+}
+.nx27-cmd-filters {
+  min-height: 44px;
+  align-items: center;
+}
+.nx27-theme-row {
+  min-height: 42px;
+  align-items: center;
+}
+.nx27-cmd-list {
+  min-height: 140px;
+}
+
+/* Full High-Contrast Crystal Light Theme inside Command Palette */
+html[data-nx-theme="crystal"] .nx27-cmd-dialog {
+  background: #ffffff !important;
+  border-color: rgba(2, 132, 199, 0.55) !important;
+  color: #0f172a !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-head,
+html[data-nx-theme="crystal"] .nx27-cmd-footer {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-head input {
+  color: #0f172a !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-head input::placeholder {
+  color: #64748b !important;
+}
+html[data-nx-theme="crystal"] .nx27-theme-row,
+html[data-nx-theme="crystal"] .nx27-cmd-filters,
+html[data-nx-theme="crystal"] .nx27-cmd-progress {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+html[data-nx-theme="crystal"] .nx27-theme-chip,
+html[data-nx-theme="crystal"] .nx27-filter-pill {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-nx-theme="crystal"] .nx27-theme-chip.active,
+html[data-nx-theme="crystal"] .nx27-filter-pill.active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
+}
+html[data-nx-theme="crystal"] .nx27-rank-pill {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #f59e0b !important;
+}
+html[data-nx-theme="crystal"] .nx27-prog-bar {
+  background: #e2e8f0 !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-item {
+  color: #0f172a !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-item strong {
+  color: #0f172a !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-item span {
+  color: #475569 !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-item:hover,
+html[data-nx-theme="crystal"] .nx27-cmd-item.active {
+  background: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  color: #0c4a6e !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-item:hover strong,
+html[data-nx-theme="crystal"] .nx27-cmd-item.active strong {
+  color: #0c4a6e !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-cat {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #f59e0b !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-close-btn {
+  background: #fee2e2 !important;
+  color: #991b1b !important;
+  border-color: #ef4444 !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-close-btn:hover {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-empty {
+  color: #475569 !important;
+}
+html[data-nx-theme="crystal"] .nx27-cmd-footer span {
+  color: #475569 !important;
+}
