@@ -1,9 +1,11 @@
-const CACHE_NAME = 'nexuslab-ar-v2027396';
+const CACHE_NAME = 'nexuslab-ar-v2027404';
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
   './script.js',
+  './newyear2027.css',
+  './newyear2027.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

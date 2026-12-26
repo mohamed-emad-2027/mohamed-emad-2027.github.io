@@ -2970,3 +2970,49 @@ body.pro-focus-mode .j-opt-fab, body.pro-focus-mode .ambient-bg {
         max-height: calc(100dvh - 96px) !important;
     }
 }
+
+
+/* Global .btn-outline fix (prevents white-on-white buttons on desktop/tablet) */
+.btn-outline {
+    background: rgba(15, 23, 42, 0.88);
+    color: #e2e8f0;
+    border: 1.5px solid #475569;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.btn-outline:hover {
+    background: rgba(30, 41, 59, 0.96);
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+[data-theme="light"] .btn-outline {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+}
+[data-theme="light"] .btn-outline:hover {
+    background: #f1f5f9;
+    border-color: #0284c7;
+    color: #0c4a6e;
+}
+#proMegaLabOverlay .btn-outline,
+#proGlobalSettingsBody .btn-outline,
+.modal-paper-section .btn-outline,
+.v100-copilot-box .btn-outline {
+    background: rgba(15, 23, 42, 0.92) !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+}
+.v100-copilot-box .btn-outline.v100-cop-ask {
+    background: rgba(88, 28, 135, 0.45) !important;
+    color: #f3e8ff !important;
+    border-color: #a855f7 !important;
+}
+#proMegaLabOverlay .btn-outline:hover,
+#proGlobalSettingsBody .btn-outline:hover,
+.modal-paper-section .btn-outline:hover,
+.v100-copilot-box .btn-outline:hover {
+    background: rgba(30, 41, 59, 0.98) !important;
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}

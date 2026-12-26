@@ -12521,23 +12521,41 @@ window.startSmartVoiceTour = async function () {
 
         async function askGeminiV100(promptText) {
             const customKey = localStorage.getItem(USER_OPENAI_KEY_STORAGE) || "";
-            const apiKey = isGeminiApiKey(customKey) ? customKey : getDefaultCloudKey();
-            if (!apiKey) throw new Error("مفتاح Gemini غير متوفر حالياً.");
-            const res = await fetchWithTimeout(
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "X-goog-api-key": apiKey },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: promptText }] }],
-                        generationConfig: { temperature: 0.55, maxOutputTokens: 650 }
-                    })
-                },
-                18000
-            );
+            const hasProxy = (typeof AI_PROXY_URL === "string" && AI_PROXY_URL.trim().startsWith("https://"));
+            const apiKey = isGeminiApiKey(customKey) ? customKey : (hasProxy ? "" : getDefaultCloudKey());
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { temperature: 0.55, maxOutputTokens: 650 }
+            };
+            let res;
+            if (hasProxy && !isGeminiApiKey(customKey)) {
+                res = await fetchWithTimeout(
+                    AI_PROXY_URL,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ model: "gemini-3.5-flash-lite", stream: false, payload })
+                    },
+                    22000
+                );
+            } else {
+                if (!apiKey) throw new Error("مفتاح Gemini غير متوفر حالياً.");
+                res = await fetchWithTimeout(
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "X-goog-api-key": apiKey },
+                        body: JSON.stringify(payload)
+                    },
+                    22000
+                );
+            }
             if (!res.ok) throw new Error("تعذر الاتصال بـ Gemini (" + res.status + ")");
             const data = await res.json();
-            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            const txt =
+                data?.candidates?.[0]?.content?.parts?.map(p => p.text).filter(Boolean).join("\n") ||
+                data?.choices?.[0]?.message?.content ||
+                "";
             if (!txt) throw new Error("لم يرجع النموذج نصاً.");
             return txt;
         }

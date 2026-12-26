@@ -1,0 +1,353 @@
+/* NexusLab AI — New Year 2027 Global Edition (v2027404) */
+
+#nx27ScrollBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  z-index: 99990;
+  background: linear-gradient(90deg, #38bdf8, #a855f7, #fbbf24, #38bdf8);
+  background-size: 200% 100%;
+  animation: nx27Shimmer 3s linear infinite;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+}
+@keyframes nx27Shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+#nx27FireworksCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99985;
+  pointer-events: none;
+  display: none;
+}
+
+.nx27-banner {
+  position: relative;
+  z-index: 50;
+  max-width: 1180px;
+  margin: 12px auto 14px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  direction: rtl;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.94) 55%, rgba(15, 23, 42, 0.96));
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #f8fafc;
+  font-family: 'Cairo', system-ui, sans-serif;
+}
+.nx27-banner.nx27-hidden { display: none !important; }
+
+.nx27-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nx27-badge {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #0b0e14;
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.nx27-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.nx27-sub {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.nx27-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  direction: ltr;
+}
+.nx27-cd-box {
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 9px;
+  padding: 4px 8px;
+  min-width: 44px;
+  text-align: center;
+}
+.nx27-cd-box strong {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+.nx27-cd-box span {
+  display: block;
+  font-size: 0.62rem;
+  color: #94a3b8;
+}
+
+.nx27-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nx27-btn {
+  appearance: none;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+.nx27-btn:hover {
+  border-color: #fbbf24;
+  background: rgba(30, 41, 59, 0.98);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.nx27-btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0b0e14;
+  border-color: #fbbf24;
+}
+.nx27-btn-gold:hover {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #020617;
+}
+.nx27-close {
+  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nx27-close:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+/* Floating Action Cluster (Command Search + Back-to-Top Ring) */
+.nx27-fab-cluster {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  z-index: 9900;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.nx27-fab {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.12rem;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+  position: relative;
+}
+.nx27-fab:hover {
+  transform: scale(1.07);
+  border-color: #fbbf24;
+}
+.nx27-fab-top {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.16s ease;
+}
+.nx27-fab-top.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nx27-fab-top svg {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+/* Command Palette Modal (Ctrl+K) */
+#nx27CmdOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99980;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 64px 14px 20px;
+  direction: rtl;
+  font-family: 'Cairo', system-ui, sans-serif;
+}
+#nx27CmdOverlay.open { display: flex; }
+
+.nx27-cmd-dialog {
+  width: 100%;
+  max-width: 650px;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 82vh;
+}
+.nx27-cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(2, 6, 23, 0.65);
+}
+.nx27-cmd-head input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f8fafc;
+  font-size: 1rem;
+  font-family: inherit;
+}
+.nx27-cmd-head input::placeholder { color: #94a3b8; }
+.nx27-cmd-kbd {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 6px;
+  padding: 2px 7px;
+  direction: ltr;
+}
+.nx27-cmd-progress {
+  padding: 10px 16px;
+  background: rgba(30, 41, 59, 0.5);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+.nx27-prog-bar {
+  flex: 1;
+  min-width: 120px;
+  height: 6px;
+  background: rgba(2, 6, 23, 0.8);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.nx27-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+.nx27-cmd-list {
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nx27-cmd-item {
+  width: 100%;
+  text-align: right;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #e2e8f0;
+  cursor: pointer;
+  font-family: inherit;
+  text-decoration: none;
+}
+.nx27-cmd-item:hover,
+.nx27-cmd-item.active {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #ffffff;
+}
+.nx27-cmd-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #f8fafc;
+}
+.nx27-cmd-item span {
+  display: block;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+.nx27-cmd-cat {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  white-space: nowrap;
+}
+.nx27-cmd-empty {
+  text-align: center;
+  padding: 24px 12px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .nx27-banner { margin: 8px 8px 10px; padding: 11px 12px; }
+  .nx27-fab-cluster { left: 10px; bottom: 14px; }
+  .nx27-fab { width: 42px; height: 42px; font-size: 1rem; }
+  #nx27CmdOverlay { padding-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nx27ScrollBar { animation: none; }
+  .nx27-btn, .nx27-fab, .nx27-prog-fill { transition: none; }
+}
