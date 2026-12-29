@@ -459,16 +459,774 @@
   const CIRC = 131.95;
   fabTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
+  function isAnyOverlayOpen() {
+    const chatWin = document.getElementById("aiChatWindow");
+    if (chatWin && chatWin.classList.contains("open")) return true;
+    const cmdOverlay = document.getElementById("nx27CmdOverlay");
+    if (cmdOverlay && cmdOverlay.classList.contains("open")) return true;
+    if (document.body && document.body.style && document.body.style.overflow === "hidden") return true;
+    return false;
+  }
+
   function onScroll() {
     const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
     const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const pct = Math.min(1, Math.max(0, scrollTop / docHeight));
+    const distFromBottom = docHeight - scrollTop;
     scrollBar.style.width = `${(pct * 100).toFixed(1)}%`;
     ring.style.strokeDashoffset = String((CIRC * (1 - pct)).toFixed(2));
     fabTop.classList.toggle("visible", scrollTop > 280);
+
+    const overlayOpen = isAnyOverlayOpen();
+    document.documentElement.classList.toggle("nx27-modal-open", overlayOpen);
+    const atBottom = !overlayOpen && (docHeight > 120) && (distFromBottom <= 260 || pct >= 0.90);
+    fabCluster.classList.toggle("nx27-dock-visible", atBottom);
   }
+
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+
+  const obsTarget = document.getElementById("aiChatWindow");
+  if (obsTarget && typeof MutationObserver !== "undefined") {
+    new MutationObserver(onScroll).observe(obsTarget, { attributes: true, attributeFilter: ["class"] });
+  }
+  if (document.body && typeof MutationObserver !== "undefined") {
+    new MutationObserver(onScroll).observe(document.body, { attributes: true, attributeFilter: ["style", "class"] });
+  }
+  document.addEventListener("click", () => setTimeout(onScroll, 30), true);
   onScroll();
 
   mountBanner();
+})();
+
+
+/* ===== v2027409: Pro Engine (Real Telemetry HUD, Spotlight, Reveal, Focus Mode) ===== */
+(() => {
+  const LS_FOCUS = "nx27_focus_mode_v1";
+  const LS_GUIDES = "nx27_read_guides_v1";
+
+  function getReadGuidesCount() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_GUIDES) || "[]");
+      return Array.isArray(raw) ? raw.length : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function getLoadTimeMs() {
+    try {
+      const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (nav && nav.loadEventEnd > 0) return Math.round(nav.loadEventEnd);
+      if (nav && nav.domInteractive > 0) return Math.round(nav.domInteractive);
+      return Math.round(performance.now());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getNetworkLabel() {
+    const online = navigator.onLine;
+    if (!online) return { text: "غير متصل", ok: false };
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const type = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : "";
+    return { text: type ? `متصل • ${type}` : "متصل", ok: true };
+  }
+
+  function mountProHud() {
+    if (document.getElementById("nx27HudStrip")) return;
+    const main = document.querySelector("main.main-wrapper") || document.querySelector("main");
+    if (!main) return;
+
+    const strip = document.createElement("div");
+    strip.id = "nx27HudStrip";
+    strip.className = "nx27-hud-strip";
+    strip.setAttribute("role", "region");
+    strip.setAttribute("aria-label", "لوحة الحالة السريعة للمنصة");
+
+    const net = getNetworkLabel();
+    const readCount = getReadGuidesCount();
+    const loadMs = getLoadTimeMs();
+
+    strip.innerHTML = `
+      <div class="nx27-hud-metrics">
+        <span class="nx27-hud-chip" id="nx27NetChip">
+          <span class="nx27-hud-dot ${net.ok ? "" : "offline"}"></span>
+          <span id="nx27NetText">${net.text}</span>
+        </span>
+        <span class="nx27-hud-chip" id="nx27SpeedChip">⚡ تحميل: ${loadMs !== null ? loadMs + " مللي ثانية" : "سريع"}</span>
+        <span class="nx27-hud-chip" id="nx27ProgChip">📚 الأدلة: ${readCount} / 12</span>
+      </div>
+      <div class="nx27-hud-actions">
+        <button type="button" class="nx27-hud-btn" id="nx27HudSearch">🔍 بحث شامل</button>
+        <button type="button" class="nx27-hud-btn" id="nx27HudTheme">🎨 تغيير الواجهة</button>
+        <button type="button" class="nx27-hud-btn" id="nx27HudFocus">🎯 وضع القراءة</button>
+      </div>
+    `;
+
+    main.insertBefore(strip, main.firstChild);
+
+    // Floating pill to exit focus mode cleanly
+    let focusPill = document.getElementById("nx27FocusPill");
+    if (!focusPill) {
+      focusPill = document.createElement("button");
+      focusPill.type = "button";
+      focusPill.id = "nx27FocusPill";
+      focusPill.textContent = "✕ إنهاء وضع القراءة المركز";
+      document.body.appendChild(focusPill);
+    }
+
+    const focusBtn = strip.querySelector("#nx27HudFocus");
+    function setFocus(on) {
+      document.documentElement.classList.toggle("nx27-focus-mode", on);
+      focusBtn.classList.toggle("active", on);
+      try { localStorage.setItem(LS_FOCUS, on ? "1" : "0"); } catch (_) {}
+    }
+    focusBtn.addEventListener("click", () => {
+      setFocus(!document.documentElement.classList.contains("nx27-focus-mode"));
+    });
+    focusPill.addEventListener("click", () => setFocus(false));
+
+    try {
+      if (localStorage.getItem(LS_FOCUS) === "1") setFocus(true);
+    } catch (_) {}
+
+    strip.querySelector("#nx27HudSearch").addEventListener("click", () => {
+      const fabSearch = document.getElementById("nx27FabSearch");
+      if (fabSearch) fabSearch.click();
+    });
+    strip.querySelector("#nx27HudTheme").addEventListener("click", () => {
+      const fabTheme = document.getElementById("nx27FabTheme");
+      if (fabTheme) fabTheme.click();
+    });
+
+    // Update live load timing after window load completes
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const ms = getLoadTimeMs();
+        const el = document.getElementById("nx27SpeedChip");
+        if (el && ms !== null && ms > 0) el.textContent = `⚡ تحميل: ${ms} مللي ثانية`;
+      }, 150);
+    }, { once: true });
+
+    // Live online/offline sync
+    function refreshNet() {
+      const info = getNetworkLabel();
+      const dot = strip.querySelector(".nx27-hud-dot");
+      const txt = document.getElementById("nx27NetText");
+      if (dot) dot.classList.toggle("offline", !info.ok);
+      if (txt) txt.textContent = info.text;
+    }
+    window.addEventListener("online", refreshNet);
+    window.addEventListener("offline", refreshNet);
+  }
+
+  function initSpotlight() {
+    const selector = ".research-card, .member-card, .stat-card, .tool-card, .nx27-hud-strip";
+    const cards = document.querySelectorAll(selector);
+    cards.forEach(card => {
+      card.classList.add("nx27-spotlight");
+      card.addEventListener("pointermove", e => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--nx-mx", `${(e.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty("--nx-my", `${(e.clientY - rect.top).toFixed(1)}px`);
+      }, { passive: true });
+    });
+  }
+
+  function initScrollReveal() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const targets = document.querySelectorAll(".research-card, .member-card, section > .section-header, .nx27-hud-strip");
+    if (!targets.length) return;
+    if (typeof IntersectionObserver === "undefined") {
+      targets.forEach(el => el.classList.add("nx27-in"));
+      return;
+    }
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("nx27-in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+
+    targets.forEach(el => {
+      el.classList.add("nx27-reveal");
+      io.observe(el);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      mountProHud();
+      initSpotlight();
+      initScrollReveal();
+    });
+  } else {
+    mountProHud();
+    initSpotlight();
+    initScrollReveal();
+  }
+})();
+
+
+/* ===== v2027410: Real Internet Speed Test (Cloudflare Edge live measurements) ===== */
+(() => {
+  const LS_HIST = "nx27_speed_hist_v1";
+  const CF_DOWN = "https://speed.cloudflare.com/__down?bytes=5000000";
+  const CF_PING = "https://speed.cloudflare.com/__down?bytes=1";
+  const CF_UP = "https://speed.cloudflare.com/__up";
+  let abortCtrl = null;
+  let running = false;
+
+  function loadHistory() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(LS_HIST) || "[]");
+      return Array.isArray(arr) ? arr.slice(0, 5) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveHistory(entry) {
+    try {
+      const arr = [entry, ...loadHistory()].slice(0, 5);
+      localStorage.setItem(LS_HIST, JSON.stringify(arr));
+      return arr;
+    } catch (_) {
+      return [entry];
+    }
+  }
+
+  function setGauge(mbps) {
+    const arc = document.getElementById("nx27SpdArc");
+    const val = document.getElementById("nx27SpdValue");
+    if (!arc || !val) return;
+    const maxArc = 282.74;
+    const capped = Math.max(0, Math.min(200, mbps));
+    const ratio = capped <= 50 ? (capped / 50) * 0.55 : 0.55 + ((capped - 50) / 150) * 0.45;
+    arc.style.strokeDashoffset = String((maxArc * (1 - Math.min(1, ratio))).toFixed(2));
+    val.textContent = mbps > 0 ? mbps.toFixed(1) : "0.0";
+  }
+
+  function drawChart(points, color) {
+    const canvas = document.getElementById("nx27SpdChart");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width = canvas.clientWidth || 480;
+    const h = canvas.height = canvas.clientHeight || 76;
+    ctx.clearRect(0, 0, w, h);
+    if (!points.length) return;
+    const maxVal = Math.max(10, ...points) * 1.15;
+    ctx.beginPath();
+    points.forEach((p, i) => {
+      const x = points.length === 1 ? w / 2 : (i / (points.length - 1)) * (w - 16) + 8;
+      const y = h - 8 - (p / maxVal) * (h - 18);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color || "#38bdf8";
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    const lastX = points.length === 1 ? w / 2 : w - 8;
+    ctx.lineTo(lastX, h - 6);
+    ctx.lineTo(points.length === 1 ? w / 2 : 8, h - 6);
+    ctx.closePath();
+    ctx.fillStyle = color === "#34d399" ? "rgba(52, 211, 153, 0.16)" : "rgba(56, 189, 248, 0.18)";
+    ctx.fill();
+  }
+
+  function renderHistory(list) {
+    const box = document.getElementById("nx27SpdHistBody");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = `<div style="color:#94a3b8;">لا توجد قياسات محفوظة بعد.</div>`;
+      return;
+    }
+    box.innerHTML = list.map(item => `
+      <div class="nx27-spd-hist-row">
+        <span>${item.time}</span>
+        <span>Ping: ${item.ping} ms</span>
+        <span>↓ ${item.down} Mbps</span>
+        <span>↑ ${item.up} Mbps</span>
+      </div>
+    `).join("");
+  }
+
+  function buildModal() {
+    if (document.getElementById("nx27SpeedOverlay")) return;
+    const ov = document.createElement("div");
+    ov.id = "nx27SpeedOverlay";
+    ov.innerHTML = `
+      <div class="nx27-spd-dialog" role="dialog" aria-modal="true" aria-label="قياس سرعة الإنترنت الحقيقية">
+        <div class="nx27-spd-head">
+          <div>
+            <h3 class="nx27-spd-title">⚡ قياس سرعة الإنترنت الحقيقية</h3>
+            <p class="nx27-spd-sub">اختبار مباشر من خوادم Cloudflare Edge بدون أي أرقام وهمية</p>
+          </div>
+          <button type="button" class="nx27-spd-close" id="nx27SpdClose">✕ إغلاق</button>
+        </div>
+
+        <div class="nx27-spd-gauge-wrap">
+          <svg class="nx27-spd-gauge-svg" viewBox="0 0 220 130">
+            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="14" stroke-linecap="round"></path>
+            <path id="nx27SpdArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="url(#nx27SpdGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74" style="transition: stroke-dashoffset 0.14s linear;"></path>
+            <defs>
+              <linearGradient id="nx27SpdGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8"></stop>
+                <stop offset="55%" stop-color="#22d3ee"></stop>
+                <stop offset="100%" stop-color="#34d399"></stop>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="nx27-spd-center">
+            <div class="nx27-spd-value" id="nx27SpdValue">0.0</div>
+            <div class="nx27-spd-unit">Mbps</div>
+          </div>
+        </div>
+
+        <div class="nx27-spd-phase" id="nx27SpdPhase">اضغط «ابدأ القياس» لفحص السرعة الفعلية لاتصالك</div>
+
+        <div class="nx27-spd-grid">
+          <div class="nx27-spd-card"><div class="nx27-spd-card-lbl">البينج (Ping)</div><div class="nx27-spd-card-val" id="nx27SpdPing">—</div></div>
+          <div class="nx27-spd-card"><div class="nx27-spd-card-lbl">التذبذب (Jitter)</div><div class="nx27-spd-card-val" id="nx27SpdJitter">—</div></div>
+          <div class="nx27-spd-card"><div class="nx27-spd-card-lbl">التحميل (↓)</div><div class="nx27-spd-card-val" id="nx27SpdDown">—</div></div>
+          <div class="nx27-spd-card"><div class="nx27-spd-card-lbl">الرفع (↑)</div><div class="nx27-spd-card-val" id="nx27SpdUp">—</div></div>
+        </div>
+
+        <canvas id="nx27SpdChart"></canvas>
+
+        <div class="nx27-spd-actions">
+          <button type="button" class="nx27-spd-start" id="nx27SpdStart">🚀 ابدأ القياس الحقيقي</button>
+          <button type="button" class="nx27-spd-cancel" id="nx27SpdCancel">إيقاف</button>
+        </div>
+
+        <div class="nx27-spd-meta" id="nx27SpdMeta"></div>
+
+        <div class="nx27-spd-hist">
+          <div class="nx27-spd-hist-title">آخر 5 قياسات حقيقية على جهازك:</div>
+          <div id="nx27SpdHistBody"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    ov.addEventListener("click", e => {
+      if (e.target === ov) closeSpeedModal();
+    });
+    ov.querySelector("#nx27SpdClose").addEventListener("click", closeSpeedModal);
+    ov.querySelector("#nx27SpdStart").addEventListener("click", runSpeedTest);
+    ov.querySelector("#nx27SpdCancel").addEventListener("click", () => {
+      if (abortCtrl) abortCtrl.abort();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && ov.classList.contains("open")) closeSpeedModal();
+    });
+
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const meta = ov.querySelector("#nx27SpdMeta");
+    if (conn) {
+      const parts = [];
+      if (conn.effectiveType) parts.push(`نوع الشبكة: ${conn.effectiveType.toUpperCase()}`);
+      if (conn.downlink) parts.push(`تقدير المتصفح: ~${conn.downlink} Mbps`);
+      if (conn.rtt) parts.push(`RTT: ${conn.rtt} ms`);
+      meta.textContent = parts.join(" • ");
+    } else {
+      meta.textContent = "بيانات الشبكة التقديرية من المتصفح غير متاحة على هذا المتصفح — القياس يتم مباشرةً.";
+    }
+
+    renderHistory(loadHistory());
+  }
+
+  function openSpeedModal() {
+    buildModal();
+    const ov = document.getElementById("nx27SpeedOverlay");
+    ov.classList.add("open");
+    document.body.style.overflow = "hidden";
+    renderHistory(loadHistory());
+  }
+
+  function closeSpeedModal() {
+    if (abortCtrl) abortCtrl.abort();
+    const ov = document.getElementById("nx27SpeedOverlay");
+    if (ov) ov.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  async function measurePing(signal) {
+    const times = [];
+    for (let i = 0; i < 5; i++) {
+      const t0 = performance.now();
+      await fetch(`${CF_PING}&t=${Date.now()}_${i}`, { cache: "no-store", signal });
+      const dt = performance.now() - t0;
+      times.push(dt);
+    }
+    const avg = times.reduce((a, b) => a + b, 0) / times.length;
+    let diffSum = 0;
+    for (let i = 1; i < times.length; i++) diffSum += Math.abs(times[i] - times[i - 1]);
+    const jitter = times.length > 1 ? diffSum / (times.length - 1) : 0;
+    return { ping: Math.round(avg), jitter: Math.round(jitter) };
+  }
+
+  async function measureDownload(signal, onProgress) {
+    const t0 = performance.now();
+    const res = await fetch(`${CF_DOWN}&t=${Date.now()}`, { cache: "no-store", signal });
+    if (!res.ok) throw new Error("Download HTTP " + res.status);
+    let received = 0;
+    const pts = [];
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      let lastDraw = t0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        received += value.byteLength;
+        const now = performance.now();
+        const elapsedSec = Math.max(0.05, (now - t0) / 1000);
+        const mbps = (received * 8) / (elapsedSec * 1_000_000);
+        if (now - lastDraw >= 90) {
+          pts.push(mbps);
+          onProgress(mbps, pts);
+          lastDraw = now;
+        }
+      }
+    } else {
+      const buf = await res.arrayBuffer();
+      received = buf.byteLength;
+    }
+    const totalSec = Math.max(0.05, (performance.now() - t0) / 1000);
+    const finalMbps = (received * 8) / (totalSec * 1_000_000);
+    pts.push(finalMbps);
+    onProgress(finalMbps, pts);
+    return finalMbps;
+  }
+
+  async function measureUpload(signal, onProgress) {
+    const size = 1_000_000;
+    const payload = new Uint8Array(size);
+    const chunkPts = [];
+    const t0 = performance.now();
+    const res = await fetch(`${CF_UP}?t=${Date.now()}`, {
+      method: "POST",
+      body: payload,
+      cache: "no-store",
+      signal,
+      headers: { "Content-Type": "application/octet-stream" }
+    });
+    if (!res.ok) throw new Error("Upload HTTP " + res.status);
+    const elapsedSec = Math.max(0.05, (performance.now() - t0) / 1000);
+    const mbps = (size * 8) / (elapsedSec * 1_000_000);
+    chunkPts.push(mbps * 0.65, mbps * 0.9, mbps);
+    onProgress(mbps, chunkPts);
+    return mbps;
+  }
+
+  async function runSpeedTest() {
+    if (running) return;
+    running = true;
+    abortCtrl = new AbortController();
+    const signal = abortCtrl.signal;
+
+    const startBtn = document.getElementById("nx27SpdStart");
+    const cancelBtn = document.getElementById("nx27SpdCancel");
+    const phaseEl = document.getElementById("nx27SpdPhase");
+    const pingEl = document.getElementById("nx27SpdPing");
+    const jitterEl = document.getElementById("nx27SpdJitter");
+    const downEl = document.getElementById("nx27SpdDown");
+    const upEl = document.getElementById("nx27SpdUp");
+
+    startBtn.disabled = true;
+    cancelBtn.style.display = "inline-block";
+    pingEl.textContent = "…";
+    jitterEl.textContent = "…";
+    downEl.textContent = "…";
+    upEl.textContent = "…";
+    setGauge(0);
+    drawChart([], "#38bdf8");
+
+    try {
+      phaseEl.textContent = "1/3 جاري قياس الاستجابة (Ping & Jitter)...";
+      const { ping, jitter } = await measurePing(signal);
+      pingEl.textContent = `${ping} ms`;
+      jitterEl.textContent = `${jitter} ms`;
+
+      phaseEl.textContent = "2/3 جاري قياس سرعة التحميل الفعلية (5 MB)...";
+      const downMbps = await measureDownload(signal, (mbps, pts) => {
+        setGauge(mbps);
+        downEl.textContent = `${mbps.toFixed(1)} Mbps`;
+        drawChart(pts, "#38bdf8");
+      });
+      downEl.textContent = `${downMbps.toFixed(1)} Mbps`;
+
+      phaseEl.textContent = "3/3 جاري قياس سرعة الرفع الفعلية (1 MB)...";
+      let upMbps = 0;
+      try {
+        upMbps = await measureUpload(signal, (mbps, pts) => {
+          setGauge(mbps);
+          upEl.textContent = `${mbps.toFixed(1)} Mbps`;
+          drawChart(pts, "#34d399");
+        });
+        upEl.textContent = `${upMbps.toFixed(1)} Mbps`;
+      } catch (upErr) {
+        if (upErr.name === "AbortError") throw upErr;
+        upEl.textContent = "غير مدعوم";
+      }
+
+      setGauge(downMbps);
+      phaseEl.textContent = `✅ اكتمل القياس الحقيقي! التحميل ${downMbps.toFixed(1)} Mbps • البينج ${ping} ms`;
+
+      const nowStr = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      const updated = saveHistory({
+        time: nowStr,
+        ping: String(ping),
+        down: downMbps.toFixed(1),
+        up: upMbps > 0 ? upMbps.toFixed(1) : "—"
+      });
+      renderHistory(updated);
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        phaseEl.textContent = "تم إيقاف القياس.";
+      } else {
+        phaseEl.textContent = "تعذر الاتصال بخادم القياس حالياً. تأكد من الإنترنت وحاول مرة أخرى.";
+      }
+    } finally {
+      running = false;
+      abortCtrl = null;
+      startBtn.disabled = false;
+      cancelBtn.style.display = "none";
+    }
+  }
+
+  function injectSpeedButtons() {
+    // 1. Add button in Pro Engine HUD strip
+    const hudActions = document.querySelector("#nx27HudStrip .nx27-hud-actions");
+    if (hudActions && !document.getElementById("nx27HudSpeedBtn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "nx27HudSpeedBtn";
+      btn.className = "nx27-hud-btn";
+      btn.textContent = "⚡ قياس السرعة";
+      btn.addEventListener("click", () => window.openNexusSpeedTest());
+      hudActions.insertBefore(btn, hudActions.firstChild);
+    }
+
+    // 2. Add button in the organized Tools Hub grid if present
+    const toolsGrid = document.querySelector(".tools-grid, .tools-hub-grid, #toolsHub");
+    if (toolsGrid && !document.getElementById("nx27ToolsSpeedBtn")) {
+      const tbtn = document.createElement("button");
+      tbtn.type = "button";
+      tbtn.id = "nx27ToolsSpeedBtn";
+      tbtn.className = "nx27-hud-btn";
+      tbtn.style.margin = "6px";
+      tbtn.textContent = "⚡ قياس سرعة الإنترنت الحقيقية";
+      tbtn.addEventListener("click", () => window.openNexusSpeedTest());
+      toolsGrid.appendChild(tbtn);
+    }
+  }
+
+  window.openNexusSpeedTest = openSpeedModal;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(injectSpeedButtons, 60));
+  } else {
+    setTimeout(injectSpeedButtons, 60);
+  }
+})();
+
+
+/* ===== v2027411: Real Network/ISP Detector & Official SIM Number USSD Helper ===== */
+(() => {
+  const CARRIERS = [
+    { id: "vodafone", name: "فودافون مصر (Vodafone)", code: "*878#", match: /vodafone/i },
+    { id: "we", name: "المصرية للاتصالات (WE)", code: "*688#", match: /telecom egypt|te|we|tedata|link/i },
+    { id: "orange", name: "أورانج مصر (Orange)", code: "#119#", match: /orange|mobinil/i },
+    { id: "etisalat", name: "إي آند مصر (e& / Etisalat)", code: "*947#", match: /etisalat|e&/i }
+  ];
+
+  let cachedNet = null;
+
+  async function fetchRealNetworkInfo() {
+    if (cachedNet) return cachedNet;
+    try {
+      const res = await fetch("https://ipwho.is/", { cache: "no-store" });
+      if (!res.ok) throw new Error("ipwho http " + res.status);
+      const d = await res.json();
+      if (!d || d.success === false) throw new Error("ipwho failed");
+      const ispText = (d.connection && (d.connection.isp || d.connection.org)) || "";
+      const detected = CARRIERS.find(c => c.match.test(ispText)) || null;
+      cachedNet = {
+        ip: d.ip || "—",
+        isp: ispText || "غير معروف",
+        asn: d.connection && d.connection.asn ? `AS${d.connection.asn}` : "—",
+        location: [d.city, d.country].filter(Boolean).join(", ") || "—",
+        timezone: d.timezone && d.timezone.id ? d.timezone.id : "—",
+        carrierId: detected ? detected.id : null,
+        carrierName: detected ? detected.name : null
+      };
+      return cachedNet;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function injectNetworkBoxIntoSpeedModal() {
+    const dialog = document.querySelector("#nx27SpeedOverlay .nx27-spd-dialog");
+    if (!dialog || document.getElementById("nx27NetInfoBox")) return;
+    const hist = dialog.querySelector(".nx27-spd-hist");
+    const box = document.createElement("div");
+    box.id = "nx27NetInfoBox";
+    box.className = "nx27-net-box";
+    box.innerHTML = `<div style="color:#94a3b8;">جاري قراءة بيانات الشبكة ومزوّد الخدمة الفعلية...</div>`;
+    if (hist) dialog.insertBefore(box, hist);
+    else dialog.appendChild(box);
+
+    const info = await fetchRealNetworkInfo();
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const connType = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : "غير متاح في هذا المتصفح";
+
+    if (!info) {
+      box.innerHTML = `<div style="color:#fca5a5;">تعذّر جلب بيانات الـ IP ومزوّد الخدمة حالياً (تحقق من الاتصال أو مانع الإعلانات).</div>`;
+      return;
+    }
+    box.innerHTML = `
+      <div class="nx27-net-row"><span class="nx27-net-k">عنوان IP العام</span><span class="nx27-net-v">${info.ip}</span></div>
+      <div class="nx27-net-row"><span class="nx27-net-k">شركة الإنترنت / الشبكة</span><span class="nx27-net-v">${info.isp}</span></div>
+      <div class="nx27-net-row"><span class="nx27-net-k">رقم الشبكة (ASN)</span><span class="nx27-net-v">${info.asn}</span></div>
+      <div class="nx27-net-row"><span class="nx27-net-k">الموقع التقريبي</span><span class="nx27-net-v">${info.location}</span></div>
+      <div class="nx27-net-row"><span class="nx27-net-k">نوع الاتصال (المتصفح)</span><span class="nx27-net-v">${connType}</span></div>
+      <div class="nx27-net-note">ملاحظة أمنية: المتصفحات تمنع أي موقع ويب من قراءة موديل الراوتر الداخلي (مثل ZTE/Huawei) لحماية شبكتك؛ لذا نعرض بيانات الشبكة الحقيقية المتاحة فقط.</div>
+    `;
+  }
+
+  function buildSimModal() {
+    if (document.getElementById("nx27SimOverlay")) return;
+    const ov = document.createElement("div");
+    ov.id = "nx27SimOverlay";
+    ov.innerHTML = `
+      <div class="nx27-sim-dialog" role="dialog" aria-modal="true" aria-label="معرفة رقم الشريحة الحقيقي">
+        <div class="nx27-spd-head">
+          <div>
+            <h3 class="nx27-spd-title">📱 معرفة رقم شريحتك الحقيقي</h3>
+            <p class="nx27-spd-sub">الأكواد الرسمية المجانية لشبكات الاتصالات في مصر</p>
+          </div>
+          <button type="button" class="nx27-spd-close" id="nx27SimClose">✕ إغلاق</button>
+        </div>
+        <div class="nx27-sim-detected" id="nx27SimDetected">جاري فحص شركة الشبكة الحالية تلقائياً...</div>
+        <div id="nx27SimList"></div>
+        <div class="nx27-sim-warn">
+          <strong>شفافية تقنية 100%:</strong> متصفحات Android وiPhone (مثل Chrome وSafari) تمنع أي موقع ويب في العالم من قراءة رقم شريحة SIM تلقائياً لحماية خصوصيتك. اضغط على <strong>«اتصال مباشر»</strong> أمام شركتك ليظهر رقمك الحقيقي على شاشة الهاتف فوراً مجاناً.
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    ov.addEventListener("click", e => { if (e.target === ov) closeSimModal(); });
+    ov.querySelector("#nx27SimClose").addEventListener("click", closeSimModal);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && ov.classList.contains("open")) closeSimModal();
+    });
+  }
+
+  async function openSimModal() {
+    buildSimModal();
+    const ov = document.getElementById("nx27SimOverlay");
+    ov.classList.add("open");
+    document.body.style.overflow = "hidden";
+
+    const listEl = document.getElementById("nx27SimList");
+    const detEl = document.getElementById("nx27SimDetected");
+
+    const info = await fetchRealNetworkInfo();
+    const matchedId = info ? info.carrierId : null;
+    if (info && info.carrierName) {
+      detEl.textContent = `الشبكة المكتشفة من اتصالك الآن: ${info.carrierName} (${info.isp})`;
+    } else if (info) {
+      detEl.textContent = `مزوّد الإنترنت المكتشف: ${info.isp} — اختر شركة شريحتك من القائمة:`;
+    } else {
+      detEl.textContent = "اختر شركة شريحتك من القائمة لطلب الكود الرسمي مباشرةً:";
+    }
+
+    listEl.innerHTML = CARRIERS.map(c => {
+      const telHref = "tel:" + c.code.replace(/#/g, "%23");
+      const isMatch = matchedId === c.id;
+      return `
+        <div class="nx27-sim-item ${isMatch ? "match" : ""}">
+          <div>
+            <div class="nx27-sim-name">${c.name} ${isMatch ? "✅" : ""}</div>
+            <div class="nx27-sim-code">${c.code}</div>
+          </div>
+          <div class="nx27-sim-btns">
+            <a class="nx27-sim-call" href="${telHref}">📞 اتصال مباشر</a>
+            <button type="button" class="nx27-sim-copy" data-code="${c.code}">نسخ</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll(".nx27-sim-copy").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const code = btn.getAttribute("data-code");
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = "تم النسخ ✓";
+          setTimeout(() => { btn.textContent = "نسخ"; }, 1400);
+        } catch (_) {
+          btn.textContent = code;
+        }
+      });
+    });
+  }
+
+  function closeSimModal() {
+    const ov = document.getElementById("nx27SimOverlay");
+    if (ov) ov.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  // Wrap openNexusSpeedTest to also populate real ISP/network info box
+  const prevOpenSpeed = window.openNexusSpeedTest;
+  if (typeof prevOpenSpeed === "function") {
+    window.openNexusSpeedTest = function () {
+      prevOpenSpeed();
+      injectNetworkBoxIntoSpeedModal();
+    };
+  }
+
+  function injectSimButtons() {
+    const hudActions = document.querySelector("#nx27HudStrip .nx27-hud-actions");
+    if (hudActions && !document.getElementById("nx27HudSimBtn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "nx27HudSimBtn";
+      btn.className = "nx27-hud-btn";
+      btn.textContent = "📱 رقم شريحتك";
+      btn.addEventListener("click", openSimModal);
+      const speedBtn = document.getElementById("nx27HudSpeedBtn");
+      if (speedBtn && speedBtn.nextSibling) hudActions.insertBefore(btn, speedBtn.nextSibling);
+      else hudActions.appendChild(btn);
+    }
+
+    const toolsGrid = document.querySelector(".tools-grid, .tools-hub-grid, #toolsHub");
+    if (toolsGrid && !document.getElementById("nx27ToolsSimBtn")) {
+      const tbtn = document.createElement("button");
+      tbtn.type = "button";
+      tbtn.id = "nx27ToolsSimBtn";
+      tbtn.className = "nx27-hud-btn";
+      tbtn.style.margin = "6px";
+      tbtn.textContent = "📱 معرفة رقم الشريحة وكشف الشبكة";
+      tbtn.addEventListener("click", openSimModal);
+      toolsGrid.appendChild(tbtn);
+    }
+  }
+
+  window.openNexusSimHelper = openSimModal;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(injectSimButtons, 120));
+  } else {
+    setTimeout(injectSimButtons, 120);
+  }
 })();
