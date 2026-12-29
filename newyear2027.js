@@ -1230,3 +1230,292 @@
     setTimeout(injectSimButtons, 120);
   }
 })();
+
+
+/* ===== v2027412: Clean Collapsible Side Drawer (Moves all controls out of the hero) ===== */
+(() => {
+  const LS_FOCUS = "nx27_focus_mode_v1";
+  const LS_GUIDES = "nx27_read_guides_v1";
+
+  function getReadGuidesCount() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_GUIDES) || "[]");
+      return Array.isArray(raw) ? raw.length : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function getLoadTimeText() {
+    try {
+      const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      const ms = nav && nav.loadEventEnd > 0 ? Math.round(nav.loadEventEnd) : (nav && nav.domInteractive > 0 ? Math.round(nav.domInteractive) : Math.round(performance.now()));
+      return ms > 0 ? `${ms} مللي ثانية` : "سريع";
+    } catch (_) {
+      return "سريع";
+    }
+  }
+
+  function getNetText() {
+    if (!navigator.onLine) return "غير متصل";
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return c && c.effectiveType ? `متصل • ${c.effectiveType.toUpperCase()}` : "متصل";
+  }
+
+  function mountSideDrawer() {
+    if (document.getElementById("nx27DrawerBtn")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "nx27DrawerBtn";
+    btn.setAttribute("aria-label", "فتح قائمة أدوات نيكسوس لاب");
+    btn.innerHTML = `<span>☰</span><span>أدوات</span>`;
+    document.body.appendChild(btn);
+
+    const ov = document.createElement("div");
+    ov.id = "nx27DrawerOverlay";
+    ov.innerHTML = `
+      <aside id="nx27DrawerPanel" role="dialog" aria-modal="true" aria-label="قائمة أدوات وخدمات المنصة">
+        <div class="nx27-drw-head">
+          <h3 class="nx27-drw-title">⚡ قائمة أدوات نيكسوس لاب</h3>
+          <button type="button" class="nx27-drw-close" id="nx27DrwClose">✕ إغلاق</button>
+        </div>
+
+        <div class="nx27-drw-sec">حالة الاتصال والمنصة (حقيقية)</div>
+        <div class="nx27-drw-status">
+          <div class="nx27-drw-stat-row"><span>الشبكة</span><strong id="nx27DrwNet">${getNetText()}</strong></div>
+          <div class="nx27-drw-stat-row"><span>سرعة التحميل</span><strong id="nx27DrwLoad">${getLoadTimeText()}</strong></div>
+          <div class="nx27-drw-stat-row"><span>تقدم الأدلة</span><strong id="nx27DrwProg">${getReadGuidesCount()} / 12</strong></div>
+        </div>
+
+        <div class="nx27-drw-sec">الأدوات الذكية</div>
+        <div class="nx27-drw-list">
+          <button type="button" class="nx27-drw-item" id="nx27DrwSpeed"><span class="nx27-drw-ico">⚡</span><span>قياس سرعة الإنترنت والشبكة</span></button>
+          <button type="button" class="nx27-drw-item" id="nx27DrwSim"><span class="nx27-drw-ico">📱</span><span>معرفة رقم شريحتك (أكواد رسمية)</span></button>
+          <button type="button" class="nx27-drw-item" id="nx27DrwSearch"><span class="nx27-drw-ico">🔍</span><span>البحث الشامل (Ctrl+K)</span></button>
+          <button type="button" class="nx27-drw-item" id="nx27DrwTheme"><span class="nx27-drw-ico">🎨</span><span>تغيير واجهة المنصة (4 ثيمات)</span></button>
+          <button type="button" class="nx27-drw-item" id="nx27DrwFocus"><span class="nx27-drw-ico">🎯</span><span>وضع القراءة المركز</span></button>
+          <button type="button" class="nx27-drw-item" id="nx27DrwFw"><span class="nx27-drw-ico">🎆</span><span>الألعاب النارية 2027</span></button>
+        </div>
+
+        <div class="nx27-drw-sec">صفحات سريعة</div>
+        <div class="nx27-drw-list">
+          <a class="nx27-drw-item" href="guides.html"><span class="nx27-drw-ico">📚</span><span>مكتبة الأدلة والشروحات (12)</span></a>
+          <a class="nx27-drw-item" href="about.html"><span class="nx27-drw-ico">ℹ️</span><span>عن المنصة وفريق العمل</span></a>
+          <a class="nx27-drw-item" href="contact.html"><span class="nx27-drw-ico">✉️</span><span>تواصل معنا</span></a>
+        </div>
+      </aside>
+    `;
+    document.body.appendChild(ov);
+
+    const focusBtn = ov.querySelector("#nx27DrwFocus");
+    function syncStats() {
+      const net = document.getElementById("nx27DrwNet");
+      const load = document.getElementById("nx27DrwLoad");
+      const prog = document.getElementById("nx27DrwProg");
+      if (net) net.textContent = getNetText();
+      if (load) load.textContent = getLoadTimeText();
+      if (prog) prog.textContent = `${getReadGuidesCount()} / 12`;
+      if (focusBtn) focusBtn.classList.toggle("active", document.documentElement.classList.contains("nx27-focus-mode"));
+    }
+
+    function openDrawer() {
+      syncStats();
+      ov.classList.add("open");
+      document.documentElement.classList.add("nx27-modal-open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeDrawer() {
+      ov.classList.remove("open");
+      document.body.style.overflow = "";
+      document.documentElement.classList.remove("nx27-modal-open");
+    }
+
+    btn.addEventListener("click", openDrawer);
+    ov.querySelector("#nx27DrwClose").addEventListener("click", closeDrawer);
+    ov.addEventListener("click", e => { if (e.target === ov) closeDrawer(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && ov.classList.contains("open")) closeDrawer();
+    });
+
+    ov.querySelector("#nx27DrwSpeed").addEventListener("click", () => {
+      closeDrawer();
+      setTimeout(() => { if (typeof window.openNexusSpeedTest === "function") window.openNexusSpeedTest(); }, 60);
+    });
+    ov.querySelector("#nx27DrwSim").addEventListener("click", () => {
+      closeDrawer();
+      setTimeout(() => { if (typeof window.openNexusSimHelper === "function") window.openNexusSimHelper(); }, 60);
+    });
+    ov.querySelector("#nx27DrwSearch").addEventListener("click", () => {
+      closeDrawer();
+      setTimeout(() => { const el = document.getElementById("nx27FabSearch"); if (el) el.click(); }, 60);
+    });
+    ov.querySelector("#nx27DrwTheme").addEventListener("click", () => {
+      const el = document.getElementById("nx27FabTheme");
+      if (el) el.click();
+    });
+    ov.querySelector("#nx27DrwFw").addEventListener("click", () => {
+      closeDrawer();
+      const el = document.getElementById("nx27FabFw");
+      if (el) el.click();
+    });
+    focusBtn.addEventListener("click", () => {
+      const next = !document.documentElement.classList.contains("nx27-focus-mode");
+      document.documentElement.classList.toggle("nx27-focus-mode", next);
+      focusBtn.classList.toggle("active", next);
+      try { localStorage.setItem(LS_FOCUS, next ? "1" : "0"); } catch (_) {}
+      if (next) closeDrawer();
+    });
+
+    window.addEventListener("online", syncStats);
+    window.addEventListener("offline", syncStats);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(mountSideDrawer, 150));
+  } else {
+    setTimeout(mountSideDrawer, 150);
+  }
+})();
+
+
+/* ===== v2027413: Native Drawer & Tools Hub Integration ===== */
+(() => {
+  const LS_FOCUS = "nx27_focus_mode_v1";
+  const LS_GUIDES = "nx27_read_guides_v1";
+
+  function getReadGuidesCount() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_GUIDES) || "[]");
+      return Array.isArray(raw) ? raw.length : 0;
+    } catch (_) { return 0; }
+  }
+
+  function getLoadText() {
+    try {
+      const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      const ms = nav && nav.loadEventEnd > 0 ? Math.round(nav.loadEventEnd) : (nav && nav.domInteractive > 0 ? Math.round(nav.domInteractive) : Math.round(performance.now()));
+      return ms > 0 ? `${ms}ms` : "سريع";
+    } catch (_) { return "سريع"; }
+  }
+
+  function getNetText() {
+    if (!navigator.onLine) return "غير متصل";
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    return c && c.effectiveType ? `متصل • ${c.effectiveType.toUpperCase()}` : "متصل";
+  }
+
+  function closeNativeDrawer() {
+    const closeBtn = document.getElementById("jOptCloseBtn");
+    if (closeBtn) closeBtn.click();
+  }
+
+  function injectIntoNativeDrawer() {
+    const megaBtn = document.getElementById("jMegaLabBtn");
+    if (!megaBtn || document.getElementById("nx27NativeToolsBlock")) return false;
+    const parent = megaBtn.parentElement;
+    if (!parent) return false;
+
+    const wrap = document.createElement("div");
+    wrap.id = "nx27NativeToolsBlock";
+    wrap.innerHTML = `
+      <span class="j-opt-label">⚡ الشبكة والسرعة والتحكم</span>
+      <div id="nx27NativeStatsRow">
+        <span id="nx27NsNet">${getNetText()}</span>
+        <span id="nx27NsLoad">⚡ ${getLoadText()}</span>
+        <span id="nx27NsProg">📚 ${getReadGuidesCount()}/12</span>
+      </div>
+      <button type="button" class="j-opt-btn" id="nx27NsSpeed">⚡ قياس سرعة الإنترنت والشبكة</button>
+      <button type="button" class="j-opt-btn" id="nx27NsSim">📱 معرفة رقم شريحتك (أكواد رسمية)</button>
+      <button type="button" class="j-opt-btn" id="nx27NsSearch">🔍 البحث الشامل (Ctrl+K)</button>
+      <button type="button" class="j-opt-btn" id="nx27NsTheme">🎨 تغيير واجهة المنصة (4 ثيمات)</button>
+      <button type="button" class="j-opt-btn" id="nx27NsFocus">🎯 وضع القراءة المركز</button>
+      <button type="button" class="j-opt-btn" id="nx27NsFw">🎆 الألعاب النارية 2027</button>
+    `;
+
+    parent.insertBefore(wrap, megaBtn);
+
+    wrap.querySelector("#nx27NsSpeed").addEventListener("click", () => {
+      closeNativeDrawer();
+      setTimeout(() => { if (typeof window.openNexusSpeedTest === "function") window.openNexusSpeedTest(); }, 80);
+    });
+    wrap.querySelector("#nx27NsSim").addEventListener("click", () => {
+      closeNativeDrawer();
+      setTimeout(() => { if (typeof window.openNexusSimHelper === "function") window.openNexusSimHelper(); }, 80);
+    });
+    wrap.querySelector("#nx27NsSearch").addEventListener("click", () => {
+      closeNativeDrawer();
+      setTimeout(() => { const el = document.getElementById("nx27FabSearch"); if (el) el.click(); }, 80);
+    });
+    wrap.querySelector("#nx27NsTheme").addEventListener("click", () => {
+      const el = document.getElementById("nx27FabTheme");
+      if (el) el.click();
+    });
+    wrap.querySelector("#nx27NsFw").addEventListener("click", () => {
+      closeNativeDrawer();
+      const el = document.getElementById("nx27FabFw");
+      if (el) el.click();
+    });
+    wrap.querySelector("#nx27NsFocus").addEventListener("click", () => {
+      const next = !document.documentElement.classList.contains("nx27-focus-mode");
+      document.documentElement.classList.toggle("nx27-focus-mode", next);
+      try { localStorage.setItem(LS_FOCUS, next ? "1" : "0"); } catch (_) {}
+      closeNativeDrawer();
+    });
+
+    const sync = () => {
+      const n = document.getElementById("nx27NsNet");
+      const l = document.getElementById("nx27NsLoad");
+      const p = document.getElementById("nx27NsProg");
+      if (n) n.textContent = getNetText();
+      if (l) l.textContent = `⚡ ${getLoadText()}`;
+      if (p) p.textContent = `📚 ${getReadGuidesCount()}/12`;
+    };
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return true;
+  }
+
+  function injectIntoHubTools() {
+    const hub = document.getElementById("hubPanel_tools");
+    if (!hub || document.getElementById("nx27HubSpeedBtn")) return;
+
+    const spd = document.createElement("button");
+    spd.type = "button";
+    spd.id = "nx27HubSpeedBtn";
+    spd.className = "fast-pill";
+    spd.textContent = "⚡ قياس سرعة الإنترنت";
+    spd.addEventListener("click", () => {
+      if (typeof window.openNexusSpeedTest === "function") window.openNexusSpeedTest();
+    });
+
+    const sim = document.createElement("button");
+    sim.type = "button";
+    sim.id = "nx27HubSimBtn";
+    sim.className = "fast-pill";
+    sim.textContent = "📱 معرفة رقم الشريحة";
+    sim.addEventListener("click", () => {
+      if (typeof window.openNexusSimHelper === "function") window.openNexusSimHelper();
+    });
+
+    hub.insertBefore(sim, hub.firstChild);
+    hub.insertBefore(spd, hub.firstChild);
+  }
+
+  function runInjection() {
+    injectIntoHubTools();
+    if (!injectIntoNativeDrawer()) {
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries++;
+        if (injectIntoNativeDrawer() || tries >= 25) clearInterval(timer);
+      }, 250);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runInjection);
+  } else {
+    runInjection();
+  }
+})();

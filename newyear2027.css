@@ -1301,3 +1301,385 @@ html[data-nx-theme="crystal"] .nx27-sim-warn {
   background: #fef3c7;
   color: #78350f;
 }
+
+
+/* ===== v2027412: Clean Side Drawer + Complete Native Light Mode Fix (Zero Black Boxes) ===== */
+
+/* Hide old wide inline HUD strip to keep the hero ultra-clean */
+#nx27HudStrip {
+  display: none !important;
+}
+#nx27ToolsSpeedBtn,
+#nx27ToolsSimBtn {
+  display: none !important;
+}
+
+/* Compact Side Drawer Trigger Button */
+#nx27DrawerBtn {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 9880;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 10px 13px;
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  border-right: none;
+  border-radius: 16px 0 0 16px;
+  background: rgba(15, 23, 42, 0.90);
+  color: #f8fafc;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 0.80rem;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: -6px 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+}
+#nx27DrawerBtn:hover {
+  background: rgba(14, 165, 233, 0.28);
+  transform: translateY(-50%) translateX(-2px);
+}
+html.nx27-modal-open #nx27DrawerBtn,
+html.nx27-focus-mode #nx27DrawerBtn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Slide-Over Side Drawer Backdrop & Panel */
+#nx27DrawerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: rgba(2, 6, 23, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+#nx27DrawerOverlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+#nx27DrawerPanel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(320px, 88vw);
+  z-index: 99991;
+  background: linear-gradient(175deg, #0f172a 0%, #111c33 100%);
+  border-left: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow: -18px 0 50px rgba(0, 0, 0, 0.55);
+  padding: 18px 16px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  direction: rtl;
+  font-family: 'Cairo', system-ui, sans-serif;
+  color: #f8fafc;
+  transform: translateX(105%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#nx27DrawerOverlay.open #nx27DrawerPanel {
+  transform: translateX(0);
+}
+.nx27-drw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.nx27-drw-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+.nx27-drw-close {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(127, 29, 29, 0.3);
+  color: #fecaca;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nx27-drw-sec {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #94a3b8;
+  margin: 2px 2px -6px;
+}
+.nx27-drw-status {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.80rem;
+}
+.nx27-drw-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.nx27-drw-list {
+  display: grid;
+  gap: 8px;
+}
+.nx27-drw-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: right;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.nx27-drw-item:hover {
+  transform: translateX(-2px);
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+}
+.nx27-drw-item.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+.nx27-drw-ico { font-size: 1.05rem; flex-shrink: 0; }
+
+/* ===== FULL LIGHT MODE FIX for Guides/FAQ Section, Drawer & ALL New Modals ===== */
+html[data-theme="light"] #nexusGuidesFaqSection,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection h2,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection h2 {
+  color: #0369a1 !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection > p,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection > p {
+  color: #475569 !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection a,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection a {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection a:hover,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection a:hover {
+  background: #e0f2fe !important;
+  border-color: #0284c7 !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection a strong,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection a strong {
+  color: #0284c7 !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection a span,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection a span {
+  color: #475569 !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection details,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection details {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection summary,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection summary {
+  color: #0f172a !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection details p,
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection details p {
+  color: #334155 !important;
+}
+html[data-theme="light"] #nexusGuidesFaqSection a[href="guides.html"],
+html[data-nx-theme="crystal"] #nexusGuidesFaqSection a[href="guides.html"] {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
+}
+
+/* Light mode for Side Drawer */
+html[data-theme="light"] #nx27DrawerBtn,
+html[data-nx-theme="crystal"] #nx27DrawerBtn {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  border-color: #94a3b8;
+  box-shadow: -6px 8px 20px rgba(15, 23, 42, 0.12);
+}
+html[data-theme="light"] #nx27DrawerPanel,
+html[data-nx-theme="crystal"] #nx27DrawerPanel {
+  background: #ffffff;
+  color: #0f172a;
+  border-left-color: #cbd5e1;
+  box-shadow: -12px 0 40px rgba(15, 23, 42, 0.16);
+}
+html[data-theme="light"] .nx27-drw-head,
+html[data-nx-theme="crystal"] .nx27-drw-head {
+  border-bottom-color: #e2e8f0;
+}
+html[data-theme="light"] .nx27-drw-title,
+html[data-nx-theme="crystal"] .nx27-drw-title {
+  color: #0369a1;
+}
+html[data-theme="light"] .nx27-drw-close,
+html[data-nx-theme="crystal"] .nx27-drw-close {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+html[data-theme="light"] .nx27-drw-status,
+html[data-nx-theme="crystal"] .nx27-drw-status,
+html[data-theme="light"] .nx27-drw-item,
+html[data-nx-theme="crystal"] .nx27-drw-item {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+html[data-theme="light"] .nx27-drw-item:hover,
+html[data-nx-theme="crystal"] .nx27-drw-item:hover {
+  background: #e0f2fe;
+  border-color: #0284c7;
+}
+html[data-theme="light"] .nx27-drw-item.active,
+html[data-nx-theme="crystal"] .nx27-drw-item.active {
+  background: linear-gradient(135deg, #0284c7, #1d4ed8);
+  color: #ffffff;
+}
+
+/* Light mode for Speed Test, SIM Helper & Network Info Box when native light mode is ON */
+html[data-theme="light"] .nx27-spd-dialog,
+html[data-theme="light"] .nx27-sim-dialog {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+html[data-theme="light"] .nx27-spd-title,
+html[data-theme="light"] .nx27-spd-card-val,
+html[data-theme="light"] .nx27-spd-phase,
+html[data-theme="light"] .nx27-spd-hist-title,
+html[data-theme="light"] .nx27-net-v,
+html[data-theme="light"] .nx27-sim-name {
+  color: #0f172a;
+}
+html[data-theme="light"] .nx27-spd-card,
+html[data-theme="light"] .nx27-net-box,
+html[data-theme="light"] .nx27-sim-item {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+html[data-theme="light"] #nx27SpdChart,
+html[data-theme="light"] .nx27-spd-hist-row {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+html[data-theme="light"] .nx27-sim-detected {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+html[data-theme="light"] .nx27-sim-warn {
+  background: #fef3c7;
+  color: #78350f;
+}
+html[data-theme="light"] .nx27-spd-close {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+html[data-theme="light"] .nx27-fab-cluster {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(2, 132, 199, 0.4) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="light"] .nx27-fab-cluster .nx27-fab,
+html[data-theme="light"] .nx27-dock-label {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+@media (max-width: 640px) {
+  #nx27DrawerBtn {
+    top: auto;
+    bottom: 84px;
+    transform: none;
+    padding: 9px 10px 9px 12px;
+    font-size: 0.76rem;
+  }
+  #nx27DrawerBtn:hover {
+    transform: translateX(-2px);
+  }
+}
+
+
+/* ===== v2027413: Integrate directly into native #jOptSidebarFab drawer (zero extra floating buttons) ===== */
+#nx27DrawerBtn,
+#nx27DrawerOverlay {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#nx27NativeToolsBlock {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+#nx27NativeStatsRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+html[data-theme="light"] #nx27NativeStatsRow,
+html[data-nx-theme="crystal"] #nx27NativeStatsRow {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] #jDrawerLiveHw,
+html[data-nx-theme="crystal"] #jDrawerLiveHw {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
+html[data-theme="light"] #jDrawerSearch,
+html[data-nx-theme="crystal"] #jDrawerSearch {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
