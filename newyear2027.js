@@ -1519,3 +1519,23 @@
     runInjection();
   }
 })();
+
+
+/* ===== v2027414: Enforce Dark Mode as Initial Default (Light Mode only on user choice) ===== */
+(() => {
+  function syncDefaultDarkTheme() {
+    try {
+      const saved = localStorage.getItem("bac_theme_2027");
+      const mode = (saved === "light" || saved === "dark") ? saved : "dark";
+      document.documentElement.setAttribute("data-theme", mode);
+      const icon = document.getElementById("themeIcon");
+      if (icon) icon.textContent = mode === "dark" ? "☀️" : "🌙";
+    } catch (_) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  }
+  syncDefaultDarkTheme();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncDefaultDarkTheme);
+  }
+})();

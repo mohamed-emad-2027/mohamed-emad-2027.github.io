@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexuslab-ar-v2027413';
+const CACHE_NAME = 'nexuslab-ar-v2027414';
 const CORE_ASSETS = [
   './',
   './index.html',
