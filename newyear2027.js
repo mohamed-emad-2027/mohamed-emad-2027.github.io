@@ -1419,21 +1419,32 @@
     const wrap = document.createElement("div");
     wrap.id = "nx27NativeToolsBlock";
     wrap.innerHTML = `
-      <span class="j-opt-label">⚡ الشبكة والسرعة والتحكم</span>
-      <div id="nx27NativeStatsRow">
-        <span id="nx27NsNet">${getNetText()}</span>
-        <span id="nx27NsLoad">⚡ ${getLoadText()}</span>
-        <span id="nx27NsProg">📚 ${getReadGuidesCount()}/12</span>
+      <button type="button" id="nx27NativeAccToggle" aria-expanded="false" aria-controls="nx27NativeAccBody">
+        <span>⚡ الشبكة والسرعة والتحكم (6 أدوات)</span>
+        <span id="nx27NativeAccArrow">▼</span>
+      </button>
+      <div id="nx27NativeAccBody">
+        <div id="nx27NativeStatsRow">
+          <span id="nx27NsNet">${getNetText()}</span>
+          <span id="nx27NsLoad">⚡ ${getLoadText()}</span>
+          <span id="nx27NsProg">📚 ${getReadGuidesCount()}/12</span>
+        </div>
+        <button type="button" class="j-opt-btn" id="nx27NsSpeed">⚡ قياس سرعة الإنترنت والشبكة</button>
+        <button type="button" class="j-opt-btn" id="nx27NsSim">📱 معرفة رقم شريحتك (أكواد رسمية)</button>
+        <button type="button" class="j-opt-btn" id="nx27NsSearch">🔍 البحث الشامل (Ctrl+K)</button>
+        <button type="button" class="j-opt-btn" id="nx27NsTheme">🎨 تغيير واجهة المنصة (4 ثيمات)</button>
+        <button type="button" class="j-opt-btn" id="nx27NsFocus">🎯 وضع القراءة المركز</button>
+        <button type="button" class="j-opt-btn" id="nx27NsFw">🎆 الألعاب النارية 2027</button>
       </div>
-      <button type="button" class="j-opt-btn" id="nx27NsSpeed">⚡ قياس سرعة الإنترنت والشبكة</button>
-      <button type="button" class="j-opt-btn" id="nx27NsSim">📱 معرفة رقم شريحتك (أكواد رسمية)</button>
-      <button type="button" class="j-opt-btn" id="nx27NsSearch">🔍 البحث الشامل (Ctrl+K)</button>
-      <button type="button" class="j-opt-btn" id="nx27NsTheme">🎨 تغيير واجهة المنصة (4 ثيمات)</button>
-      <button type="button" class="j-opt-btn" id="nx27NsFocus">🎯 وضع القراءة المركز</button>
-      <button type="button" class="j-opt-btn" id="nx27NsFw">🎆 الألعاب النارية 2027</button>
     `;
 
     parent.insertBefore(wrap, megaBtn);
+
+    const accBtn = wrap.querySelector("#nx27NativeAccToggle");
+    accBtn.addEventListener("click", () => {
+      const isOpen = wrap.classList.toggle("open");
+      accBtn.setAttribute("aria-expanded", String(isOpen));
+    });
 
     wrap.querySelector("#nx27NsSpeed").addEventListener("click", () => {
       closeNativeDrawer();

@@ -1775,3 +1775,302 @@ html[data-theme="light"] .ai-chat-messages {
   background: #f8fafc !important;
   color: #0f172a !important;
 }
+
+
+/* ===== v2027415: Collapse #nx27NativeToolsBlock into a single sleek accordion button ===== */
+#nx27NativeAccToggle {
+  width: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(30, 41, 59, 0.85));
+  color: #f8fafc;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+#nx27NativeAccToggle:hover {
+  border-color: #38bdf8;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(30, 41, 59, 0.92));
+}
+#nx27NativeAccArrow {
+  font-size: 0.72rem;
+  opacity: 0.85;
+  transition: transform 0.2s ease;
+}
+#nx27NativeToolsBlock.open #nx27NativeAccArrow {
+  transform: rotate(180deg);
+}
+#nx27NativeAccBody {
+  display: none;
+  gap: 6px;
+  margin-top: 6px;
+}
+#nx27NativeToolsBlock.open #nx27NativeAccBody {
+  display: grid;
+}
+
+html[data-theme="light"] #nx27NativeAccToggle,
+html[data-nx-theme="crystal"] #nx27NativeAccToggle {
+  background: linear-gradient(135deg, #e0f2fe, #f8fafc) !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+}
+html[data-theme="light"] #nx27NativeAccToggle:hover,
+html[data-nx-theme="crystal"] #nx27NativeAccToggle:hover {
+  background: linear-gradient(135deg, #bae6fd, #e0f2fe) !important;
+}
+
+
+/* ===== v2027416: Premium Glassmorphic Side Drawer Redesign (Dark + Light Parity) ===== */
+.j-opt-fab {
+  background: linear-gradient(135deg, #0b1930 0%, #163a63 55%, #0ea5e9 100%) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.85) !important;
+  border-radius: 999px !important;
+  padding: 11px 17px !important;
+  font-size: 0.86rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1px !important;
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.5), 0 0 0 1px rgba(56, 189, 248, 0.25), 0 0 20px rgba(14, 165, 233, 0.28) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+}
+.j-opt-fab:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 16px 34px rgba(2, 6, 23, 0.6), 0 0 26px rgba(56, 189, 248, 0.42) !important;
+}
+.j-opt-fab:active {
+  transform: scale(0.97) !important;
+}
+
+.j-opt-backdrop {
+  background: rgba(2, 6, 23, 0.62) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.j-opt-drawer {
+  width: min(338px, 90vw) !important;
+  right: -360px !important;
+  border-radius: 22px 0 0 22px !important;
+  background: linear-gradient(180deg, rgba(11, 20, 38, 0.96) 0%, rgba(8, 15, 29, 0.97) 100%) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border-left: 1px solid rgba(56, 189, 248, 0.28) !important;
+  box-shadow: -18px 0 50px rgba(0, 0, 0, 0.55), inset 1px 0 0 rgba(255, 255, 255, 0.06) !important;
+  padding: 16px 14px 32px !important;
+  gap: 9px !important;
+  transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+}
+.j-opt-drawer.open {
+  right: 0 !important;
+}
+.j-opt-drawer::-webkit-scrollbar {
+  width: 5px;
+}
+.j-opt-drawer::-webkit-scrollbar-track {
+  background: transparent;
+}
+.j-opt-drawer::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.32);
+  border-radius: 999px;
+}
+.j-opt-drawer::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}
+
+#jaafariaOptionalSidebar .j-opt-head {
+  padding-bottom: 12px !important;
+  margin-bottom: 2px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+}
+
+.j-opt-close {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 11px !important;
+  background: rgba(30, 41, 59, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  color: #e2e8f0 !important;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
+}
+.j-opt-close:hover {
+  background: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.55) !important;
+  color: #fca5a5 !important;
+  transform: rotate(90deg);
+}
+
+#jDrawerLiveHw {
+  border-radius: 14px !important;
+  padding: 9px 12px !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(14, 165, 233, 0.10)) !important;
+  border: 1px solid rgba(52, 211, 153, 0.32) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+}
+
+#jDrawerSearch {
+  border-radius: 14px !important;
+  padding: 10px 13px !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  color: #f8fafc !important;
+  font-size: 0.84rem !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease !important;
+}
+#jDrawerSearch:focus {
+  outline: none !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+}
+
+.j-opt-label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 10px !important;
+  padding: 8px 10px 4px 0 !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+  border-right: 3px solid #38bdf8 !important;
+  font-size: 0.76rem !important;
+  font-weight: 800 !important;
+  color: #bae6fd !important;
+  letter-spacing: 0.15px !important;
+}
+
+.j-opt-btn {
+  padding: 10px 12px !important;
+  border-radius: 13px !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.68), rgba(15, 23, 42, 0.78)) !important;
+  color: #f1f5f9 !important;
+  font-size: 0.83rem !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease !important;
+}
+.j-opt-btn:hover {
+  transform: translateX(-3px) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(30, 41, 59, 0.88)) !important;
+  box-shadow: 0 8px 18px rgba(2, 6, 23, 0.34), 0 0 0 1px rgba(56, 189, 248, 0.15) !important;
+}
+.j-opt-btn:active {
+  transform: scale(0.985) !important;
+}
+
+#nx27NativeToolsBlock {
+  margin: 2px 0 !important;
+}
+#nx27NativeAccToggle {
+  padding: 12px 13px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(56, 189, 248, 0.48) !important;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24) 0%, rgba(99, 102, 241, 0.22) 55%, rgba(15, 23, 42, 0.9) 100%) !important;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+#nx27NativeAccToggle:hover {
+  border-color: #38bdf8 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+#nx27NativeToolsBlock.open #nx27NativeAccBody {
+  padding: 8px !important;
+  margin-top: 8px !important;
+  border-radius: 14px !important;
+  background: rgba(15, 23, 42, 0.56) !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
+  gap: 7px !important;
+}
+
+#jMegaLabBtn {
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  border: 1px solid rgba(167, 139, 250, 0.55) !important;
+  background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #8b5cf6 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+#jMegaLabBtn:hover {
+  transform: translateY(-1.5px) translateX(-2px) !important;
+  box-shadow: 0 14px 28px rgba(99, 102, 241, 0.52) !important;
+}
+
+/* Light / Crystal Mode Parity for v2027416 */
+html[data-theme="light"] .j-opt-drawer,
+html[data-nx-theme="crystal"] .j-opt-drawer {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(248, 250, 252, 0.98) 100%) !important;
+  border-left: 1px solid rgba(14, 165, 233, 0.28) !important;
+  box-shadow: -18px 0 44px rgba(15, 23, 42, 0.16) !important;
+  scrollbar-color: rgba(2, 132, 199, 0.35) transparent;
+}
+html[data-theme="light"] #jaafariaOptionalSidebar .j-opt-head,
+html[data-nx-theme="crystal"] #jaafariaOptionalSidebar .j-opt-head {
+  border-bottom-color: #e2e8f0 !important;
+}
+html[data-theme="light"] .j-opt-close,
+html[data-nx-theme="crystal"] .j-opt-close {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] .j-opt-close:hover,
+html[data-nx-theme="crystal"] .j-opt-close:hover {
+  background: #fee2e2 !important;
+  border-color: #fca5a5 !important;
+  color: #b91c1c !important;
+}
+html[data-theme="light"] #jDrawerLiveHw,
+html[data-nx-theme="crystal"] #jDrawerLiveHw {
+  background: linear-gradient(135deg, #ecfdf5, #e0f2fe) !important;
+  border-color: #7dd3fc !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] #jDrawerSearch,
+html[data-nx-theme="crystal"] #jDrawerSearch {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] #jDrawerSearch:focus,
+html[data-nx-theme="crystal"] #jDrawerSearch:focus {
+  background: #ffffff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14) !important;
+}
+html[data-theme="light"] .j-opt-label,
+html[data-nx-theme="crystal"] .j-opt-label {
+  border-top-color: #e2e8f0 !important;
+  border-right-color: #0284c7 !important;
+  color: #0369a1 !important;
+}
+html[data-theme="light"] .j-opt-btn,
+html[data-nx-theme="crystal"] .j-opt-btn {
+  background: linear-gradient(135deg, #ffffff, #f8fafc) !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05) !important;
+}
+html[data-theme="light"] .j-opt-btn:hover,
+html[data-nx-theme="crystal"] .j-opt-btn:hover {
+  background: linear-gradient(135deg, #e0f2fe, #f0f9ff) !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.14) !important;
+}
+html[data-theme="light"] #nx27NativeToolsBlock.open #nx27NativeAccBody,
+html[data-nx-theme="crystal"] #nx27NativeToolsBlock.open #nx27NativeAccBody {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
