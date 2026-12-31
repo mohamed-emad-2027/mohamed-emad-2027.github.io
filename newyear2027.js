@@ -1728,8 +1728,8 @@
 })();
 
 
-// ===== v2027421: Full AR/EN Localization for Speed Test & SIM Modals (Zero Loops) =====
-(function initModalI18nV421() {
+// ===== v2027424: 100% Zero-Arabic EN Localization (Speed + ISP + SIM + Carrier Names + Cmd) =====
+(function initModalI18nV424() {
   const isEn = () =>
     document.documentElement.lang === "en" ||
     document.documentElement.dir === "ltr";
@@ -1748,7 +1748,7 @@
       dlg.style.textAlign = en ? "left" : "right";
     }
     setText(ov.querySelector(".nx27-spd-title"), en ? "\u26A1 Real Internet Speed Test" : "\u26A1 \u0642\u064A\u0627\u0633 \u0633\u0631\u0639\u0629 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0627\u0644\u062D\u0642\u064A\u0642\u064A\u0629");
-    setText(ov.querySelector(".nx27-spd-sub"), en ? "Live test from Cloudflare Edge servers — zero mock numbers" : "\u0627\u062E\u062A\u0628\u0627\u0631 \u0645\u0628\u0627\u0634\u0631 \u0645\u0646 \u062E\u0648\u0627\u062F\u0645 Cloudflare Edge \u0628\u062F\u0648\u0646 \u0623\u064A \u0623\u0631\u0642\u0627\u0645 \u0648\u0647\u0645\u064A\u0629");
+    setText(ov.querySelector(".nx27-spd-sub"), en ? "Live test from Cloudflare Edge servers \u2014 zero mock numbers" : "\u0627\u062E\u062A\u0628\u0627\u0631 \u0645\u0628\u0627\u0634\u0631 \u0645\u0646 \u062E\u0648\u0627\u062F\u0645 Cloudflare Edge \u0628\u062F\u0648\u0646 \u0623\u064A \u0623\u0631\u0642\u0627\u0645 \u0648\u0647\u0645\u064A\u0629");
     setText(ov.querySelector("#nx27SpdClose"), en ? "\u2715 Close" : "\u2715 \u0625\u063A\u0644\u0627\u0642");
     setText(ov.querySelector("#nx27SpdStart"), en ? "\uD83D\uDE80 Start Live Speed Test" : "\uD83D\uDE80 \u0627\u0628\u062F\u0623 \u0627\u0644\u0642\u064A\u0627\u0633 \u0627\u0644\u062D\u0642\u064A\u0642\u064A");
     setText(ov.querySelector("#nx27SpdCancel"), en ? "Stop" : "\u0625\u064A\u0642\u0627\u0641");
@@ -1768,6 +1768,81 @@
     const arLbls = ["\u0627\u0644\u0628\u064A\u0646\u062C (Ping)", "\u0627\u0644\u062A\u0630\u0628\u0630\u0628 (Jitter)", "\u0627\u0644\u062A\u062D\u0645\u064A\u0644 (\u2193)", "\u0627\u0644\u0631\u0641\u0639 (\u2191)"];
     const chosen = en ? enLbls : arLbls;
     lbls.forEach((el, i) => { if (chosen[i]) setText(el, chosen[i]); });
+
+    const meta = ov.querySelector("#nx27SpdMeta");
+    if (meta) {
+      meta.dir = en ? "ltr" : "rtl";
+      let t = meta.textContent || "";
+      if (en) {
+        t = t
+          .replace(/\u0646\u0648\u0639 \u0627\u0644\u0634\u0628\u0643\u0629:/g, "Network:")
+          .replace(/\u062A\u0642\u062F\u064A\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D:/g, "Browser Est.:")
+          .replace(/\u063A\u064A\u0631 \u0645\u062A\u0627\u062D/g, "N/A");
+      } else {
+        t = t
+          .replace(/Network:/g, "\u0646\u0648\u0639 \u0627\u0644\u0634\u0628\u0643\u0629:")
+          .replace(/Browser Est\.:/g, "\u062A\u0642\u062F\u064A\u0631 \u0627\u0644\u0645\u062A\u0635\u0641\u062D:");
+      }
+      setText(meta, t);
+    }
+
+    const netMapEn = {
+      "\u0639\u0646\u0648\u0627\u0646 IP \u0627\u0644\u0639\u0627\u0645": "Public IP Address",
+      "\u0634\u0631\u0643\u0629 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A / \u0627\u0644\u0634\u0628\u0643\u0629": "ISP / Carrier",
+      "\u0631\u0642\u0645 \u0627\u0644\u0634\u0628\u0643\u0629 (ASN)": "Network Number (ASN)",
+      "\u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A": "Approx. Location",
+      "\u0646\u0648\u0639 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 (\u0627\u0644\u0645\u062A\u0635\u0641\u062D)": "Connection Type"
+    };
+    const netMapAr = {};
+    Object.keys(netMapEn).forEach((k) => { netMapAr[netMapEn[k]] = k; });
+
+    ov.querySelectorAll(".nx27-net-row").forEach((row) => {
+      row.dir = en ? "ltr" : "rtl";
+    });
+    ov.querySelectorAll(".nx27-net-k").forEach((kEl) => {
+      const cur = (kEl.textContent || "").trim();
+      if (en && netMapEn[cur]) setText(kEl, netMapEn[cur]);
+      if (!en && netMapAr[cur]) setText(kEl, netMapAr[cur]);
+    });
+
+    const netNote = ov.querySelector(".nx27-net-note");
+    if (netNote) {
+      if (!netNote.dataset.arText) netNote.dataset.arText = netNote.textContent;
+      netNote.dir = en ? "ltr" : "rtl";
+      netNote.style.textAlign = en ? "left" : "right";
+      setText(
+        netNote,
+        en
+          ? "Security Note: Browsers block every website from reading your internal router model (e.g., ZTE/Huawei) to protect your network, so only real browser-accessible network info is shown."
+          : netNote.dataset.arText
+      );
+    }
+
+    const histTitle = ov.querySelector(".nx27-spd-hist-title");
+    if (histTitle) {
+      histTitle.dir = en ? "ltr" : "rtl";
+      histTitle.style.textAlign = en ? "left" : "right";
+      setText(
+        histTitle,
+        en
+          ? "Last 5 real speed tests on this device:"
+          : "\u0622\u062E\u0631 5 \u0642\u064A\u0627\u0633\u0627\u062A \u062D\u0642\u064A\u0642\u064A\u0629 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643:"
+      );
+    }
+    const histBody = ov.querySelector("#nx27SpdHistBody");
+    if (histBody) {
+      histBody.dir = en ? "ltr" : "rtl";
+      if (en && histBody.innerHTML.includes("\u0644\u0627 \u062A\u0648\u062C\u062F")) {
+        histBody.textContent = "No tests saved yet.";
+      }
+      if (en) {
+        histBody.querySelectorAll("span, div").forEach((el) => {
+          if (el.children.length === 0 && (el.textContent.includes("\u0635") || el.textContent.includes("\u0645"))) {
+            el.textContent = el.textContent.replace(/\s*\u0635/g, " AM").replace(/\s*\u0645/g, " PM");
+          }
+        });
+      }
+    }
   }
 
   function localizeSimModal() {
@@ -1782,6 +1857,34 @@
     setText(ov.querySelector(".nx27-spd-title"), en ? "\uD83D\uDCF1 Find Your Real SIM Number" : "\uD83D\uDCF1 \u0645\u0639\u0631\u0641\u0629 \u0631\u0642\u0645 \u0634\u0631\u064A\u062D\u062A\u0643 \u0627\u0644\u062D\u0642\u064A\u0642\u064A");
     setText(ov.querySelector(".nx27-spd-sub"), en ? "Official free USSD codes for telecom networks in Egypt" : "\u0627\u0644\u0623\u0643\u0648\u0627\u062F \u0627\u0644\u0631\u0633\u0645\u064A\u0629 \u0627\u0644\u0645\u062C\u0627\u0646\u064A\u0629 \u0644\u0634\u0628\u0643\u0627\u062A \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u0627\u062A \u0641\u064A \u0645\u0635\u0631");
     setText(ov.querySelector("#nx27SimClose"), en ? "\u2715 Close" : "\u2715 \u0625\u063A\u0644\u0627\u0642");
+
+    const det = ov.querySelector("#nx27SimDetected");
+    if (det && en) {
+      let dt = det.textContent || "";
+      dt = dt
+        .replace(/\u062C\u0627\u0631\u064A \u0641\u062D\u0635 \u0634\u0631\u0643\u0629 \u0627\u0644\u0634\u0628\u0643\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u062A\u0644\u0642\u0627\u0626\u064A\u0627\u064B\.\.\./g, "Detecting your current carrier automatically...")
+        .replace(/\u0627\u0644\u0634\u0628\u0643\u0629 \u0627\u0644\u0645\u0643\u062A\u0634\u0641\u0629 \u0645\u0646 \u0627\u062A\u0635\u0627\u0644\u0643 \u0627\u0644\u0622\u0646:/g, "Detected network:")
+        .replace(/\u0645\u0632\u0648\u0651\u062F \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0627\u0644\u0645\u0643\u062A\u0634\u0641:/g, "Detected ISP:")
+        .replace(/\u2014 \u0627\u062E\u062A\u0631 \u0634\u0631\u0643\u0629 \u0634\u0631\u064A\u062D\u062A\u0643 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629:/g, "\u2014 select your SIM carrier below:")
+        .replace(/\u0627\u062E\u062A\u0631 \u0634\u0631\u0643\u0629 \u0634\u0631\u064A\u062D\u062A\u0643 \u0645\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0644\u0637\u0644\u0628 \u0627\u0644\u0643\u0648\u062F \u0627\u0644\u0631\u0633\u0645\u064A \u0645\u0628\u0627\u0634\u0631\u0629\u064B:/g, "Select your SIM carrier below to dial the official code:");
+      setText(det, dt);
+    }
+
+    // Translate all 4 Egyptian carrier names cleanly in EN mode
+    ov.querySelectorAll(".nx27-sim-name").forEach((nEl) => {
+      if (!nEl.dataset.arText) nEl.dataset.arText = nEl.textContent;
+      if (en) {
+        let s = nEl.dataset.arText;
+        s = s
+          .replace(/\u0641\u0648\u062F\u0627\u0641\u0648\u0646 \u0645\u0635\u0631 \(Vodafone\)/g, "Vodafone Egypt")
+          .replace(/\u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0644\u0644\u0627\u062A\u0635\u0627\u0644\u0627\u062A \(WE\)/g, "WE (Telecom Egypt)")
+          .replace(/\u0623\u0648\u0631\u0627\u0646\u062C \u0645\u0635\u0631 \(Orange\)/g, "Orange Egypt")
+          .replace(/\u0625\u064A \u0622\u0646\u062F \u0645\u0635\u0631 \(e& \/ Etisalat\)/g, "e& Egypt (Etisalat)");
+        setText(nEl, s);
+      } else {
+        setText(nEl, nEl.dataset.arText);
+      }
+    });
 
     const warn = ov.querySelector(".nx27-sim-warn");
     if (warn) {
@@ -1811,7 +1914,9 @@
       : null;
     if (t) {
       setTimeout(syncModals, 140);
-      setTimeout(syncModals, 480);
+      setTimeout(syncModals, 520);
+      setTimeout(syncModals, 1200);
+      setTimeout(syncModals, 2200);
     }
   });
 
