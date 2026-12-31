@@ -1703,6 +1703,7 @@
   }
 
   function syncAll() {
+    try { localStorage.setItem("nx27_lang", isEn() ? "en" : "ar"); } catch (_) {}
     syncDrawerLocalization();
     syncGuidesLocalization();
   }
@@ -1724,4 +1725,96 @@
   document.addEventListener("DOMContentLoaded", syncAll);
   setTimeout(syncAll, 400);
   setTimeout(syncAll, 1500);
+})();
+
+
+// ===== v2027421: Full AR/EN Localization for Speed Test & SIM Modals (Zero Loops) =====
+(function initModalI18nV421() {
+  const isEn = () =>
+    document.documentElement.lang === "en" ||
+    document.documentElement.dir === "ltr";
+
+  function setText(el, txt) {
+    if (el && el.textContent !== txt) el.textContent = txt;
+  }
+
+  function localizeSpeedModal() {
+    const ov = document.getElementById("nx27SpeedOverlay");
+    if (!ov) return;
+    const en = isEn();
+    const dlg = ov.querySelector(".nx27-spd-dialog");
+    if (dlg) {
+      dlg.dir = en ? "ltr" : "rtl";
+      dlg.style.textAlign = en ? "left" : "right";
+    }
+    setText(ov.querySelector(".nx27-spd-title"), en ? "\u26A1 Real Internet Speed Test" : "\u26A1 \u0642\u064A\u0627\u0633 \u0633\u0631\u0639\u0629 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0627\u0644\u062D\u0642\u064A\u0642\u064A\u0629");
+    setText(ov.querySelector(".nx27-spd-sub"), en ? "Live test from Cloudflare Edge servers — zero mock numbers" : "\u0627\u062E\u062A\u0628\u0627\u0631 \u0645\u0628\u0627\u0634\u0631 \u0645\u0646 \u062E\u0648\u0627\u062F\u0645 Cloudflare Edge \u0628\u062F\u0648\u0646 \u0623\u064A \u0623\u0631\u0642\u0627\u0645 \u0648\u0647\u0645\u064A\u0629");
+    setText(ov.querySelector("#nx27SpdClose"), en ? "\u2715 Close" : "\u2715 \u0625\u063A\u0644\u0627\u0642");
+    setText(ov.querySelector("#nx27SpdStart"), en ? "\uD83D\uDE80 Start Live Speed Test" : "\uD83D\uDE80 \u0627\u0628\u062F\u0623 \u0627\u0644\u0642\u064A\u0627\u0633 \u0627\u0644\u062D\u0642\u064A\u0642\u064A");
+    setText(ov.querySelector("#nx27SpdCancel"), en ? "Stop" : "\u0625\u064A\u0642\u0627\u0641");
+
+    const phase = ov.querySelector("#nx27SpdPhase");
+    if (phase && (phase.textContent.includes("\u0627\u0628\u062F\u0623") || phase.textContent.includes("Start"))) {
+      setText(
+        phase,
+        en
+          ? 'Press "Start Live Speed Test" to measure your real connection speed'
+          : "\u0627\u0636\u063A\u0637 \u00AB\u0627\u0628\u062F\u0623 \u0627\u0644\u0642\u064A\u0627\u0633\u00BB \u0644\u0641\u062D\u0635 \u0627\u0644\u0633\u0631\u0639\u0629 \u0627\u0644\u0641\u0639\u0644\u064A\u0629 \u0644\u0627\u062A\u0635\u0627\u0644\u0643"
+      );
+    }
+
+    const lbls = ov.querySelectorAll(".nx27-spd-card-lbl");
+    const enLbls = ["Ping", "Jitter", "Download (\u2193)", "Upload (\u2191)"];
+    const arLbls = ["\u0627\u0644\u0628\u064A\u0646\u062C (Ping)", "\u0627\u0644\u062A\u0630\u0628\u0630\u0628 (Jitter)", "\u0627\u0644\u062A\u062D\u0645\u064A\u0644 (\u2193)", "\u0627\u0644\u0631\u0641\u0639 (\u2191)"];
+    const chosen = en ? enLbls : arLbls;
+    lbls.forEach((el, i) => { if (chosen[i]) setText(el, chosen[i]); });
+  }
+
+  function localizeSimModal() {
+    const ov = document.getElementById("nx27SimOverlay");
+    if (!ov) return;
+    const en = isEn();
+    const dlg = ov.querySelector(".nx27-sim-dialog");
+    if (dlg) {
+      dlg.dir = en ? "ltr" : "rtl";
+      dlg.style.textAlign = en ? "left" : "right";
+    }
+    setText(ov.querySelector(".nx27-spd-title"), en ? "\uD83D\uDCF1 Find Your Real SIM Number" : "\uD83D\uDCF1 \u0645\u0639\u0631\u0641\u0629 \u0631\u0642\u0645 \u0634\u0631\u064A\u062D\u062A\u0643 \u0627\u0644\u062D\u0642\u064A\u0642\u064A");
+    setText(ov.querySelector(".nx27-spd-sub"), en ? "Official free USSD codes for telecom networks in Egypt" : "\u0627\u0644\u0623\u0643\u0648\u0627\u062F \u0627\u0644\u0631\u0633\u0645\u064A\u0629 \u0627\u0644\u0645\u062C\u0627\u0646\u064A\u0629 \u0644\u0634\u0628\u0643\u0627\u062A \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u0627\u062A \u0641\u064A \u0645\u0635\u0631");
+    setText(ov.querySelector("#nx27SimClose"), en ? "\u2715 Close" : "\u2715 \u0625\u063A\u0644\u0627\u0642");
+
+    const warn = ov.querySelector(".nx27-sim-warn");
+    if (warn) {
+      if (!warn.dataset.arHtml) warn.dataset.arHtml = warn.innerHTML;
+      const targetHtml = en
+        ? '<strong>100% Technical Transparency:</strong> Mobile browsers (Chrome &amp; Safari) block every website from reading your SIM number automatically for privacy. Tap <strong>"Direct Dial"</strong> next to your carrier to display your real number immediately for free.'
+        : warn.dataset.arHtml;
+      if (warn.innerHTML !== targetHtml) warn.innerHTML = targetHtml;
+    }
+
+    ov.querySelectorAll(".nx27-sim-call").forEach((a) => {
+      setText(a, en ? "\uD83D\uDCDE Direct Dial" : "\uD83D\uDCDE \u0627\u062A\u0635\u0627\u0644 \u0645\u0628\u0627\u0634\u0631");
+    });
+    ov.querySelectorAll(".nx27-sim-copy").forEach((b) => {
+      setText(b, en ? "\uD83D\uDCCB Copy" : "\uD83D\uDCCB \u0646\u0633\u062E");
+    });
+  }
+
+  function syncModals() {
+    localizeSpeedModal();
+    localizeSimModal();
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest
+      ? e.target.closest("#nx27NsSpeed, #nx27NsSim, #nx27HubSpeedBtn, #nx27HubSimBtn, #nx27HudSpeedBtn, #nx27HudSimBtn, #nx27ToolsSpeedBtn, #nx27ToolsSimBtn")
+      : null;
+    if (t) {
+      setTimeout(syncModals, 140);
+      setTimeout(syncModals, 480);
+    }
+  });
+
+  const mo = new MutationObserver(syncModals);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
 })();
