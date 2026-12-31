@@ -1552,8 +1552,8 @@
 })();
 
 
-// ===== v2027417: Complete Live AR/EN Localization Sync (Drawer + Guides/FAQ + Tools) =====
-(function initNexusLangSyncV417() {
+// ===== v2027419: Zero-Loop Live AR/EN Localization Sync (Fixes MutationObserver freeze) =====
+(function initNexusLangSyncV419() {
   const isEn = () =>
     document.documentElement.lang === "en" ||
     document.documentElement.dir === "ltr";
@@ -1576,6 +1576,10 @@
     nx27NsFw: "\uD83C\uDF86 \u0627\u0644\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u0646\u0627\u0631\u064A\u0629 2027"
   };
 
+  function setTextSafe(el, next) {
+    if (el && el.textContent !== next) el.textContent = next;
+  }
+
   function getNetTextLocalized() {
     if (!navigator.onLine) return isEn() ? "Offline" : "\u063A\u064A\u0631 \u0645\u062A\u0635\u0644";
     const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -1588,42 +1592,48 @@
     const en = isEn();
     const wrap = document.getElementById("nx27NativeToolsBlock");
     if (wrap) {
-      wrap.dir = en ? "ltr" : "rtl";
-      wrap.classList.add("notranslate");
-      wrap.setAttribute("translate", "no");
+      const targetDir = en ? "ltr" : "rtl";
+      if (wrap.dir !== targetDir) wrap.dir = targetDir;
+      if (!wrap.classList.contains("notranslate")) wrap.classList.add("notranslate");
+      if (wrap.getAttribute("translate") !== "no") wrap.setAttribute("translate", "no");
 
       const accBtn = document.getElementById("nx27NativeAccToggle");
       if (accBtn) {
-        accBtn.dir = en ? "ltr" : "rtl";
+        if (accBtn.dir !== targetDir) accBtn.dir = targetDir;
         const span = accBtn.querySelector("span:first-child");
-        if (span) {
-          span.textContent = en
+        setTextSafe(
+          span,
+          en
             ? "\u26A1 Network, Speed & Controls (6 tools)"
-            : "\u26A1 \u0627\u0644\u0634\u0628\u0643\u0629 \u0648\u0627\u0644\u0633\u0631\u0639\u0629 \u0648\u0627\u0644\u062A\u062D\u0643\u0645 (6 \u0623\u062F\u0648\u0627\u062A)";
-        }
+            : "\u26A1 \u0627\u0644\u0634\u0628\u0643\u0629 \u0648\u0627\u0644\u0633\u0631\u0639\u0629 \u0648\u0627\u0644\u062A\u062D\u0643\u0645 (6 \u0623\u062F\u0648\u0627\u062A)"
+        );
       }
 
       const statsRow = document.getElementById("nx27NativeStatsRow");
-      if (statsRow) statsRow.dir = en ? "ltr" : "rtl";
+      if (statsRow && statsRow.dir !== targetDir) statsRow.dir = targetDir;
 
-      const netEl = document.getElementById("nx27NsNet");
-      if (netEl) netEl.textContent = getNetTextLocalized();
+      setTextSafe(document.getElementById("nx27NsNet"), getNetTextLocalized());
 
       const map = en ? enBtnLabels : arBtnLabels;
+      const align = en ? "left" : "right";
       Object.keys(map).forEach((id) => {
         const el = document.getElementById(id);
         if (el) {
-          el.textContent = map[id];
-          el.style.textAlign = en ? "left" : "right";
-          el.dir = en ? "ltr" : "rtl";
+          setTextSafe(el, map[id]);
+          if (el.style.textAlign !== align) el.style.textAlign = align;
+          if (el.dir !== targetDir) el.dir = targetDir;
         }
       });
     }
 
-    const hubSpeed = document.getElementById("nx27HubSpeedBtn");
-    if (hubSpeed) hubSpeed.textContent = en ? "\u26A1 Speed Test" : "\u26A1 \u0642\u064A\u0627\u0633 \u0627\u0644\u0633\u0631\u0639\u0629";
-    const hubSim = document.getElementById("nx27HubSimBtn");
-    if (hubSim) hubSim.textContent = en ? "\uD83D\uDCF1 SIM Codes" : "\uD83D\uDCF1 \u0631\u0642\u0645 \u0634\u0631\u064A\u062D\u062A\u0643";
+    setTextSafe(
+      document.getElementById("nx27HubSpeedBtn"),
+      en ? "\u26A1 Speed Test" : "\u26A1 \u0642\u064A\u0627\u0633 \u0627\u0644\u0633\u0631\u0639\u0629"
+    );
+    setTextSafe(
+      document.getElementById("nx27HubSimBtn"),
+      en ? "\uD83D\uDCF1 SIM Codes" : "\uD83D\uDCF1 \u0631\u0642\u0645 \u0634\u0631\u064A\u062D\u062A\u0643"
+    );
   }
 
   const enGuidesMap = [
@@ -1697,25 +1707,21 @@
     syncGuidesLocalization();
   }
 
+  // ONLY observe <html> lang & dir — ZERO body MutationObserver loop!
   const mo = new MutationObserver(() => {
     syncAll();
   });
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
 
-  const bodyMo = new MutationObserver(() => {
-    if (document.getElementById("nx27NativeToolsBlock")) syncDrawerLocalization();
+  // Sync cleanly when user clicks drawer button or online/offline changes
+  document.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest ? e.target.closest("#jOptSidebarFab, #nx27NativeAccToggle") : null;
+    if (t) setTimeout(syncDrawerLocalization, 60);
   });
-  if (document.body) {
-    bodyMo.observe(document.body, { childList: true, subtree: true });
-  } else {
-    document.addEventListener("DOMContentLoaded", () => {
-      bodyMo.observe(document.body, { childList: true, subtree: true });
-    });
-  }
 
   window.addEventListener("online", syncDrawerLocalization);
   window.addEventListener("offline", syncDrawerLocalization);
   document.addEventListener("DOMContentLoaded", syncAll);
-  setTimeout(syncAll, 300);
-  setTimeout(syncAll, 1200);
+  setTimeout(syncAll, 400);
+  setTimeout(syncAll, 1500);
 })();
