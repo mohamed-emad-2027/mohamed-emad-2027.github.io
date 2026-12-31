@@ -1,12 +1,14 @@
 {
-  "name": "Pro-2027 AI Research & Tools Portal",
-  "short_name": "Pro-2027 AI",
-  "description": "AI Hierarchy Research (AI, ML, DL, GenAI) & 83+ Developer Labs",
+  "name": "نيكسوس لاب للذكاء الاصطناعي | NexusLab AI",
+  "short_name": "نيكسوس لاب",
+  "description": "منصة عربية مجانية تضم أكثر من 83 أداة ذكاء اصطناعي وبرمجة أونلاين مع مكتبة شروحات وأدلة عملية بدون تسجيل.",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#0f2942",
+  "theme_color": "#0b1930",
   "background_color": "#050c17",
   "icons": [
     {

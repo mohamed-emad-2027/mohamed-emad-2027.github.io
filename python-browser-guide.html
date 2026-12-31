@@ -125,6 +125,47 @@ print(f"متوسط الدرجات: {avg:.1f}%")</pre>
   <a href="python-browser-guide.html">🐍 تشغيل بايثون في المتصفح مجاناً</a>
   <a href="prompt-engineering-ar.html">✨ دليل هندسة الأوامر وكشف الهلوسة</a>
 </div>
+    <!-- nx27-expanded-v418 -->
+
+      <section style="margin-top:24px;">
+        <h2>لماذا نستخدم WebAssembly لتشغيل بايثون داخل المتصفح؟</h2>
+        <p>تعتمد فكرة تشغيل لغة Python 3 داخل المتصفح بدون أي خادم خارجي على تقنية <strong>WebAssembly (WASM)</strong> ومكتبة مثل <strong>Pyodide</strong>. بدلاً من إرسال كودك إلى سيرفر بعيد، يقوم المتصفح بتحميل مفسّر بايثون مترجماً إلى شيفرة ثنائية سريعة تعمل داخل جهازك مباشرة، مما يمنحك خصوصية كاملة ويدعم العمل على الموبايل والتابلت وأجهزة المدرسة أو المعمل التي لا تسمح بتثبيت برامج.</p>
+        <h3>مقارنة سريعة: بايثون في المتصفح مقابل التثبيت المحلي</h3>
+        <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:.92rem;">
+          <thead>
+            <tr style="background:rgba(56,189,248,0.16);">
+              <th style="padding:10px;border:1px solid rgba(148,163,184,0.28);text-align:right;">المعيار</th>
+              <th style="padding:10px;border:1px solid rgba(148,163,184,0.28);text-align:right;">بايثون في المتصفح (WASM)</th>
+              <th style="padding:10px;border:1px solid rgba(148,163,184,0.28);text-align:right;">التثبيت المحلي (VS Code)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">سرعة البدء</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">فورية بدون إعداد</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">تحتاج تثبيت Python وpip</td></tr>
+            <tr><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">العمل على الموبايل والتابلت</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">مدعوم بالكامل</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">محدود أو غير مدعوم</td></tr>
+            <tr><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">تدريب نماذج ضخمة</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">مناسب للتعلم والتمارين الصغيرة</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">الأفضل للمشاريع الكبيرة وGPU</td></tr>
+            <tr><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">الخصوصية</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">كودك لا يغادر جهازك</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">محلي بالكامل</td></tr>
+          </tbody>
+        </table>
+        <h3>أمثلة عملية جاهزة للتجربة فوراً</h3>
+        <p>يمكنك نسخ المثال التالي وتشغيله مباشرة داخل معمل بايثون في الصفحة الرئيسية لحساب متوسط الدرجات واكتشاف أعلى درجة وتصنيف مستوى الطالب:</p>
+        <pre style="direction:ltr;text-align:left;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow-x:auto;border:1px solid rgba(56,189,248,0.25);"><code>scores = [88, 92, 79, 95, 84]
+avg = sum(scores) / len(scores)
+highest = max(scores)
+print("Average:", round(avg, 2))
+print("Highest:", highest)
+print("Status:", "Excellent" if avg >= 85 else "Good")</code></pre>
+        <h3>دمج Python مع SQLite لتخزين وتحليل البيانات</h3>
+        <p>من أقوى مزايا بيئة المتصفح الحديثة إمكانية استخدام مكتبة <code>sqlite3</code> المدمجة داخل بايثون لإنشاء جداول واختبار استعلامات SQL دون الحاجة لتثبيت خادم قواعد بيانات. يتيح ذلك للطلاب فهم العلاقة بين هياكل البيانات والجداول العلائقية وتنفيذ تقارير سريعة خطوة بخطوة.</p>
+        <h3>نصائح لتحقيق أفضل أداء على الأجهزة الضعيفة</h3>
+        <ul>
+          <li>تجنب استيراد مكتبات ضخمة لا تحتاجها في نفس الجلسة لتقليل وقت التحميل الأولي.</li>
+          <li>اختبر الأكواد الصغيرة أولاً قبل التعامل مع مصفوفات أو ملفات CSV كبيرة جداً.</li>
+          <li>احتفظ بنسخة من أكوادك المهمة في ملف نصي أو مستودع GitHub لأن تحديث الصفحة يعيد تشغيل الذاكرة المؤقتة.</li>
+        </ul>
+        <h3>أدلة مرتبطة داخل نيكسوس لاب</h3>
+        <p>تابع التعلم عبر <a href="webassembly-guide-ar.html">دليل WebAssembly في المتصفح</a>، و<a href="sqlite-browser-guide-ar.html">دليل SQLite وأوامر SQL</a>، أو جرّب المعمل التفاعلي مباشرة في <a href="index.html">الصفحة الرئيسية</a>.</p>
+      </section>
+
     </article>
     <footer>
       <p>

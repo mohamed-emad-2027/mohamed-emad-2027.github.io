@@ -1550,3 +1550,172 @@
     document.addEventListener("DOMContentLoaded", syncDefaultDarkTheme);
   }
 })();
+
+
+// ===== v2027417: Complete Live AR/EN Localization Sync (Drawer + Guides/FAQ + Tools) =====
+(function initNexusLangSyncV417() {
+  const isEn = () =>
+    document.documentElement.lang === "en" ||
+    document.documentElement.dir === "ltr";
+
+  const enBtnLabels = {
+    nx27NsSpeed: "\u26A1 Internet Speed & Network Test",
+    nx27NsSim: "\uD83D\uDCF1 SIM Number Codes (Official)",
+    nx27NsSearch: "\uD83D\uDD0D Quick Search (Ctrl+K)",
+    nx27NsTheme: "\uD83C\uDFA8 Interface Theme (4 Themes)",
+    nx27NsFocus: "\uD83C\uDFAF Focus Reading Mode",
+    nx27NsFw: "\uD83C\uDF86 2027 Fireworks"
+  };
+
+  const arBtnLabels = {
+    nx27NsSpeed: "\u26A1 \u0642\u064A\u0627\u0633 \u0633\u0631\u0639\u0629 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u0627\u0644\u0634\u0628\u0643\u0629",
+    nx27NsSim: "\uD83D\uDCF1 \u0645\u0639\u0631\u0641\u0629 \u0631\u0642\u0645 \u0634\u0631\u064A\u062D\u062A\u0643 (\u0623\u0643\u0648\u0627\u062F \u0631\u0633\u0645\u064A\u0629)",
+    nx27NsSearch: "\uD83D\uDD0D \u0627\u0644\u0628\u062D\u062B \u0627\u0644\u0634\u0627\u0645\u0644 (Ctrl+K)",
+    nx27NsTheme: "\uD83C\uDFA8 \u062A\u063A\u064A\u064A\u0631 \u0648\u0627\u062C\u0647\u0629 \u0627\u0644\u0645\u0646\u0635\u0629 (4 \u062B\u064A\u0645\u0627\u062A)",
+    nx27NsFocus: "\uD83C\uDFAF \u0648\u0636\u0639 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0645\u0631\u0643\u0632",
+    nx27NsFw: "\uD83C\uDF86 \u0627\u0644\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u0646\u0627\u0631\u064A\u0629 2027"
+  };
+
+  function getNetTextLocalized() {
+    if (!navigator.onLine) return isEn() ? "Offline" : "\u063A\u064A\u0631 \u0645\u062A\u0635\u0644";
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const t = c && c.effectiveType ? c.effectiveType.toUpperCase() : "";
+    if (isEn()) return t ? ("Online \u2022 " + t) : "Online";
+    return t ? ("\u0645\u062A\u0635\u0644 \u2022 " + t) : "\u0645\u062A\u0635\u0644";
+  }
+
+  function syncDrawerLocalization() {
+    const en = isEn();
+    const wrap = document.getElementById("nx27NativeToolsBlock");
+    if (wrap) {
+      wrap.dir = en ? "ltr" : "rtl";
+      wrap.classList.add("notranslate");
+      wrap.setAttribute("translate", "no");
+
+      const accBtn = document.getElementById("nx27NativeAccToggle");
+      if (accBtn) {
+        accBtn.dir = en ? "ltr" : "rtl";
+        const span = accBtn.querySelector("span:first-child");
+        if (span) {
+          span.textContent = en
+            ? "\u26A1 Network, Speed & Controls (6 tools)"
+            : "\u26A1 \u0627\u0644\u0634\u0628\u0643\u0629 \u0648\u0627\u0644\u0633\u0631\u0639\u0629 \u0648\u0627\u0644\u062A\u062D\u0643\u0645 (6 \u0623\u062F\u0648\u0627\u062A)";
+        }
+      }
+
+      const statsRow = document.getElementById("nx27NativeStatsRow");
+      if (statsRow) statsRow.dir = en ? "ltr" : "rtl";
+
+      const netEl = document.getElementById("nx27NsNet");
+      if (netEl) netEl.textContent = getNetTextLocalized();
+
+      const map = en ? enBtnLabels : arBtnLabels;
+      Object.keys(map).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = map[id];
+          el.style.textAlign = en ? "left" : "right";
+          el.dir = en ? "ltr" : "rtl";
+        }
+      });
+    }
+
+    const hubSpeed = document.getElementById("nx27HubSpeedBtn");
+    if (hubSpeed) hubSpeed.textContent = en ? "\u26A1 Speed Test" : "\u26A1 \u0642\u064A\u0627\u0633 \u0627\u0644\u0633\u0631\u0639\u0629";
+    const hubSim = document.getElementById("nx27HubSimBtn");
+    if (hubSim) hubSim.textContent = en ? "\uD83D\uDCF1 SIM Codes" : "\uD83D\uDCF1 \u0631\u0642\u0645 \u0634\u0631\u064A\u062D\u062A\u0643";
+  }
+
+  const enGuidesMap = [
+    ["ai-guide-ar.html", "\uD83E\uDDE0 AI Hierarchy Explained", "The difference between AI, ML, DL, and GenAI with practical examples."],
+    ["ocr-arabic-guide.html", "\uD83D\uDD0D Image to Text (OCR) Guide", "Extract Arabic and English text from images with high accuracy."],
+    ["python-browser-guide.html", "\uD83D\uDC0D Run Python in the Browser", "Execute Python 3 and SQLite locally via WebAssembly for free."],
+    ["prompt-engineering-ar.html", "\u2728 Prompt Engineering & Verification", "Write precise prompts and detect AI hallucinations reliably."],
+    ["webassembly-guide-ar.html", "\uD83D\uDCD8 WebAssembly in the Browser", "How languages like Python, C++, and SQLite run near native speed in the browser."],
+    ["neural-networks-explained-ar.html", "\uD83D\uDCD8 How Neural Networks Work", "From a single neuron, weights, and activations to backpropagation."],
+    ["sqlite-browser-guide-ar.html", "\uD83D\uDCD8 SQLite & SQL Commands Guide", "Hands-on guide to creating tables, queries, and relations right in the browser."],
+    ["cybersecurity-students-ar.html", "\uD83D\uDCD8 Digital Security & API Keys", "Common beginner mistakes on GitHub and how to protect secret keys safely."],
+    ["how-llms-work-ar.html", "\uD83D\uDCD8 How LLMs Work", "The full journey from prompt to answer: Tokens, Embeddings, and Attention."],
+    ["study-skills-ai-ar.html", "\uD83D\uDCD8 Using AI for Studying", "Practical ways to turn AI into a personal tutor for real understanding."],
+    ["html-css-js-roadmap-ar.html", "\uD83D\uDCD8 Web Development Roadmap", "Step-by-step path to building and publishing your first responsive website."],
+    ["computer-vision-cnn-ar.html", "\uD83D\uDCD8 Computer Vision & CNNs", "How convolutional networks turn pixel arrays into edges, shapes, and objects."]
+  ];
+
+  const enFaqData = [
+    ["Are NexusLab tools free and available without sign-up?", "Yes. All 83+ tools and labs are completely free and run directly in your browser with no account required."],
+    ["Does the platform work on phones, tablets, and low-end devices?", "Yes. It is built with responsive design and lightweight web technologies to run smoothly across mobile, tablet, and desktop."],
+    ["Does the site support both Arabic and English?", "Yes. The main site defaults to Arabic with an instant EN/AR toggle in the top navigation bar."]
+  ];
+
+  function buildGuidesHtmlEn() {
+    const cards = enGuidesMap.map(([href, title, desc]) =>
+      `<a href="${href}" style="display:block;padding:14px;border-radius:12px;background:rgba(30,41,59,0.82);border:1px solid rgba(148,163,184,0.25);color:#f8fafc;text-decoration:none;">` +
+      `<strong style="color:#fbbf24;display:block;margin-bottom:4px;">${title}</strong>` +
+      `<span style="font-size:.82rem;color:#cbd5e1;">${desc}</span></a>`
+    ).join("");
+
+    const faqs = enFaqData.map(([q, a]) =>
+      `<details style="background:rgba(30,41,59,0.65);border:1px solid rgba(148,163,184,0.2);border-radius:10px;padding:12px 14px;">` +
+      `<summary style="cursor:pointer;font-weight:700;color:#f8fafc;">${q}</summary>` +
+      `<p style="margin:8px 0 0;color:#cbd5e1;font-size:.9rem;">${a}</p></details>`
+    ).join("");
+
+    return `<h2 style="margin:0 0 8px;color:#38bdf8;font-size:1.35rem;">\uD83D\uDCDA NexusLab Guides &amp; Tutorials (Arabic Edition)</h2>` +
+      `<p style="margin:0 0 16px;color:#cbd5e1;font-size:.92rem;">Standalone step-by-step guides explaining key AI and programming concepts (guides open in Arabic):</p>` +
+      `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:24px;">${cards}</div>` +
+      `<div style="text-align:center;margin:0 0 22px;">` +
+      `<a href="guides.html" style="display:inline-block;padding:10px 20px;border-radius:10px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;font-weight:800;text-decoration:none;font-size:.9rem;">\uD83D\uDCDA Browse Full Guide Library (12 Guides) \u2192</a>` +
+      `</div>` +
+      `<h2 style="margin:0 0 12px;color:#38bdf8;font-size:1.25rem;">\u2753 Frequently Asked Questions</h2>` +
+      `<div style="display:grid;gap:10px;">${faqs}</div>`;
+  }
+
+  function syncGuidesLocalization() {
+    const sec = document.getElementById("nexusGuidesFaqSection");
+    if (!sec) return;
+    if (!sec.dataset.arHtml) {
+      sec.dataset.arHtml = sec.innerHTML;
+    }
+    const en = isEn();
+    const targetMode = en ? "en" : "ar";
+    if (sec.dataset.langMode === targetMode) return;
+    sec.dataset.langMode = targetMode;
+
+    if (en) {
+      sec.style.direction = "ltr";
+      sec.style.textAlign = "left";
+      sec.innerHTML = buildGuidesHtmlEn();
+    } else {
+      sec.style.direction = "rtl";
+      sec.style.textAlign = "";
+      sec.innerHTML = sec.dataset.arHtml;
+    }
+  }
+
+  function syncAll() {
+    syncDrawerLocalization();
+    syncGuidesLocalization();
+  }
+
+  const mo = new MutationObserver(() => {
+    syncAll();
+  });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+
+  const bodyMo = new MutationObserver(() => {
+    if (document.getElementById("nx27NativeToolsBlock")) syncDrawerLocalization();
+  });
+  if (document.body) {
+    bodyMo.observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.addEventListener("DOMContentLoaded", () => {
+      bodyMo.observe(document.body, { childList: true, subtree: true });
+    });
+  }
+
+  window.addEventListener("online", syncDrawerLocalization);
+  window.addEventListener("offline", syncDrawerLocalization);
+  document.addEventListener("DOMContentLoaded", syncAll);
+  setTimeout(syncAll, 300);
+  setTimeout(syncAll, 1200);
+})();

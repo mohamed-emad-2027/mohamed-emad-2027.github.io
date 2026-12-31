@@ -125,6 +125,41 @@
   <a href="python-browser-guide.html">🐍 تشغيل بايثون في المتصفح مجاناً</a>
   <a href="prompt-engineering-ar.html">✨ دليل هندسة الأوامر وكشف الهلوسة</a>
 </div>
+    <!-- nx27-expanded-v418 -->
+
+      <section style="margin-top:24px;">
+        <h2>الهيكل الاحترافي لكتابة أمر (Prompt) دقيق</h2>
+        <p>جودة إجابة نماذج الذكاء الاصطناعي مثل Gemini أو غيرها لا تعتمد فقط على قوة النموذج، بل على وضوح التعليمات التي تكتبها له. عند كتابة أمر عام مثل «اشرح الشبكات العصبية» ستحصل على إجابة عامة ومختصرة؛ أما عند تحديد الدور والهدف ومستوى القارئ وشكل الإخراج، فستحصل على شرح عملي جاهز للمذاكرة أو التنفيذ فوراً.</p>
+        <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:.92rem;">
+          <thead>
+            <tr style="background:rgba(56,189,248,0.16);">
+              <th style="padding:10px;border:1px solid rgba(148,163,184,0.28);text-align:right;">العنصر</th>
+              <th style="padding:10px;border:1px solid rgba(148,163,184,0.28);text-align:right;">ماذا تحدد فيه؟</th>
+              <th style="padding:10px;border:1px solid rgba(148,163,184,0.28);text-align:right;">مثال سريع</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">الدور (Role)</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">خبرة النموذج المطلوبة</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">«تصرف كمدرس برمجة للثانوية»</td></tr>
+            <tr><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">السياق (Context)</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">المستوى والهدف</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">«أراجع لاختبار عملي في SQL»</td></tr>
+            <tr><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">الشكل (Format)</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">طريقة عرض الإجابة</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">«جدول مقارنة + 3 أسئلة مع الإجابات»</td></tr>
+            <tr><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">القيود (Constraints)</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">ما يجب تجنبه</td><td style="padding:9px;border:1px solid rgba(148,163,184,0.22);">«بدون حشو ولا تفترض أرقاماً غير مؤكدة»</td></tr>
+          </tbody>
+        </table>
+        <h3>كيف تكتشف الهلوسة (Hallucinations) في مخرجات الذكاء الاصطناعي؟</h3>
+        <p>تحدث الهلوسة عندما يولّد النموذج معلومة أو رقماً أو رابطاً يبدو منطقياً لغوياً لكنه غير صحيح في الواقع، لأن النماذج اللغوية تتنبأ بالكلمة التالية بناءً على الاحتمالات وليس بالبحث في قاعدة حقائق ثابتة ما لم تكن متصلة ببحث مباشر.</p>
+        <ul>
+          <li><strong>تحقق من الأرقام والتواريخ والروابط:</strong> لا تعتمد على إحصائية أو مرجع دون فتح المصدر الأصلي بنفسك.</li>
+          <li><strong>اطلب الخطوات لا النتيجة النهائية فقط:</strong> أسلوب «فكّر خطوة بخطوة» يقلل الأخطاء المنطقية والرياضية بوضوح.</li>
+          <li><strong>اختبر الكود فعلياً:</strong> أي كود يولده النموذج يجب تشغيله واختباره في حالات حدية مثل القيم الفارغة والأرقام السالبة.</li>
+          <li><strong>اسمح للنموذج بقول «لا أعرف»:</strong> أضف عبارة «إذا لم تكن متأكداً من معلومة فاذكر ذلك بوضوح ولا تخمّن».</li>
+        </ul>
+        <h3>مثال مقارنة بين أمر ضعيف وأمر احترافي</h3>
+        <p><strong>أمر ضعيف:</strong> «اكتب لي عن بايثون».</p>
+        <p><strong>أمر احترافي:</strong> «اشرح الفرق بين List وTuple وDictionary في Python لمتعلم مبتدئ، اعرض الإجابة في جدول من 3 أعمدة مع مثال كود قصير لكل نوع وتمرين واحد بدون حل في النهاية».</p>
+        <h3>أدلة مرتبطة داخل نيكسوس لاب</h3>
+        <p>اقرأ <a href="how-llms-work-ar.html">كيف تعمل النماذج اللغوية LLMs</a> لفهم سبب حدوث الهلوسة تقنياً، و<a href="ai-guide-ar.html">التطور الهرمي للذكاء الاصطناعي</a> للتمييز بين التوليدي والتقليدي.</p>
+      </section>
+
     </article>
     <footer>
       <p>
