@@ -2074,3 +2074,364 @@ html[data-nx-theme="crystal"] #nx27NativeToolsBlock.open #nx27NativeAccBody {
   background: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
 }
+
+
+/* =====================================================================
+   v425: WORLD-CLASS MOBILE-FIRST UX OVERHAUL (Gemini / GitHub / Notion)
+   Zero SEO/content impact — pure responsive visual & layout polish.
+   ===================================================================== */
+
+/* Clean mobile header menu button (hidden on desktop) */
+#nx27MobileToolsBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  line-height: 1;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+#nx27MobileToolsBtn:active {
+  transform: scale(0.94);
+}
+html[data-theme="light"] #nx27MobileToolsBtn,
+html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
+  background: rgba(241, 245, 249, 0.95);
+  color: #0f172a;
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+/* Prevent awkward BiDi wrapping on AI, ML, DL, GenAI everywhere */
+.nx27-nowrap-en {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+/* Compact sleek side-drawer header on ALL screens + BiDi GPU fix */
+.j-opt-head {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 10px 4px 12px !important;
+}
+.j-brand-banner {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+.j-brand-title-wrap {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+.j-brand-papers-svg {
+  width: 34px !important;
+  height: 34px !important;
+  flex-shrink: 0 !important;
+}
+.j-brand-name {
+  font-size: 1.05rem !important;
+  white-space: nowrap !important;
+}
+.j-brand-badge {
+  font-size: 0.68rem !important;
+  padding: 3px 8px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.j-opt-close {
+  width: 34px !important;
+  height: 34px !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+}
+#jDrawerLiveHw {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 0.7rem !important;
+  line-height: 1.4 !important;
+  padding: 6px 10px !important;
+}
+
+@media (max-width: 768px) {
+  /* Extra bottom breathing room so floating AI icon never covers text */
+  body {
+    padding-bottom: 84px !important;
+  }
+
+  /* 1. Single-Row App-Style Header (~56px) + sleek single-line tab strip */
+  .navbar {
+    padding: 0 !important;
+    backdrop-filter: blur(18px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  }
+  .nav-container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: 54px auto !important;
+    align-items: center !important;
+    gap: 0 8px !important;
+    padding: 0 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .brand {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+  .brand-logo {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 1rem !important;
+    flex-shrink: 0 !important;
+    border-radius: 9px !important;
+  }
+  .brand-info {
+    min-width: 0 !important;
+  }
+  .brand-title {
+    font-size: 0.92rem !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+    line-height: 1.2 !important;
+  }
+  .brand-sub {
+    display: none !important;
+  }
+
+  /* Keep ONLY crisp essential controls on the single mobile bar */
+  .nav-actions {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* Move secondary buttons out of cramped mobile bar (still inside drawer & hero CTAs) */
+  #navVoiceTourBtn,
+  #navCmdPaletteBtn,
+  .nav-actions .presentation-btn,
+  .nav-actions .guide-btn,
+  .nav-actions .pdf-explore-btn,
+  .nav-actions button[onclick*="openGlobalSettingsModal"] {
+    display: none !important;
+  }
+  #proLangToggleBtn {
+    height: 34px !important;
+    padding: 0 9px !important;
+    font-size: 0.74rem !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+    white-space: nowrap !important;
+  }
+  #themeToggle {
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  #nx27MobileToolsBtn {
+    display: inline-flex !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  /* Sleek single-line scrollable nav pills row (zero cut-off ugly wrap) */
+  .nav-links {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    padding: 6px 0 8px !important;
+    margin: 0 !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
+  }
+  .nav-links::-webkit-scrollbar {
+    display: none !important;
+  }
+  .nav-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 0.78rem !important;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+  }
+
+  /* 2. Soften background emblem for crystal-clear headline contrast */
+  #jaafariaGoldSvg {
+    opacity: 0.10 !important;
+    max-width: 78vw !important;
+    max-height: 78vw !important;
+  }
+
+  /* 3. Clean, well-proportioned Hero on Mobile */
+  .hero {
+    padding: 20px 14px 26px !important;
+  }
+  .hero-container {
+    gap: 12px !important;
+  }
+  .hero-badge {
+    font-size: 0.71rem !important;
+    padding: 5px 10px !important;
+    line-height: 1.45 !important;
+    max-width: 100% !important;
+    text-align: center !important;
+  }
+  .hero-title {
+    font-size: clamp(1.38rem, 5.8vw, 1.85rem) !important;
+    line-height: 1.38 !important;
+    letter-spacing: -0.01em !important;
+    padding: 0 2px !important;
+  }
+  .hero-desc {
+    font-size: 0.88rem !important;
+    line-height: 1.65 !important;
+    max-width: 100% !important;
+  }
+  .hero-cta {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+    width: 100% !important;
+    margin-top: 4px !important;
+  }
+  .hero-cta button {
+    width: 100% !important;
+    padding: 12px 16px !important;
+    font-size: 0.9rem !important;
+    border-radius: 12px !important;
+    justify-content: center !important;
+  }
+  .gemini-spotlight-wrap {
+    width: 100% !important;
+    margin-top: 8px !important;
+  }
+  .gemini-spotlight-bar {
+    padding: 6px 10px !important;
+    border-radius: 999px !important;
+    gap: 6px !important;
+  }
+  #heroAiSpotlightInput {
+    font-size: 0.82rem !important;
+    min-width: 0 !important;
+  }
+  .gemini-spot-send {
+    padding: 7px 12px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+  }
+
+  /* 4. Zero-Overlap Floating Controls: Hide huge wide drawer pill on mobile */
+  #jOptSidebarFab {
+    display: none !important;
+  }
+  .ai-fab {
+    width: 48px !important;
+    height: 48px !important;
+    bottom: 16px !important;
+    right: 14px !important;
+    left: auto !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.45) !important;
+  }
+  html[dir="rtl"] .ai-fab {
+    left: 14px !important;
+    right: auto !important;
+  }
+  #nx27FabTop,
+  .nx27-fab-top {
+    width: 38px !important;
+    height: 38px !important;
+    bottom: 72px !important;
+    right: 19px !important;
+    left: auto !important;
+  }
+  html[dir="rtl"] #nx27FabTop,
+  html[dir="rtl"] .nx27-fab-top {
+    left: 19px !important;
+    right: auto !important;
+  }
+  /* Also hide any extra crowded dock pills on very narrow phones */
+  #nx27FabCluster {
+    bottom: 16px !important;
+  }
+
+  /* 5. Compact section filter bar on mobile */
+  .pro-section-dock,
+  .nx27-section-dock {
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+
+  /* 6. Responsive Drawer Width & Padding */
+  .j-opt-drawer,
+  #jOptSidebarDrawer {
+    width: min(92vw, 360px) !important;
+    padding: 12px 12px 24px !important;
+  }
+}
+
+
+/* =====================================================================
+   v426: REMOVE NEW YEAR 2027 CELEBRATION (Banner, Countdown, Fireworks)
+   All useful tools, Speed Test, SIM Helper, Drawer & i18n stay intact.
+   ===================================================================== */
+#nx27Banner,
+.nx27-banner,
+#nx27Countdown,
+#nx27FwBtn,
+#nx27FabFw,
+#nx27DrwFw,
+#nx27NsFw,
+.nx27-fw-canvas {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

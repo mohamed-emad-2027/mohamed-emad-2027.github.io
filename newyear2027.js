@@ -88,6 +88,7 @@
   let fwRunning = false;
 
   function launchFireworks(durationMs) {
+    return; /* v426: New Year 2027 fireworks disabled */
     if (fwRunning) return;
     const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
@@ -496,7 +497,7 @@
   document.addEventListener("click", () => setTimeout(onScroll, 30), true);
   onScroll();
 
-  mountBanner();
+  /* v426: New Year 2027 banner disabled by user request */
 })();
 
 
@@ -1922,4 +1923,65 @@
 
   const mo = new MutationObserver(syncModals);
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+})();
+
+
+/* v425: Mobile-First Header Menu Button, Hero Title NoWrap & Drawer Search Polish */
+(function initNx27MobileFirstV425() {
+  function isEn() {
+    return (document.documentElement.getAttribute("lang") || "").toLowerCase().startsWith("en");
+  }
+
+  function applyMobileFirstV425() {
+    // 1. Add sleek ☰ Tools button to the single-row mobile navbar
+    const navActions = document.querySelector(".nav-actions");
+    if (navActions && !document.getElementById("nx27MobileToolsBtn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "nx27MobileToolsBtn";
+      btn.setAttribute("aria-label", isEn() ? "Open tools menu" : "فتح قائمة الأدوات");
+      btn.setAttribute("title", isEn() ? "Tools Menu" : "قائمة الأدوات");
+      btn.textContent = "☰";
+      btn.addEventListener("click", () => {
+        const fab = document.getElementById("jOptSidebarFab");
+        if (fab) {
+          fab.click();
+          return;
+        }
+        const drawerBtn = document.getElementById("nx27DrawerBtn");
+        if (drawerBtn) drawerBtn.click();
+      });
+      navActions.appendChild(btn);
+    }
+
+    // 2. Prevent awkward mid-parenthesis break on (AI, ML, DL, GenAI) in Hero Title
+    const heroTitle = document.querySelector(".hero-title");
+    if (heroTitle && !heroTitle.querySelector(".nx27-nowrap-en")) {
+      heroTitle.innerHTML = heroTitle.innerHTML.replace(
+        /\(\s*AI,\s*ML,\s*DL,\s*GenAI\s*\)/g,
+        '<span class="nx27-nowrap-en">(AI, ML, DL, GenAI)</span>'
+      );
+    }
+
+    // 3. Short, clean search placeholder inside drawer (never clips mid-word)
+    const search = document.getElementById("jDrawerSearch");
+    if (search) {
+      const want = isEn() ? "🔍 Search 83+ tools..." : "🔍 ابحث في +83 أداة...";
+      if (search.placeholder !== want) search.placeholder = want;
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyMobileFirstV425);
+  } else {
+    applyMobileFirstV425();
+  }
+  setTimeout(applyMobileFirstV425, 350);
+  setTimeout(applyMobileFirstV425, 1100);
+
+  // Sync placeholder when user switches language (lightweight attribute observer on <html> only)
+  try {
+    const langMo = new MutationObserver(() => setTimeout(applyMobileFirstV425, 80));
+    langMo.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+  } catch (_) {}
 })();
