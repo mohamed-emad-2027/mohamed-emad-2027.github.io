@@ -2857,3 +2857,126 @@ html[data-nx-theme="crystal"] #nx27NativeToolsBlock.open #nx27NativeAccBody {
     transition: none !important;
   }
 }
+
+
+/* =====================================================================
+   v431: TWO EXACT PHONE-ONLY FIXES FROM REAL DEVICE PHOTOS (<= 768px)
+   1. Hide #nx27FabTop (↑) & pixel-align .ai-fab (left) with #jOptSidebarFab (right)
+   2. Un-squish #jDrawerLiveHw inside flex-column drawer (flex-shrink:0, auto height)
+   Tablet & Desktop (> 768px) remain 100% UNTOUCHED!
+   ===================================================================== */
+@media (max-width: 768px) {
+  /* Fix 1a: Remove floating back-to-top arrow completely on phone */
+  html body #nx27FabTop,
+  html body .nx27-fab-top {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* Fix 1b: Lock BOTH circular buttons onto the EXACT same horizontal baseline */
+  html body .ai-fab {
+    position: fixed !important;
+    top: auto !important;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    left: calc(14px + env(safe-area-inset-left, 0px)) !important;
+    right: auto !important;
+    margin: 0 !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+  html body #jOptSidebarFab {
+    position: fixed !important;
+    top: auto !important;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  /* Fix 2: Un-squish #jDrawerLiveHw GPU/CPU status bar inside drawer */
+  html body #jDrawerLiveHw {
+    flex-shrink: 0 !important;
+    min-height: 36px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: unset !important;
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    font-size: 0.72rem !important;
+    line-height: 1.5 !important;
+    padding: 8px 10px !important;
+    margin: 6px 0 !important;
+    text-align: center !important;
+    word-break: break-word !important;
+  }
+}
+
+
+/* =====================================================================
+   v432: JUDGING-READY PRINT, ACCESSIBILITY & ANCHOR POLISH
+   Zero layout risk — Tablet & Desktop visuals stay 100% identical!
+   ===================================================================== */
+
+/* Clean WCAG 2.1 keyboard focus rings on custom interactive controls */
+#nx27MobileToolsBtn:focus-visible,
+#jOptSidebarFab:focus-visible,
+.ai-fab:focus-visible,
+#jDrawerSearch:focus-visible,
+.j-opt-close:focus-visible {
+  outline: 2px solid #38bdf8 !important;
+  outline-offset: 2px !important;
+}
+
+/* Smooth anchor clearance under sticky navbar on mobile */
+@media (max-width: 768px) {
+  section[id],
+  main [id] {
+    scroll-margin-top: 108px;
+  }
+}
+
+/* Magazine-clean PDF / Print output (hides all floating UI & progress bar) */
+@media print {
+  #nx27ScrollProgress,
+  #nx27MobileToolsBtn,
+  #jOptSidebarFab,
+  .ai-fab,
+  #nx27FabTop,
+  .nx27-fab-top,
+  #pwaInstallBanner,
+  #proVisitorSpecsToast,
+  #jaafariaOptionalSidebar,
+  #jOptBackdrop,
+  #nx27DrawerOverlay,
+  #nx27FabCluster {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
