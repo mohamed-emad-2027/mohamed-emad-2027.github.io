@@ -1985,3 +1985,28 @@
     langMo.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
   } catch (_) {}
 })();
+
+
+/* v430: Lightweight passive GPU-accelerated mobile reading progress bar */
+(function initNx27ScrollProgressV430() {
+  if (document.getElementById("nx27ScrollProgress")) return;
+  const bar = document.createElement("div");
+  bar.id = "nx27ScrollProgress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bar);
+
+  let ticking = false;
+  function updateBar() {
+    ticking = false;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+    bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+  }
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateBar);
+    }
+  }, { passive: true });
+  updateBar();
+})();

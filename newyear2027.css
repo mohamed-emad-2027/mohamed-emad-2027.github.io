@@ -2077,40 +2077,17 @@ html[data-nx-theme="crystal"] #nx27NativeToolsBlock.open #nx27NativeAccBody {
 
 
 /* =====================================================================
-   v425: WORLD-CLASS MOBILE-FIRST UX OVERHAUL (Gemini / GitHub / Notion)
-   Zero SEO/content impact — pure responsive visual & layout polish.
+   v427: STRICTLY PHONE-ONLY (<= 768px) POLISH
+   Tablet & Desktop (> 768px) remain 100% UNTOUCHED!
+   Zero SEO/content impact — New Year 2027 celebration stays disabled.
    ===================================================================== */
 
-/* Clean mobile header menu button (hidden on desktop) */
+/* Hidden on tablet/desktop (> 768px) */
 #nx27MobileToolsBtn {
   display: none;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  background: rgba(15, 23, 42, 0.72);
-  color: #f8fafc;
-  font-size: 1.15rem;
-  font-weight: 800;
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 0;
-  line-height: 1;
-  transition: background 0.18s ease, transform 0.15s ease;
-}
-#nx27MobileToolsBtn:active {
-  transform: scale(0.94);
-}
-html[data-theme="light"] #nx27MobileToolsBtn,
-html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
-  background: rgba(241, 245, 249, 0.95);
-  color: #0f172a;
-  border-color: rgba(2, 132, 199, 0.3);
 }
 
-/* Prevent awkward BiDi wrapping on AI, ML, DL, GenAI everywhere */
+/* Prevent awkward BiDi wrapping on AI, ML, DL, GenAI */
 .nx27-nowrap-en {
   display: inline-block;
   direction: ltr;
@@ -2118,72 +2095,12 @@ html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
   white-space: nowrap;
 }
 
-/* Compact sleek side-drawer header on ALL screens + BiDi GPU fix */
-.j-opt-head {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  padding: 10px 4px 12px !important;
-}
-.j-brand-banner {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 10px !important;
-  min-width: 0 !important;
-  flex: 1 !important;
-}
-.j-brand-title-wrap {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 8px !important;
-  min-width: 0 !important;
-}
-.j-brand-papers-svg {
-  width: 34px !important;
-  height: 34px !important;
-  flex-shrink: 0 !important;
-}
-.j-brand-name {
-  font-size: 1.05rem !important;
-  white-space: nowrap !important;
-}
-.j-brand-badge {
-  font-size: 0.68rem !important;
-  padding: 3px 8px !important;
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-}
-.j-opt-close {
-  width: 34px !important;
-  height: 34px !important;
-  flex-shrink: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: 10px !important;
-}
-#jDrawerLiveHw {
-  direction: ltr !important;
-  unicode-bidi: isolate !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  font-size: 0.7rem !important;
-  line-height: 1.4 !important;
-  padding: 6px 10px !important;
-}
-
 @media (max-width: 768px) {
-  /* Extra bottom breathing room so floating AI icon never covers text */
   body {
     padding-bottom: 84px !important;
   }
 
-  /* 1. Single-Row App-Style Header (~56px) + sleek single-line tab strip */
+  /* 1. Single-Row App-Style Header (~54px) + sleek single-line scrollable tabs */
   .navbar {
     padding: 0 !important;
     backdrop-filter: blur(18px) saturate(150%) !important;
@@ -2230,7 +2147,6 @@ html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
     display: none !important;
   }
 
-  /* Keep ONLY crisp essential controls on the single mobile bar */
   .nav-actions {
     grid-column: 2 !important;
     grid-row: 1 !important;
@@ -2244,7 +2160,6 @@ html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
     margin: 0 !important;
     padding: 0 !important;
   }
-  /* Move secondary buttons out of cramped mobile bar (still inside drawer & hero CTAs) */
   #navVoiceTourBtn,
   #navCmdPaletteBtn,
   .nav-actions .presentation-btn,
@@ -2273,11 +2188,28 @@ html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
   }
   #nx27MobileToolsBtn {
     display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     width: 34px !important;
     height: 34px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    color: #f8fafc !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+  }
+  html[data-theme="light"] #nx27MobileToolsBtn,
+  html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
+    background: rgba(241, 245, 249, 0.95) !important;
+    color: #0f172a !important;
+    border-color: rgba(2, 132, 199, 0.3) !important;
   }
 
-  /* Sleek single-line scrollable nav pills row (zero cut-off ugly wrap) */
   .nav-links {
     grid-column: 1 / -1 !important;
     grid-row: 2 !important;
@@ -2311,7 +2243,7 @@ html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
     max-height: 78vw !important;
   }
 
-  /* 3. Clean, well-proportioned Hero on Mobile */
+  /* 3. Clean, well-proportioned Hero on Phone */
   .hero {
     padding: 20px 14px 26px !important;
   }
@@ -2369,59 +2301,212 @@ html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
     white-space: nowrap !important;
   }
 
-  /* 4. Zero-Overlap Floating Controls: Hide huge wide drawer pill on mobile */
-  #jOptSidebarFab {
-    display: none !important;
-  }
+  /* 4. Symmetric Floating Touch Buttons on Phone:
+        LEFT  = AI Assistant (🤖) + Back-to-top (↑) above it
+        RIGHT = Tools Drawer (💻 icon-only circular button — NO wide text!) */
   .ai-fab {
-    width: 48px !important;
-    height: 48px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 46px !important;
+    height: 46px !important;
     bottom: 16px !important;
-    right: 14px !important;
-    left: auto !important;
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.45) !important;
-  }
-  html[dir="rtl"] .ai-fab {
     left: 14px !important;
     right: auto !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.45) !important;
+    z-index: 950 !important;
   }
   #nx27FabTop,
   .nx27-fab-top {
-    width: 38px !important;
-    height: 38px !important;
-    bottom: 72px !important;
-    right: 19px !important;
-    left: auto !important;
-  }
-  html[dir="rtl"] #nx27FabTop,
-  html[dir="rtl"] .nx27-fab-top {
+    width: 36px !important;
+    height: 36px !important;
+    bottom: 70px !important;
     left: 19px !important;
     right: auto !important;
+    z-index: 940 !important;
   }
-  /* Also hide any extra crowded dock pills on very narrow phones */
-  #nx27FabCluster {
+  #jOptSidebarFab {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
     bottom: 16px !important;
+    right: 14px !important;
+    left: auto !important;
+    font-size: 1.25rem !important;
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.42) !important;
+    z-index: 950 !important;
+  }
+  /* Hide the wide text label inside #jOptSidebarFab on phone ONLY — keep 💻 icon */
+  #jOptSidebarFab span:nth-child(n+2) {
+    display: none !important;
+  }
+  #jOptSidebarFab span:first-child {
+    margin: 0 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
-  /* 5. Compact section filter bar on mobile */
-  .pro-section-dock,
-  .nx27-section-dock {
-    padding: 6px 10px !important;
-    gap: 6px !important;
-  }
-
-  /* 6. Responsive Drawer Width & Padding */
+  /* 5. Clean, Readable, UNCLIPPED Side Drawer Header on Phone ONLY */
   .j-opt-drawer,
   #jOptSidebarDrawer {
-    width: min(92vw, 360px) !important;
+    width: min(92vw, 355px) !important;
     padding: 12px 12px 24px !important;
+  }
+  .j-opt-head {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 8px 4px 12px !important;
+    min-height: 48px !important;
+  }
+  .j-brand-banner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+  .j-brand-title-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+  }
+  .j-brand-papers-svg {
+    width: 28px !important;
+    height: 28px !important;
+    flex-shrink: 0 !important;
+  }
+  .j-brand-name {
+    font-size: 1rem !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  .j-brand-badge {
+    font-size: 0.67rem !important;
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  .j-opt-close {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 10px !important;
+  }
+  #jDrawerLiveHw {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 0.68rem !important;
+    line-height: 1.4 !important;
+    padding: 6px 8px !important;
+  }
+
+  /* 6. Sleek, Compact, Responsive FOOTER on Phone ONLY */
+  .footer,
+  footer.footer {
+    padding: 20px 14px 28px !important;
+    text-align: center !important;
+  }
+  .footer-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+  .qr-box {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 8px !important;
+    padding: 12px 14px !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    border-radius: 14px !important;
+  }
+  .qr-text {
+    font-size: 0.78rem !important;
+    line-height: 1.45 !important;
+    text-align: center !important;
+  }
+  .qr-text strong {
+    font-size: 0.84rem !important;
+    display: block !important;
+  }
+  .footer-org {
+    font-size: 0.76rem !important;
+    line-height: 1.55 !important;
+    max-width: 96% !important;
+    margin: 0 auto !important;
+    padding: 0 4px !important;
+    word-break: break-word !important;
+  }
+  .school-social-box {
+    width: 100% !important;
+    margin: 2px 0 !important;
+    padding: 0 6px !important;
+  }
+  .fb-school-link {
+    width: 100% !important;
+    max-width: 310px !important;
+    justify-content: center !important;
+    padding: 9px 14px !important;
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+    gap: 8px !important;
+    white-space: normal !important;
+    text-align: center !important;
+    border-radius: 14px !important;
+  }
+  .fb-school-link svg {
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0 !important;
+  }
+  .copyright-badge {
+    font-size: 0.72rem !important;
+    line-height: 1.45 !important;
+    padding: 7px 12px !important;
+    max-width: 96% !important;
+    white-space: normal !important;
+    text-align: center !important;
+    border-radius: 12px !important;
+  }
+  .v103-legal-links {
+    margin-top: 10px !important;
+    padding: 10px 6px 0 !important;
+    gap: 8px 12px !important;
+    font-size: 0.75rem !important;
+    line-height: 1.5 !important;
   }
 }
 
-
 /* =====================================================================
    v426: REMOVE NEW YEAR 2027 CELEBRATION (Banner, Countdown, Fireworks)
-   All useful tools, Speed Test, SIM Helper, Drawer & i18n stay intact.
    ===================================================================== */
 #nx27Banner,
 .nx27-banner,
@@ -2434,4 +2519,341 @@ html[data-nx-theme="crystal"] #nx27MobileToolsBtn {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
+}
+
+
+/* =====================================================================
+   v428: STRICTLY PHONE-ONLY (<= 768px) POPUPS, TOASTS & DRAWER FIX
+   Covers: #pwaInstallBanner, #proVisitorSpecsToast, .v102-welcome-card,
+   and real drawer ID #jaafariaOptionalSidebar.
+   Tablet & Desktop (> 768px) remain 100% UNTOUCHED!
+   ===================================================================== */
+@media (max-width: 768px) {
+  /* 1. Real Side Drawer ID (#jaafariaOptionalSidebar) */
+  #jaafariaOptionalSidebar {
+    width: min(88vw, 335px) !important;
+    max-width: 90vw !important;
+    padding: 12px 12px 28px !important;
+    gap: 8px !important;
+  }
+
+  /* 2. Compact Welcome Card inside drawer (.v102-welcome-card) */
+  .v102-welcome-card {
+    padding: 9px 10px !important;
+    border-radius: 12px !important;
+    gap: 5px !important;
+  }
+  .v102-welcome-title {
+    font-size: 0.82rem !important;
+    line-height: 1.3 !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+  .v102-welcome-sub {
+    font-size: 0.71rem !important;
+    line-height: 1.42 !important;
+    margin: 0 !important;
+  }
+  .v102-welcome-card button,
+  .v102-welcome-card a {
+    font-size: 0.72rem !important;
+    padding: 6px 9px !important;
+    border-radius: 9px !important;
+  }
+
+  /* 3. Sleek Compact PWA Install Banner (#pwaInstallBanner) */
+  #pwaInstallBanner,
+  .pwa-install-banner {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 72px !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    transform: none !important;
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+    gap: 8px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.55) !important;
+    z-index: 980 !important;
+  }
+  #pwaInstallBanner .pwa-banner-content {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  #pwaInstallBanner .pwa-banner-icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 9px !important;
+    flex-shrink: 0 !important;
+  }
+  #pwaInstallBanner .pwa-banner-text strong {
+    font-size: 0.80rem !important;
+    line-height: 1.3 !important;
+    display: block !important;
+  }
+  #pwaInstallBanner .pwa-banner-text span {
+    font-size: 0.69rem !important;
+    line-height: 1.35 !important;
+    display: block !important;
+  }
+  #pwaInstallBanner .pwa-banner-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+    width: 100% !important;
+    justify-content: flex-end !important;
+  }
+  #pwaInstallBanner .pwa-banner-actions button {
+    flex: 1 1 auto !important;
+    padding: 7px 10px !important;
+    font-size: 0.76rem !important;
+    border-radius: 9px !important;
+    min-height: 34px !important;
+  }
+
+  /* 4. Sleek Compact Connected Device Specs Toast (#proVisitorSpecsToast) */
+  #proVisitorSpecsToast {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 72px !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 44vh !important;
+    overflow-y: auto !important;
+    transform: none !important;
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+    font-size: 0.72rem !important;
+    line-height: 1.45 !important;
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.58) !important;
+    z-index: 985 !important;
+  }
+  #proVisitorSpecsToast strong {
+    font-size: 0.78rem !important;
+  }
+  #proVisitorSpecsToast > div {
+    font-size: 0.69rem !important;
+    line-height: 1.48 !important;
+    word-break: break-word !important;
+  }
+  #proVisitorSpecsToast button {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.8rem !important;
+  }
+}
+
+
+/* =====================================================================
+   v429: HIGH-SPECIFICITY CASCADE LOCK — STRICTLY PHONE ONLY (<= 768px)
+   Beats dynamically injected <style> tags from script.js & index.html.
+   Tablet & Desktop (> 768px) remain 100% UNTOUCHED!
+   ===================================================================== */
+@media (max-width: 768px) {
+  html body #jaafariaOptionalSidebar {
+    width: min(88vw, 335px) !important;
+    max-width: 90vw !important;
+    padding: 12px 12px 28px !important;
+    gap: 8px !important;
+  }
+  html body #jaafariaOptionalSidebar .j-acc-btn {
+    padding: 9px 10px !important;
+    font-size: 0.78rem !important;
+  }
+  html body #jaafariaOptionalSidebar .j-opt-grid .j-opt-btn {
+    padding: 7px 6px !important;
+    font-size: 0.73rem !important;
+    line-height: 1.32 !important;
+  }
+  html body #jOptSidebarFab {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    bottom: 16px !important;
+    right: 14px !important;
+    left: auto !important;
+    z-index: 950 !important;
+  }
+  html body #jOptSidebarFab span:nth-child(n+2) {
+    display: none !important;
+  }
+  html body #pwaInstallBanner {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 72px !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    transform: none !important;
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+    z-index: 980 !important;
+  }
+  html body #proVisitorSpecsToast {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 72px !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 44vh !important;
+    overflow-y: auto !important;
+    transform: none !important;
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+    z-index: 985 !important;
+  }
+  html body footer.footer .fb-school-link {
+    width: 100% !important;
+    max-width: 310px !important;
+    padding: 9px 14px !important;
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+    border-radius: 14px !important;
+    white-space: normal !important;
+    justify-content: center !important;
+  }
+  html body footer.footer .footer-org {
+    font-size: 0.76rem !important;
+    line-height: 1.55 !important;
+    max-width: 96% !important;
+    margin: 0 auto !important;
+  }
+  html body footer.footer .copyright-badge {
+    font-size: 0.72rem !important;
+    padding: 7px 12px !important;
+    max-width: 96% !important;
+    white-space: normal !important;
+  }
+}
+
+
+/* =====================================================================
+   v430: FLAGSHIP 2026 MOBILE-FIRST UX & CORE WEB VITALS LAYER
+   (Thumb-Zone 48px, safe-area-inset, INP touch-action, text-wrap:balance,
+    zero iOS zoom, overscroll containment, native tap feel, progress bar)
+   STRICTLY PHONE ONLY (<= 768px) — Tablet & Desktop 100% UNTOUCHED!
+   ===================================================================== */
+#nx27ScrollProgress {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Zero horizontal wobble while preserving sticky navbar */
+  html, body {
+    overflow-x: clip !important;
+    -webkit-text-size-adjust: 100% !important;
+  }
+
+  /* Native app tap feel & instant INP (kills 300ms delay) */
+  button, a, [role="button"], input, select {
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+  button:active, .nav-btn:active, .hero-cta button:active, .ai-fab:active, #jOptSidebarFab:active {
+    transform: scale(0.95) !important;
+    transition: transform 0.1s ease !important;
+  }
+
+  /* Edge-to-edge notch & gesture bar safe-area padding */
+  .navbar {
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Ultra-thin GPU-accelerated live reading progress bar (2px) */
+  #nx27ScrollProgress {
+    display: block !important;
+    position: fixed !important;
+    top: env(safe-area-inset-top, 0px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 2.5px !important;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #fbbf24) !important;
+    transform-origin: right center !important;
+    transform: scaleX(0) !important;
+    z-index: 9999 !important;
+    pointer-events: none !important;
+    will-change: transform !important;
+  }
+  html[dir="ltr"] #nx27ScrollProgress {
+    transform-origin: left center !important;
+  }
+
+  /* Modern balanced Arabic & English headings (no ugly single-word orphans) */
+  .hero-title, h1, h2 {
+    text-wrap: balance !important;
+  }
+
+  /* Prevent iOS Safari / Android zoom-jump on input focus (16px floor) */
+  #heroAiSpotlightInput,
+  #jDrawerSearch,
+  input[type="search"],
+  input[type="text"] {
+    font-size: 16px !important;
+  }
+
+  /* Google 48x48dp Thumb-Zone Floating Circular Buttons + safe-area */
+  html body .ai-fab {
+    width: 48px !important;
+    height: 48px !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    left: calc(14px + env(safe-area-inset-left, 0px)) !important;
+    right: auto !important;
+  }
+  html body #jOptSidebarFab {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+  }
+  html body #nx27FabTop,
+  html body .nx27-fab-top {
+    width: 38px !important;
+    height: 38px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    left: calc(19px + env(safe-area-inset-left, 0px)) !important;
+    right: auto !important;
+  }
+
+  /* Keep banners & specs toast cleanly above 48px buttons + safe-area */
+  html body #pwaInstallBanner,
+  html body #proVisitorSpecsToast {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Smooth isolated scrolling inside drawer & toast (no background drag) */
+  html body #jaafariaOptionalSidebar,
+  html body #proVisitorSpecsToast {
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* High-polish glass elevation on phone cards */
+  .card, .research-card, .team-card, .hero-badge {
+    border-radius: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #nx27ScrollProgress {
+    transition: none !important;
+  }
 }
